@@ -27,14 +27,12 @@ import {
     spelling,
     timeTicks,
     topSkills,
-    valueAt,
-    yDomain,
     yTicks,
     type Point,
     type Range,
     type Tick
 } from './data.ts';
-import { PATH, pathSamples, type PathData } from './series.ts';
+import { PATH, pathSamples, valueAt, yDomain, type PathData } from './series.ts';
 
 const t = scoped('home');
 

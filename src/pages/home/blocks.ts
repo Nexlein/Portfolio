@@ -4,11 +4,12 @@
  * Relative imports only: rendered from Node.
  */
 import { CHECKPOINTS, EDUCATION, EXPERIENCES, NOW, type Checkpoint } from '../../data/profile.ts';
-import { DOMAINS, PROJECTS, projectPath, type ProjectEntry } from '../../data/projects.ts';
+import { PROJECTS, projectPath, type ProjectEntry } from '../../data/projects.ts';
 import { OWNER } from '../../core/site.ts';
 import { domainName, localizedPath, scoped, type Lang } from '../../core/translate.ts';
 import { domainIcon } from '../../ui/icons.ts';
 import { stillAttrs } from '../../ui/video.ts';
+import { domainAxes } from '../../components/Charts/data.ts';
 import { numbers, pathChart } from '../../components/Charts/render.ts';
 import { monthName, thisMonth, yearOf } from '../../core/time.ts';
 import { firstSentence } from '../../core/text.ts';
@@ -40,10 +41,8 @@ export function workTitle(lang: Lang): string {
 
 /** One button per domain present in the data, in a stable order. */
 export function domainQuery(lang: Lang): string {
-    const used = new Set(PROJECTS.map((p) => p.category as string));
-    return DOMAINS.filter((d) => used.has(d))
-        .map((d) => `<button type="button" data-domain="${d}">${domainName(lang, d)}</button>`)
-        .join('');
+    const { keys } = domainAxes(PROJECTS);
+    return keys.map((d) => `<button type="button" data-domain="${d}">${domainName(lang, d)}</button>`).join('');
 }
 
 /** Every project, as a plain list: phones, no JavaScript, search engines, and the List view on large screens. */

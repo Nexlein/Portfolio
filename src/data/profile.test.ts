@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CHECKPOINTS, CV_PROJECTS, EDUCATION, EXPERIENCES, NOW, SKILLS, type Text } from './profile';
+import { CHECKPOINTS, CV_PROJECTS, EDUCATION, EXPERIENCES, NOW, SKILLS } from './profile';
 import { PROJECTS } from './projects';
-import { LANGS } from '@/core/translate';
+import { LANGS, type Text } from '@/core/translate';
 
 /** Every Text in the profile, with a path for error messages. */
 function texts(value: unknown, path = ''): [string, Text][] {

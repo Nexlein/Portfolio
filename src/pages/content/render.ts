@@ -14,8 +14,8 @@ type Block = (lang: Lang, path: string) => string;
 
 /** Every block a template can ask for. */
 export const BLOCKS: Record<string, Block> = {
-    nav: (lang, path) => renderNav(lang, path),
-    footer: (lang) => renderFooter(lang),
+    nav: renderNav,
+    footer: renderFooter,
 
     // Home (src/pages/home/blocks.ts)
     availability: home.availability,
