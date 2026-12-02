@@ -5,8 +5,8 @@ What runs where, from a commit to a release. One list of checks for local and CI
 ```mermaid
 flowchart LR
     accTitle: Where each check runs
-    accDescr: A commit runs the Git hooks. A pull request runs the CI jobs, the Renovate config check and the Vercel preview. Pull requests into main must pass all of them.
-    commit["git commit"] --> hooks["Git hooks<br/>pre-commit, commit-msg"]
+    accDescr: A commit and a push run the Git hooks. A pull request runs the CI jobs, the Renovate config check and the Vercel preview. Pull requests into main must pass all of them.
+    commit["git commit, git push"] --> hooks["Git hooks<br/>pre-commit, commit-msg<br/>pre-push (npm run check)"]
     hooks --> pr["Pull request"]
     pr --> ci["ci.yml<br/>Format, typecheck, test, build<br/>(npm run check, then the build)<br/>then Lighthouse, Browser tests, CV PDF"]
     pr --> rc["renovate-config.yml<br/>Renovate config"]
@@ -18,13 +18,14 @@ flowchart LR
 
 ## Local
 
-| Step                   | Runs                                                                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `.husky/pre-commit`    | `.husky/no-secrets.sh` → `npx lint-staged` → `npm run typecheck` → `npm run test` → `npm run codemap` (and stages `.claude/codemap.md`) |
-| `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes, or a short regex list if gitleaks is missing                                           |
-| `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: `.husky/actionlint.sh`; others: Prettier                 |
-| `.husky/actionlint.sh` | actionlint (and shellcheck on `run:` scripts) on staged workflows; skipped with a note if missing                                       |
-| `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                |
+| Step                   | Runs                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.husky/in-mise.sh`    | sourced by pre-commit and pre-push: runs the hook again inside mise, so any Git client finds the tools                                           |
+| `.husky/pre-commit`    | `.husky/no-secrets.sh` → `lint-staged` → `npm run typecheck` → `npm run test` → `npm run codemap` (and stages `.claude/codemap.md`)              |
+| `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes (no gitleaks, no commit)                                                                         |
+| `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: actionlint; hooks and shell scripts: shellcheck; others: Prettier |
+| `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                         |
+| `.husky/pre-push`      | `npm run check`                                                                                                                                  |
 
 Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 
@@ -32,7 +33,7 @@ Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 - Scope is optional, characters `a-z 0-9 . _ -`.
 - `Merge …`, `Revert "…"`, `fixup! …` and `squash! …` pass as they are.
 
-Tools the hooks need (gitleaks, actionlint, shellcheck) come from `mise.toml` (`mise install`). Hooks are installed by `npm ci` (the `prepare` script). Never pass `--no-verify`.
+Tools the hooks need come from `mise.toml`, and the hooks run inside mise. `mise run setup` installs the tools, then runs `npm ci`, whose `prepare` script installs the hooks. Never pass `--no-verify`.
 
 `npm run check` runs the `check` script in `package.json`, and stops at the first failure.
 

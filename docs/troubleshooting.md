@@ -12,25 +12,21 @@ One heading per symptom: cause, then fix.
 ### A commit in a new clone or worktree runs no hooks
 
 - Cause: `core.hooksPath` is `.husky/_`, which `npm ci` creates (`prepare` script).
-- Fix: `npm ci` in that folder. `git config core.hooksPath` should print `.husky/_`, and the next commit prints the lint-staged tasks.
+- Fix: `mise run setup` (or `npm ci`) in that folder. `git config core.hooksPath` should print `.husky/_`, and the next commit prints the lint-staged tasks.
 
-### Windows: hooks cannot find gitleaks, actionlint, or even `npx`
+### A hook stops with "mise is needed"
 
-- Cause: Git runs hooks outside your shell, so mise's tools are not on its `PATH`.
-- Fix: add `%LOCALAPPDATA%\mise\shims` to your user `Path` ([mise docs](https://mise.jdx.dev/shell-setup.html#windows)).
-- Without it, two cases (to confirm on the Windows PC):
-    - Node is installed outside mise: the secret scan falls back to a short regex list, actionlint is skipped with a note, and the commit goes through.
-    - Node comes only from mise: `npx` and `npm` are missing too, and the commit fails.
-- CI runs the other checks, but the gitleaks scan and the commit-msg rule run only in the hooks. GitHub push protection still blocks known token formats.
+- Cause: the pre-commit and pre-push hooks run inside mise (`.husky/in-mise.sh`), and the Git client cannot find `mise` itself. An editor or Git for Windows does not read your shell's setup.
+- Fix: install mise so that `mise` works from a new terminal ([mise docs](https://mise.jdx.dev/installing-mise.html)), then `mise run setup` in the repo.
 
 ### `npm run media:video` fails on Windows
 
 - Cause: it is a bash script that uses GNU `mktemp`.
 - Fix: run it from Git Bash.
 
-### `npm run check` fails at `npm audit`
+### `npm run check` or a push fails at `npm audit`
 
-- Cause: the audit needs the npm registry.
+- Cause: the audit needs the npm registry, and the pre-push hook runs `npm run check`.
 - Fix: run it online.
 
 ## Browser tests

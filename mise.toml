@@ -7,3 +7,7 @@ gitleaks = "8"
 actionlint = "1"
 # Used by actionlint on the workflows' run: scripts; the same version locally and in CI
 shellcheck = "0.11"
+
+[tasks.setup]
+description = "Prepare a new clone or worktree: the tools above, the npm packages (which install the Git hooks) and Playwright's Chromium"
+run = ["mise install", "npm ci", "npm exec --no -- playwright install chromium"]

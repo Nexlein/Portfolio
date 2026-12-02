@@ -21,13 +21,11 @@ Portfolio of Nielsen COMBE--BRACCIALE (Nexlein), AI & full-stack developer. Vani
 Needs Git and [mise](https://mise.jdx.dev).
 
 ```bash
-mise install                      # Node and the hook tools, at the versions in mise.toml
-npm ci                            # dependencies, and the Git hooks
-npx playwright install chromium   # optional: for test:e2e, cv:pdf and media:brand
-npm run dev                       # http://localhost:5173
+mise run setup   # Node and the hook tools (mise.toml), npm packages and Git hooks, Playwright's Chromium
+npm run dev      # http://localhost:5173
 ```
 
-`git config core.hooksPath` should print `.husky/_`: the hooks are on. On Windows, add `%LOCALAPPDATA%\mise\shims` to your user `Path` so the hooks find mise's tools ([troubleshooting](docs/troubleshooting.md)).
+`git config core.hooksPath` should print `.husky/_`: the hooks are on. They run inside mise, so any Git client finds their tools, on Windows too ([checks.md](docs/checks.md#local)).
 
 Only for some tasks:
 

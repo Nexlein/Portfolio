@@ -33,7 +33,7 @@ Where each thing is configured. Source files, with their exports and users, are 
 | `e2e/`               | Playwright specs and the shared fixture                              | [checks.md](checks.md#browser-tests)       |
 | `config/`            | `knip.json` (dead code), `lighthouserc.json` (pages, minimum scores) | [checks.md](checks.md)                     |
 | `scripts/`           | Node scripts behind npm scripts (below)                              |                                            |
-| `.husky/`            | Git hooks                                                            | [checks.md](checks.md#local)               |
+| `.husky/`            | Git hooks; `.shellcheckrc` (they run with `sh`)                      | [checks.md](checks.md#local)               |
 | `.github/workflows/` | CI, Renovate config check, uptime, weekly rebuild                    | [checks.md](checks.md#ci)                  |
 | `.github/actions/`   | composite actions: `setup`, `browsers`                               | [checks.md](checks.md#ci)                  |
 | `docs/`              | these pages; `docs/adr/` for decisions                               | [adr/README.md](adr/README.md)             |
