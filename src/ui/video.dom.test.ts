@@ -26,13 +26,17 @@ function renderVideos(count: number): HTMLVideoElement[] {
     return videos;
 }
 
+/** The reduced-motion query: motion.ts builds it once and keeps it, so each test changes its answer instead. */
+const reducedMotion = { matches: false };
+
 function mockReducedMotion(reduce: boolean) {
-    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: reduce } as MediaQueryList);
+    reducedMotion.matches = reduce;
 }
 
 describe('playVideosWhenVisible', () => {
     beforeEach(() => {
         vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+        vi.spyOn(window, 'matchMedia').mockReturnValue(reducedMotion as MediaQueryList);
         mockReducedMotion(false);
     });
 
