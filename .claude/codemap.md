@@ -125,7 +125,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Pt, port, quad, breeze, widestGap, NeuronSpot, scatterNeurons, wireNeurons, SPRING, Body, stepBodies
   - → core/seeded, components/NeuralMap/graph
   - ← components/NeuralMap/NeuralMap
-- tests: graph.test.ts, render.test.ts, scene.test.ts
+- tests: bundle.test.ts, graph.test.ts, render.test.ts, scene.test.ts
 
 ## src/core
 - **analytics.ts** (18) — Vercel Web Analytics: cookie-free page views, enabled in the Vercel dashboard (Project → Analytics).
