@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { NOT_FOUND, outputFile, PAGES, renderPage, sitemap, type PageSpec } from '../../vite-plugins/pages';
 import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
-import { PROJECTS } from '@/data/projects';
+import { PROJECTS, projectImage } from '@/data/projects';
 import { neighbours } from '@/components/NeuralMap/graph';
 import { OWNER, SITE } from '@/core/site';
 import { LANGS, localizedPath, lookup, type Lang } from '@/core/translate';
@@ -80,8 +80,11 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
 
         it('uses the social image of its language', () => {
             const image = meta(doc, 'property', 'og:image')!;
-            if (image.includes('/og-image'))
-                expect(image.endsWith(lang === 'fr' ? '/og-image-fr.png' : '/og-image.png')).toBe(true);
+            expect(image).toBe(
+                page.template === 'project.html'
+                    ? `${SITE}${projectImage(page.path.split('/').pop()!.replace('.html', ''))}`
+                    : `${SITE}/og-image${lang === 'fr' ? '-fr' : ''}.png`
+            );
         });
 
         it('points canonical at itself and lists every language as an alternate', () => {
@@ -102,6 +105,23 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
         it('keeps the only executable inline script byte-identical (its CSP hash must match)', () => {
             // Data blocks (JSON-LD, the strings and chart data scripts read) are never executed
             const scripts = [...doc.querySelectorAll('script:not([src]):not([type^="application/"])')];
+            expect(scripts.map((s) => s.textContent)).toEqual([HEAD_SCRIPT]);
+        });
+
+        it('keeps the strict CSP: no inline style, no event handler, no inline script but the head script and data', () => {
+            expect([...doc.querySelectorAll('[style]')].map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
+            const handlers = [...doc.querySelectorAll('*')].flatMap((el) =>
+                el
+                    .getAttributeNames()
+                    .filter((n) => n.startsWith('on'))
+                    .map((n) => `${el.localName}[${n}]`)
+            );
+            expect(handlers).toEqual([]);
+            const scripts = [
+                ...doc.querySelectorAll(
+                    'script:not([src]):not([type="application/json"]):not([type="application/ld+json"])'
+                )
+            ];
             expect(scripts.map((s) => s.textContent)).toEqual([HEAD_SCRIPT]);
         });
 
