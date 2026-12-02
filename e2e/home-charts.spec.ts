@@ -54,7 +54,7 @@ test.describe('charts', () => {
 
     test('the tooltip on a checkpoint gives its month and its own name', async ({ page, isMobile }) => {
         test.skip(isMobile, 'needs a mouse');
-        const last = CHECKPOINTS[CHECKPOINTS.length - 1];
+        const last = CHECKPOINTS.at(-1)!;
         await page.goto('/');
         const chart = page.locator('.path-chart');
         await chart.scrollIntoViewIfNeeded();

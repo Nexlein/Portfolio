@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { CARD, fitFor, layout, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
 
+/** The first real project. */
+const FIRST = PROJECTS[0];
+
 /** `n` projects made from the real ones (same skills, other ids), as when the portfolio grows. */
 function grown(n: number): ProjectEntry[] {
     const years = ['Tek1', 'Tek2', 'Tek3', 'Personal'] as const;
@@ -39,10 +42,10 @@ describe('similarity', () => {
     });
 
     it('finds three neighbours, most similar first', () => {
-        const near = neighbours(PROJECTS[0], PROJECTS);
+        const near = neighbours(FIRST, PROJECTS);
         expect(near).toHaveLength(3);
         expect(near[0].s).toBeGreaterThanOrEqual(near[1].s);
-        expect(near.map((n) => n.q)).not.toContain(PROJECTS[0]);
+        expect(near.map((n) => n.q)).not.toContain(FIRST);
     });
 });
 
@@ -85,7 +88,7 @@ describe('layout at every window width the map is shown at (900px and up; the bo
             [901, 760],
             [1024, 768],
             [1303, 800]
-        ])
+        ] as const)
             for (const s of layout(W, H, fitFor(W, H), PROJECTS)) {
                 expect(s.x - CARD.w / 2).toBeGreaterThanOrEqual(-1);
                 expect(s.x + CARD.w / 2).toBeLessThanOrEqual(W + 1);
@@ -105,13 +108,13 @@ describe('small inputs', () => {
     });
 
     it('ignores empty skills ("C/" or a blank tag)', () => {
-        const odd = { ...PROJECTS[0], tags: ['C/', ' ', 'Net / work'] };
+        const odd = { ...FIRST, tags: ['C/', ' ', 'Net / work'] };
         expect([...skillSet(odd)]).not.toContain('');
     });
 
     it('finds fewer than three neighbours when the pool is small', () => {
-        expect(neighbours(PROJECTS[0], PROJECTS.slice(0, 2))).toHaveLength(1);
-        expect(neighbours(PROJECTS[0], [PROJECTS[0]])).toHaveLength(0);
+        expect(neighbours(FIRST, PROJECTS.slice(0, 2))).toHaveLength(1);
+        expect(neighbours(FIRST, [FIRST])).toHaveLength(0);
     });
 });
 

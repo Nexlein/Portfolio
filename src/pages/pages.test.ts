@@ -23,7 +23,9 @@ const publicFiles = new Set(
 
 function render(page: PageSpec, lang: Lang): Document {
     // The real build renders Vite's output, which already contains the injected redirect script
-    const html = sources[`../../${page.template}`].replace('</head>', `<script>${HEAD_SCRIPT}</script></head>`);
+    const template = sources[`../../${page.template}`];
+    if (template === undefined) throw new Error(`No template ${page.template}`);
+    const html = template.replace('</head>', `<script>${HEAD_SCRIPT}</script></head>`);
     return new DOMParser().parseFromString(renderPage(html, page, lang), 'text/html');
 }
 

@@ -60,7 +60,7 @@ test('the CV links to the PDF in its own language, in a new tab', async ({ page 
     for (const [path, pdf] of [
         ['/cv.html', '/cv.pdf'],
         ['/fr/cv.html', '/fr/cv.pdf']
-    ]) {
+    ] as const) {
         await page.goto(path);
         const link = page.locator('#cv-pdf-link');
         await expect(link).toBeVisible();
@@ -118,7 +118,7 @@ for (const width of [320, 280])
         for (const [path, selector] of [
             ['/projects/zappy.html', '#project-title'],
             ['/', '.project-list strong']
-        ])
+        ] as const)
             test(`a very long project name breaks inside its box (${selector})`, async ({ page }) => {
                 await page.goto(path); // not 'networkidle': a project's video keeps the network busy
                 await page.evaluate(() => document.fonts.ready);

@@ -25,15 +25,18 @@ import {
     yTicks
 } from './data';
 
-/** The skills known at the end of a series. */
-const last = (points: ReturnType<typeof skillSeries>) => points[points.length - 1].v;
+/** The skills known at the end of a series (it always ends on `now`). */
+const last = (points: ReturnType<typeof skillSeries>) => points.at(-1)!.v;
+
+/** Any real project: the tests change only what the numbers read. */
+const BASE = PROJECTS[0];
 
 /** A project with only what the numbers read: a month and some tags. */
-const project = (id: string, date: string, tags: string[]): ProjectEntry => ({ ...PROJECTS[0], id, date, tags });
+const project = (id: string, date: string, tags: string[]): ProjectEntry => ({ ...BASE, id, date, tags });
 
 describe('spelling', () => {
     it('writes a skill as the data does', () => {
-        const name = spelling([{ ...PROJECTS[0], tags: ['FastAPI', 'PostgreSQL'] }]);
+        const name = spelling([{ ...BASE, tags: ['FastAPI', 'PostgreSQL'] }]);
         expect(name('fastapi')).toBe('FastAPI');
         expect(name('postgresql')).toBe('PostgreSQL');
     });
@@ -64,7 +67,7 @@ describe('the toolbox over time', () => {
         'counts the same skills at %s',
         (t) => {
             const series = skillSeries(PROJECTS, t);
-            expect(series[series.length - 1].v).toBe(known(t));
+            expect(last(series)).toBe(known(t));
             expect(valueAt(series, t - 1)).toBe(known(t - 1));
         }
     );
@@ -100,8 +103,8 @@ describe('checkpoints on the series', () => {
     });
 });
 
-const usedBy = (tag: string, n: number) => Array.from({ length: n }, () => ({ ...PROJECTS[0], tags: [tag] }));
-const inPeriod = (year: ProjectEntry['year']) => ({ ...PROJECTS[0], year });
+const usedBy = (tag: string, n: number) => Array.from({ length: n }, () => ({ ...BASE, tags: [tag] }));
+const inPeriod = (year: ProjectEntry['year']) => ({ ...BASE, year });
 const sixMonthsTo = (time: number) => pathSvg('en', skillSeries(PROJECTS, time), time - 6 / 12, time);
 
 describe('group counts', () => {
@@ -110,8 +113,8 @@ describe('group counts', () => {
     });
 
     it('credits a skill to its earliest project, not to the period listed first', () => {
-        const earlier: ProjectEntry = { ...PROJECTS[0], tags: ['Zig'], year: 'Tek3', date: '2026-01' };
-        const later: ProjectEntry = { ...PROJECTS[0], tags: ['Zig'], year: 'Personal', date: '2026-06' };
+        const earlier: ProjectEntry = { ...BASE, tags: ['Zig'], year: 'Tek3', date: '2026-01' };
+        const later: ProjectEntry = { ...BASE, tags: ['Zig'], year: 'Personal', date: '2026-06' };
         expect(periodsIn([earlier, later])).toEqual(['Personal', 'Tek3']);
         expect(newSkillsPerPeriod([earlier, later])).toEqual([0, 1]);
     });
@@ -173,7 +176,7 @@ describe('the charts at any date', () => {
             for (const lang of ['en', 'fr'] as const) {
                 const html = pathChart(lang, PROJECTS, now) + numbers(lang, PROJECTS, now);
                 // The crosshair's data carries its own templates ("{n} skills"): checked on its own
-                const json = /<script type="application\/json" class="path-data">(.*?)<\/script>/s.exec(html)![1];
+                const [, json = ''] = /<script type="application\/json" class="path-data">(.*?)<\/script>/s.exec(html)!;
                 expect(html.replace(json, '')).not.toMatch(/NaN|Infinity|undefined|\{[a-z]+\}/);
                 expect(json).not.toMatch(/null|undefined/); // NaN and Infinity turn into null in JSON
                 expect(Object.keys(JSON.parse(json).ranges)).toEqual(['1m', '6m', '1y', 'max']);
@@ -200,7 +203,7 @@ describe('the ranges, as on a price chart', () => {
     it('go from a month to everything, each button naming its own range', () => {
         expect(RANGES.map((r) => r.id)).toEqual(['1m', '6m', '1y', 'max']);
         expect(new Set(RANGES.map((r) => r.id)).size).toBe(RANGES.length);
-        expect(RANGES[RANGES.length - 1].months).toBeNull();
+        expect(RANGES.at(-1)?.months).toBeNull();
     });
 
     it('start that many months back, or at the first step for Max', () => {
@@ -277,8 +280,8 @@ describe('where the visitor was', () => {
         const points = skillSeries(PROJECTS, TODAY);
         for (const t0 of [points[0].t, TODAY - 1, TODAY - 0.5, TODAY - 1 / 12]) {
             const phases = phasesIn(t0, TODAY);
-            expect(phases[0].from).toBeCloseTo(t0);
-            expect(phases[phases.length - 1].to).toBeCloseTo(TODAY);
+            expect(phases[0]?.from).toBeCloseTo(t0);
+            expect(phases.at(-1)?.to).toBeCloseTo(TODAY);
             phases.slice(1).forEach((p, i) => expect(p.from).toBeCloseTo(phases[i].to));
         }
         expect(phasesIn(points[0].t, TODAY).map((p) => p.year)).toEqual([0, 1, 2, 3]);
@@ -300,7 +303,7 @@ describe('the axes of the path chart', () => {
             [TODAY - 1, TODAY],
             [TODAY - 0.5, TODAY],
             [TODAY - 1 / 12, TODAY]
-        ]) {
+        ] as const) {
             const ticks = timeTicks(t0, now);
             expect(ticks.length).toBeGreaterThan(0);
             ticks.forEach((tk, i) => {
@@ -339,7 +342,7 @@ describe('the axes of the path chart', () => {
             [15, 60],
             [58, 62],
             [0, 1.2]
-        ]) {
+        ] as const) {
             const ticks = yTicks(lo, hi);
             expect(ticks.length).toBeGreaterThan(0);
             expect(ticks.length).toBeLessThanOrEqual(7);
@@ -365,7 +368,7 @@ describe('checkpoint names on the plot', () => {
             for (const m of sixMonthsTo(date).matchAll(
                 /<text class="(start|end|)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
             )) {
-                const [, anchor, x, y, label] = m;
+                const [, anchor, x, y = '', label = ''] = m; // the pattern requires every group
                 const width = (label.length * 3.3 + 8) * 2;
                 const left =
                     anchor === 'start' ? Number(x) : anchor === 'end' ? Number(x) - width : Number(x) - width / 2;
@@ -378,7 +381,7 @@ describe('checkpoint names on the plot', () => {
     });
 
     it('stay inside the picture when a checkpoint sits at the start of a range', () => {
-        const latest = CHECKPOINTS[CHECKPOINTS.length - 1];
+        const latest = CHECKPOINTS.at(-1)!;
         const from = yearOf(latest.date),
             now = from + 1 / 12;
         const points = skillSeries(PROJECTS, now);

@@ -27,10 +27,10 @@ const sources = {
     ...import.meta.glob<string>(['../**/*.ts', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true })
 };
 const usedKeys = new Set(
-    Object.values(sources).flatMap((src) => [...src.matchAll(/data-i18n="([^"$]+)"/g)].map((m) => m[1]))
+    Object.values(sources).flatMap((src) => [...src.matchAll(/data-i18n="([^"$]+)"/g)].map(([, key = '']) => key))
 );
 
-const slots = (text: unknown) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).toSorted();
+const slots = (text: unknown) => [...String(text).matchAll(/\{(\w+)\}/g)].map(([, name = '']) => name).toSorted();
 
 describe('translation dictionaries', () => {
     it('en and fr define the same keys', () => {
@@ -57,7 +57,7 @@ describe('translation dictionaries', () => {
 
     it('embeds every key the browser asks for, in both languages', () => {
         const literal = Object.values(sources).flatMap((src) =>
-            [...src.matchAll(/i18n\.t\(\s*'([^']+)'/g)].map((m) => m[1])
+            [...src.matchAll(/i18n\.t\(\s*'([^']+)'/g)].map(([, key = '']) => key)
         );
         expect(literal.length).toBeGreaterThan(5);
         const built = [
