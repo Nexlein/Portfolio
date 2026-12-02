@@ -14,7 +14,7 @@
         "codemap": "node scripts/codemap.ts",
         "lint": "oxlint --type-aware --deny-warnings && stylelint \"src/**/*.css\"",
         "lint:fix": "oxlint --type-aware --fix && stylelint \"src/**/*.css\" --fix",
-        "lint:tooling": "actionlint && shellcheck -x .husky/pre-commit .husky/pre-push .husky/commit-msg .husky/in-mise.sh .husky/no-secrets.sh scripts/optimize-video.sh",
+        "lint:tooling": "actionlint && zizmor --offline --quiet .github && shellcheck -x .husky/pre-commit .husky/pre-push .husky/commit-msg .husky/in-mise.sh .husky/no-secrets.sh scripts/optimize-video.sh",
         "format": "node scripts/format.ts --write",
         "format:check": "node scripts/format.ts --check",
         "audit": "npm audit --audit-level=high",

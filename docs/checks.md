@@ -18,14 +18,14 @@ flowchart LR
 
 ## Local
 
-| Step                   | Runs                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.husky/in-mise.sh`    | sourced by pre-commit and pre-push: runs the hook again inside mise, so any Git client finds the tools                                           |
-| `.husky/pre-commit`    | `.husky/no-secrets.sh` → `lint-staged` → `npm run typecheck` → `npm run test` → `npm run codemap` (and stages `.claude/codemap.md`)              |
-| `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes (no gitleaks, no commit)                                                                         |
-| `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: actionlint; hooks and shell scripts: shellcheck; others: Prettier |
-| `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                         |
-| `.husky/pre-push`      | `npm run check`                                                                                                                                  |
+| Step                   | Runs                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.husky/in-mise.sh`    | sourced by pre-commit and pre-push: runs the hook again inside mise, so any Git client finds the tools                                                                          |
+| `.husky/pre-commit`    | `.husky/no-secrets.sh` → `lint-staged` → `npm run typecheck` → `npm run test` → `npm run codemap` (and stages `.claude/codemap.md`)                                             |
+| `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes (no gitleaks, no commit)                                                                                                        |
+| `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: actionlint; workflows and actions: zizmor; hooks and shell scripts: shellcheck; others: Prettier |
+| `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                                                        |
+| `.husky/pre-push`      | `npm run check`                                                                                                                                                                 |
 
 Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 
@@ -117,10 +117,13 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 
 ## Linting and dead code
 
-| Tool      | Config                                   | Checks                                                                                   |
-| --------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Oxlint    | `.oxlintrc.json`                         | TypeScript, type-aware, warnings fail ([ADR 0003](adr/0003-oxlint-instead-of-eslint.md)) |
-| Stylelint | `.stylelintrc.json`                      | CSS                                                                                      |
-| Prettier  | `.editorconfig`, `.prettierrc`           | every tracked file, except `.prettierignore`                                             |
-| knip      | `config/knip.json`                       | unused files, exports and dependencies                                                   |
-| tsc       | `tsconfig.json`, `tsconfig.scripts.json` | site; scripts and configs                                                                |
+| Tool       | Config                                   | Checks                                                                                   |
+| ---------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Oxlint     | `.oxlintrc.json`                         | TypeScript, type-aware, warnings fail ([ADR 0003](adr/0003-oxlint-instead-of-eslint.md)) |
+| Stylelint  | `.stylelintrc.json`                      | CSS                                                                                      |
+| Prettier   | `.editorconfig`, `.prettierrc`           | every tracked file, except `.prettierignore`                                             |
+| knip       | `config/knip.json`                       | unused files, exports and dependencies                                                   |
+| actionlint | (none)                                   | workflows, and shellcheck on their `run:` scripts                                        |
+| zizmor     | `.github/zizmor.yml`                     | workflow and action security: token scope, template injection, credentials left on disk  |
+| shellcheck | `.husky/.shellcheckrc`                   | Git hooks and `scripts/*.sh`                                                             |
+| tsc        | `tsconfig.json`, `tsconfig.scripts.json` | site; scripts and configs                                                                |

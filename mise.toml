@@ -11,6 +11,8 @@ gitleaks = "8.30.1"
 actionlint = "1.7.12"
 # Lints the hooks and shell scripts, and the workflows' run: scripts through actionlint
 shellcheck = "0.11.0"
+# Security lint of the workflows and actions: token scope, template injection, credentials (.github/zizmor.yml)
+zizmor = "1.33.1"
 
 [tasks.setup]
 description = "Prepare a new clone or worktree: the tools above, the npm packages (which install the Git hooks) and Playwright's Chromium"

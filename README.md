@@ -38,24 +38,25 @@ Only for some tasks:
 
 ## Commands
 
-| Command                         | Does                                                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `npm run dev`                   | dev server, port 5173                                                                                |
-| `npm run build`                 | `tsc` on the site, then build to `dist/`                                                             |
-| `npm run preview`               | serve `dist/` with the production headers, port 4173                                                 |
-| `npm run check`                 | every CI check that needs no build: audit, format, lint, dead code, typecheck, workflows, unit tests |
-| `npm test`                      | unit tests (Vitest)                                                                                  |
-| `npm run test:e2e`              | build, then browser tests (Playwright)                                                               |
-| `npm run typecheck`             | `tsc` on the site, then on scripts and configs                                                       |
-| `npm run lint`                  | Oxlint and Stylelint; `lint:fix` fixes what it can                                                   |
-| `npm run format`                | Prettier on tracked files; `format:check` only reports                                               |
-| `npm run knip`                  | dead code and unused dependencies                                                                    |
-| `npm run audit`                 | fail on high or critical advisories                                                                  |
-| `npm run cv:pdf`                | print the CV to `cv-pdf/`, after a build; fails past one A4 page                                     |
-| `npm run codemap`               | refresh `.claude/codemap.md` (the pre-commit hook does it)                                           |
-| `npm run media`                 | missing posters, card copies and project social images                                               |
-| `npm run media:brand`           | redraw the home social images and the icons                                                          |
-| `npm run media:video -- <file>` | re-encode one video for the web, in place                                                            |
+| Command                         | Does                                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run dev`                   | dev server, port 5173                                                                              |
+| `npm run build`                 | `tsc` on the site, then build to `dist/`                                                           |
+| `npm run preview`               | serve `dist/` with the production headers, port 4173                                               |
+| `npm run check`                 | every CI check that needs no build: audit, format, lint, tooling, dead code, typecheck, unit tests |
+| `npm test`                      | unit tests (Vitest)                                                                                |
+| `npm run test:e2e`              | build, then browser tests (Playwright)                                                             |
+| `npm run typecheck`             | `tsc` on the site, then on scripts and configs                                                     |
+| `npm run lint`                  | Oxlint and Stylelint; `lint:fix` fixes what it can                                                 |
+| `npm run lint:tooling`          | workflows and actions (actionlint, zizmor), hooks and shell scripts (shellcheck)                   |
+| `npm run format`                | Prettier on tracked files; `format:check` only reports                                             |
+| `npm run knip`                  | dead code and unused dependencies                                                                  |
+| `npm run audit`                 | fail on high or critical advisories                                                                |
+| `npm run cv:pdf`                | print the CV to `cv-pdf/`, after a build; fails past one A4 page                                   |
+| `npm run codemap`               | refresh `.claude/codemap.md` (the pre-commit hook does it)                                         |
+| `npm run media`                 | missing posters, card copies and project social images                                             |
+| `npm run media:brand`           | redraw the home social images and the icons                                                        |
+| `npm run media:video -- <file>` | re-encode one video for the web, in place                                                          |
 
 ## Docs
 

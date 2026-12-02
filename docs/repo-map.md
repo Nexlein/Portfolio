@@ -25,18 +25,19 @@ Where each thing is configured. Source files, with their exports and users, are 
 
 ## Folders
 
-| Folder               | Role                                                                 | Doc                                        |
-| -------------------- | -------------------------------------------------------------------- | ------------------------------------------ |
-| `src/`               | the site: data, pages, components, styles                            | [architecture.md](architecture.md#folders) |
-| `public/`            | served as is: icons, social images, QR codes, project media          | [content.md](content.md#media)             |
-| `vite-plugins/`      | build-time rendering and shared head tags                            | [architecture.md](architecture.md)         |
-| `e2e/`               | Playwright specs and the shared fixture                              | [checks.md](checks.md#browser-tests)       |
-| `config/`            | `knip.json` (dead code), `lighthouserc.json` (pages, minimum scores) | [checks.md](checks.md)                     |
-| `scripts/`           | Node scripts behind npm scripts (below)                              |                                            |
-| `.husky/`            | Git hooks; `.shellcheckrc` (they run with `sh`)                      | [checks.md](checks.md#local)               |
-| `.github/workflows/` | CI, Renovate config check, uptime, weekly rebuild                    | [checks.md](checks.md#ci)                  |
-| `.github/actions/`   | composite actions: `setup`, `browsers`                               | [checks.md](checks.md#ci)                  |
-| `docs/`              | these pages; `docs/adr/` for decisions                               | [adr/README.md](adr/README.md)             |
+| Folder               | Role                                                                 | Doc                                          |
+| -------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| `src/`               | the site: data, pages, components, styles                            | [architecture.md](architecture.md#folders)   |
+| `public/`            | served as is: icons, social images, QR codes, project media          | [content.md](content.md#media)               |
+| `vite-plugins/`      | build-time rendering and shared head tags                            | [architecture.md](architecture.md)           |
+| `e2e/`               | Playwright specs and the shared fixture                              | [checks.md](checks.md#browser-tests)         |
+| `config/`            | `knip.json` (dead code), `lighthouserc.json` (pages, minimum scores) | [checks.md](checks.md)                       |
+| `scripts/`           | Node scripts behind npm scripts (below)                              |                                              |
+| `.husky/`            | Git hooks; `.shellcheckrc` (they run with `sh`)                      | [checks.md](checks.md#local)                 |
+| `.github/workflows/` | CI, Renovate config check, uptime, weekly rebuild                    | [checks.md](checks.md#ci)                    |
+| `.github/actions/`   | composite actions: `setup`, `browsers`                               | [checks.md](checks.md#ci)                    |
+| `.github/zizmor.yml` | zizmor settings                                                      | [checks.md](checks.md#linting-and-dead-code) |
+| `docs/`              | these pages; `docs/adr/` for decisions                               | [adr/README.md](adr/README.md)               |
 
 ## `scripts/`
 

@@ -17,6 +17,9 @@ runs:
               sudo sed -i 's|azure\.archive\.ubuntu\.com|archive.ubuntu.com|' /etc/apt/apt-mirrors.txt
               ! grep -rsq 'azure\.archive\.ubuntu\.com' /etc/apt
 
+        # The input goes through an environment variable, not straight into the script (zizmor: template-injection)
         - name: Install browsers
           shell: bash
-          run: npx playwright install --with-deps ${{ inputs.browsers }}
+          env:
+              BROWSERS: ${{ inputs.browsers }}
+          run: npx playwright install --with-deps $BROWSERS # unquoted: one argument per browser
