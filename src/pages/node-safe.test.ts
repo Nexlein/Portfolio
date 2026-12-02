@@ -13,7 +13,9 @@ function reachable(entries: string[]): Map<string, string[]> {
         const file = queue.pop()!;
         if (specs.has(file)) continue;
         const source = readFileSync(file, 'utf8');
-        const found = [...source.matchAll(/(?:import|export)[^'"`;]*?from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+        const found = [...source.matchAll(/(?:import|export)[^'"`;]*?from\s+['"]([^'"]+)['"]/g)].map(
+            ([, spec = '']) => spec
+        );
         specs.set(file, found);
         for (const spec of found)
             if (spec.startsWith('.') && spec.endsWith('.ts')) queue.push(resolve(dirname(file), spec));

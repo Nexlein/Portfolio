@@ -237,7 +237,7 @@ export function sitePages(): Plugin {
 
         configureServer(server) {
             server.middlewares.use((req, res, next) => {
-                const path = (req.url ?? '').split(/[?#]/)[0];
+                const [path = ''] = (req.url ?? '').split(/[?#]/);
                 if (path === '/sitemap.xml') {
                     res.setHeader('Content-Type', 'application/xml');
                     res.end(sitemap());

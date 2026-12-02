@@ -26,6 +26,9 @@ function renderVideos(count: number): HTMLVideoElement[] {
     return videos;
 }
 
+/** The only video on the page. */
+const renderVideo = () => renderVideos(1)[0]!;
+
 function mockReducedMotion(reduce: boolean) {
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: reduce } as MediaQueryList);
 }
@@ -50,7 +53,9 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('plays videos entering the viewport and pauses those leaving it', () => {
-        const [a, b] = renderVideos(2);
+        const videos = renderVideos(2);
+        const a = videos[0]!,
+            b = videos[1]!;
         playVideosWhenVisible(document.body);
 
         callback([
@@ -70,7 +75,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('stops autoplaying once reduced motion is asked for during the visit', () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         playVideosWhenVisible(document.body);
         mockReducedMotion(true);
         callback([{ target: a, isIntersecting: true }]);
@@ -79,7 +84,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('leaves a video the visitor paused alone when it comes back on screen', () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         a.pause = vi.fn(() => a.dispatchEvent(new Event('pause')));
         playVideosWhenVisible(document.body);
         a.dispatchEvent(new Event('pause')); // the visitor pressed pause
@@ -91,7 +96,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('starts again a video it paused itself', () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         a.pause = vi.fn(() => a.dispatchEvent(new Event('pause')));
         playVideosWhenVisible(document.body);
         callback([{ target: a, isIntersecting: false }]);
@@ -100,7 +105,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('ignores a refused play() (the poster stays)', async () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         a.play = vi.fn(() => Promise.reject(new DOMException('NotAllowedError')));
         playVideosWhenVisible(document.body);
         callback([{ target: a, isIntersecting: true }]);

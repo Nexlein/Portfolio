@@ -11,7 +11,8 @@ export function initGallery(gallery: HTMLElement): void {
         current = (i + images.length) % images.length;
         // Pictures start hidden and unfetched (lazy + hidden): the one shown and its two neighbours are let in, so the
         // next click is instant and the others cost nothing
-        for (const k of [current, current - 1, current + 1]) images[(k + images.length) % images.length].hidden = false;
+        for (const k of [current, current - 1, current + 1])
+            images[(k + images.length) % images.length]!.hidden = false;
         reflow(gallery); // render the unhidden one at opacity 0 first, so it fades in
         images.forEach((img, k) => {
             img.classList.toggle('active', k === current);

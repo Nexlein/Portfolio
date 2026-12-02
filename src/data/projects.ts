@@ -26,9 +26,15 @@ interface ProjectMediaImage {
     alt: Text;
 }
 
+interface GalleryImage {
+    src: string;
+    alt: Text;
+}
+
 interface ProjectMediaGallery {
     type: 'gallery';
-    images: { src: string; alt: Text }[];
+    /** At least one picture: the first one stands for the project (stillImage in src/ui/video.ts). */
+    images: [GalleryImage, ...GalleryImage[]];
 }
 
 export type ProjectMedia = ProjectMediaVideo | ProjectMediaImage | ProjectMediaGallery;

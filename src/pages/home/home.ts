@@ -139,7 +139,7 @@ function initWork(): void {
         section.dataset.view = 'map';
         const io = new IntersectionObserver(
             ([entry]) => {
-                if (!entry.isIntersecting) return;
+                if (!entry?.isIntersecting) return;
                 io.disconnect();
                 if (wide.matches && savedView() !== 'list') show('map');
             },

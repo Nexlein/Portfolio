@@ -45,23 +45,24 @@ export function neighbours<P extends MapNode>(p: P, pool: P[]): { q: P; s: numbe
 /** Classical MDS: 2D coordinates whose distances approximate 1 - similarity. */
 export function mds(items: MapNode[]): [number, number][] {
     const n = items.length;
+    // Every matrix below is n×n and every vector has n entries: an index taken from one stays inside the others
     const d2 = items.map((a) => items.map((b) => (1 - similarity(a, b)) ** 2));
     const rowMean = d2.map((r) => r.reduce((s, v) => s + v, 0) / n);
     const all = rowMean.reduce((s, v) => s + v, 0) / n;
-    const B = d2.map((r, i) => r.map((v, j) => -0.5 * (v - rowMean[i] - rowMean[j] + all)));
+    const B = d2.map((r, i) => r.map((v, j) => -0.5 * (v - rowMean[i]! - rowMean[j]! + all)));
     const eig = (m: number[][]) => {
         let v = items.map((_, i) => Math.sin(i + 1));
         let val = 0;
         for (let it = 0; it < 200; it++) {
-            const w = m.map((r) => r.reduce((s, x, j) => s + x * v[j], 0));
+            const w = m.map((r) => r.reduce((s, x, j) => s + x * v[j]!, 0));
             val = Math.hypot(...w) || 1;
             v = w.map((x) => x / val);
         }
         return { vec: v, val };
     };
     const e1 = eig(B);
-    const e2 = eig(B.map((r, i) => r.map((x, j) => x - e1.val * e1.vec[i] * e1.vec[j])));
-    return items.map((_, i) => [e1.vec[i] * Math.sqrt(e1.val), e2.vec[i] * Math.sqrt(e2.val)]);
+    const e2 = eig(B.map((r, i) => r.map((x, j) => x - e1.val * e1.vec[i]! * e1.vec[j]!)));
+    return items.map((_, i) => [e1.vec[i]! * Math.sqrt(e1.val), e2.vec[i]! * Math.sqrt(e2.val)]);
 }
 
 export interface Star {
@@ -95,9 +96,11 @@ const BENDS = [0.3, 0.2, 0.1, 0];
 function layoutCost(W: number, H: number, fit: { rx: number; ry: number }, stars: Star[]): number {
     let cost = 0;
     for (let i = 0; i < stars.length; i++) {
-        const a = stars[i];
-        for (let j = i + 1; j < stars.length; j++)
-            if (Math.abs(a.x - stars[j].x) < CARD.w && Math.abs(a.y - stars[j].y) < CARD.h) cost += 10;
+        const a = stars[i]!;
+        for (let j = i + 1; j < stars.length; j++) {
+            const b = stars[j]!;
+            if (Math.abs(a.x - b.x) < CARD.w && Math.abs(a.y - b.y) < CARD.h) cost += 10;
+        }
         cost += Math.max(0, Math.hypot((a.x - W / 2) / fit.rx, (a.y - H / 2) / fit.ry) - 1.001);
     }
     return cost;
@@ -117,7 +120,8 @@ function settle(
     const raw = coords.map(([x, y]) => Math.atan2(y, x));
     const rank = raw.map((a, i) => raw.filter((b, j) => b < a || (b === a && j < i)).length);
     const stars = items.map((p, i) => {
-        const angle = (-Math.PI + (2 * Math.PI * (rank[i] + 0.5)) / raw.length) * (1 - bend) + raw[i] * bend;
+        // coords (so raw and rank) has one entry per item
+        const angle = (-Math.PI + (2 * Math.PI * (rank[i]! + 0.5)) / raw.length) * (1 - bend) + raw[i]! * bend;
         const r = ORBIT[p.year];
         return { p, x: cx + Math.cos(angle) * fit.rx * r, y: cy + Math.sin(angle) * fit.ry * r };
     });
@@ -127,8 +131,8 @@ function settle(
         let moved = false;
         for (let i = 0; i < stars.length; i++)
             for (let j = i + 1; j < stars.length; j++) {
-                const a = stars[i],
-                    b = stars[j],
+                const a = stars[i]!,
+                    b = stars[j]!,
                     dx = b.x - a.x,
                     dy = b.y - a.y;
                 const ox = w + gap - Math.abs(dx),

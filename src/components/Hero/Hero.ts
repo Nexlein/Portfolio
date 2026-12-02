@@ -34,10 +34,12 @@ export function initHero(): void {
     });
 
     const show = (index: number, swap: boolean) => {
+        const sim = SIMS[index];
+        if (!sim) return; // index is a dot's, or the random pick: always one of SIMS
         const old = field;
         const canvas = swap ? document.createElement('canvas') : old;
         canvas.className = 'hero-field';
-        canvas.dataset.sim = SIMS[index].id;
+        canvas.dataset.sim = sim.id;
         if (swap) {
             canvas.classList.add('incoming');
             canvas.setAttribute('aria-hidden', 'true');
@@ -46,10 +48,10 @@ export function initHero(): void {
             requestAnimationFrame(() => canvas.classList.remove('incoming'));
         }
         stop?.();
-        stop = runSim(index, canvas);
+        stop = runSim(sim, canvas);
         field = canvas;
         dots.forEach((dot, k) => dot.setAttribute('aria-pressed', String(k === index)));
-        hint.textContent = i18n.t(`home.hero.sims.${SIMS[index].id}.hint`);
+        hint.textContent = i18n.t(`home.hero.sims.${sim.id}.hint`);
     };
     initCue(hero);
     show(current, false);

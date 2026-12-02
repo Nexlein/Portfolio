@@ -229,9 +229,10 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             dot.style.setProperty('--d', `${delay}ms`);
             return { x0: x, y0: y, x, y, act: 0, dot };
         });
+        // wireNeurons indexes spots, and neurons has one entry per spot
         wires = wireNeurons(spots, cards).map(({ from, to }) => ({
-            n: neurons[from],
-            m: typeof to === 'number' ? neurons[to] : to,
+            n: neurons[from]!,
+            m: typeof to === 'number' ? neurons[to]! : to,
             line: svg('line', 'nm-wire', wiresG)
         }));
 
@@ -256,6 +257,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     };
     new IntersectionObserver(
         ([e]) => {
+            if (!e) return;
             visible = e.isIntersecting;
             // Most of the map, or as much of it as a short window can hold
             if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(performance.now());
@@ -331,7 +333,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     };
     const signalStep = (t: number) => {
         if (!opened && !signals.length && cards.length && t > Math.max(nextThought, bootEnd + 400)) {
-            spread(cards[Math.floor(Math.random() * cards.length)], t, 1, new Set());
+            spread(cards[Math.floor(Math.random() * cards.length)]!, t, 1, new Set()); // cards is not empty
             nextThought = t + 3000 + Math.random() * 1800;
         }
         const arrived: Signal[] = [];

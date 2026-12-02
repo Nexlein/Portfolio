@@ -13,10 +13,9 @@ const securityHeaders: Record<string, string> = Object.fromEntries(
         .headers.map((h: { key: string; value: string }) => [h.key, h.value])
 );
 // WebKit applies upgrade-insecure-requests to http://localhost, so every asset would fail locally (it matters on https only)
-securityHeaders['Content-Security-Policy'] = securityHeaders['Content-Security-Policy'].replace(
-    '; upgrade-insecure-requests',
-    ''
-);
+const csp = securityHeaders['Content-Security-Policy'];
+if (!csp) throw new Error('vercel.json: no Content-Security-Policy header for /(.*)');
+securityHeaders['Content-Security-Policy'] = csp.replace('; upgrade-insecure-requests', '');
 // Playwright's WebKit stalls on the process swap a COOP page triggers: the navigation is answered but never commits, or
 // the page URL reads "" after a redirect. Its e2e server runs without COOP (playwright.config.ts); the other engines keep it
 if (process.env.PREVIEW_WITHOUT_COOP) delete securityHeaders['Cross-Origin-Opener-Policy'];

@@ -18,7 +18,7 @@ describe('propagate', () => {
     it('weaker links pass less', () => {
         const strong = propagate([1, 0], [{ a: 0, b: 1, weight: 1 }]);
         const weak = propagate([1, 0], [{ a: 0, b: 1, weight: 0.3 }]);
-        expect(weak[1]).toBeLessThan(strong[1]);
+        expect(weak[1]).toBeLessThan(strong[1]!);
     });
 });
 

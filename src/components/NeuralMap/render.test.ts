@@ -31,7 +31,10 @@ describe.each(LANGS)('the map board in %s', (lang) => {
     });
 
     it('holds MAP_MAX cards when there are more projects', () => {
-        const many = Array.from({ length: MAP_MAX + 6 }, (_, k) => ({ ...PROJECTS[k % PROJECTS.length], id: `p${k}` }));
+        const many = Array.from({ length: MAP_MAX + 6 }, (_, k) => ({
+            ...PROJECTS[k % PROJECTS.length]!,
+            id: `p${k}`
+        }));
         expect(board(lang, many).cards).toHaveLength(MAP_MAX);
     });
 

@@ -82,7 +82,7 @@ function split(text: string): { prose: string; fenced: string } {
 function anchors(text: string): Set<string> {
     const seen = new Map<string, number>();
     const out = new Set<string>();
-    for (const [, heading] of split(text).prose.matchAll(/^#{1,6}\s+(.+)$/gm)) {
+    for (const [, heading = ''] of split(text).prose.matchAll(/^#{1,6}\s+(.+)$/gm)) {
         const base = heading
             .trim()
             .toLowerCase()
@@ -100,13 +100,14 @@ function anchors(text: string): Set<string> {
 const expand = (path: string): string[] => {
     const match = path.match(/\{([^}]+)\}/);
     if (!match) return [path];
-    return match[1].split(',').flatMap((part) => expand(path.replace(match[0], part)));
+    const [braces, list = ''] = match;
+    return list.split(',').flatMap((part) => expand(path.replace(braces, part)));
 };
 
 /** Tokens of `code` spans, placeholders (<id>), globs and elisions left out. */
 const tokensIn = (prose: string): string[] =>
     [...prose.matchAll(/`([^`\n]+)`/g)]
-        .flatMap(([, span]) => span.split(/\s+/))
+        .flatMap(([, span = '']) => span.split(/\s+/))
         .map((token) => token.replace(/[,;:)]+$/, ''))
         .filter((token) => token && !/[<>*$]|\.\.\./.test(token))
         .flatMap(expand);
@@ -114,7 +115,7 @@ const tokensIn = (prose: string): string[] =>
 /** Tokens that name a repo path: they start with a tracked top-level folder. */
 const pathsIn = (prose: string): string[] =>
     tokensIn(prose)
-        .filter((token) => token.includes('/') && TOP.has(token.split('/')[0]))
+        .filter((token) => token.includes('/') && TOP.has(token.slice(0, token.indexOf('/'))))
         .filter((token) => !UNTRACKED.some((dir) => token === dir || token.startsWith(`${dir}/`)));
 
 /** Tokens that name a file without its folder: `vercel.json`, `headers.test.ts`, `.lintstagedrc`. */
@@ -123,7 +124,7 @@ const fileNamesIn = (prose: string): string[] => tokensIn(prose).filter(looksLik
 /** Link targets that stay in the repo: [text](target), images included. */
 const localLinks = (prose: string): string[] =>
     [...prose.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)]
-        .map(([, target]) => target)
+        .map(([, target = '']) => target)
         .filter((target) => !/^[a-z]+:/i.test(target));
 
 describe('docs', () => {
@@ -167,7 +168,7 @@ describe('docs', () => {
     it('names only npm scripts that exist', () => {
         const unknown = DOCS.flatMap((doc) =>
             [...read(doc).matchAll(/\bnpm run ([\w:.-]+)/g)]
-                .map(([, script]) => script.replace(/[.,]+$/, '')) // a sentence's last word
+                .map(([, script = '']) => script.replace(/[.,]+$/, '')) // a sentence's last word
                 .filter((script) => !SCRIPTS.has(script))
                 .map((script) => `${doc}: npm run ${script}`)
         );

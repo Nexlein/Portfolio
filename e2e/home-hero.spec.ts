@@ -194,7 +194,7 @@ const painted = (page: Page) =>
     page.evaluate(() => {
         const canvas = document.querySelector<HTMLCanvasElement>('.hero-field')!;
         const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) return true;
+        for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) return true;
         return false;
     });
 

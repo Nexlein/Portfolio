@@ -103,7 +103,7 @@ function initThemes(nav: HTMLElement): void {
     const setOpen = (open: boolean) => {
         wrap.classList.toggle('open', open);
         button.setAttribute('aria-expanded', String(open));
-        if (open) (items.find((b) => b.getAttribute('aria-checked') === 'true') ?? items[0]).focus();
+        if (open) (items.find((b) => b.getAttribute('aria-checked') === 'true') ?? items[0])?.focus(); // none in an empty menu
     };
 
     const apply = (theme: Theme) => {
@@ -136,7 +136,7 @@ function initThemes(nav: HTMLElement): void {
                           : -1;
             if (to < 0) return;
             e.preventDefault();
-            items[to].focus();
+            items[to]!.focus(); // a neighbour of this item, or an end of the menu
         });
     });
     document.addEventListener('pointerdown', (e) => {

@@ -14,9 +14,12 @@ export interface Step {
 /** Value at t (the last step at or before t). */
 export const valueAt = (points: Step[], t: number) => points.reduce((v, p) => (p.t <= t ? p.v : v), 0);
 
+/** Where the series ends: its last step's value (0 when it has none, as for valueAt). */
+export const lastValue = (points: Step[]) => points.at(-1)?.v ?? 0;
+
 /** The values the chart's height covers for a range: from nothing for the full range, else zoomed on what changed. */
 export function yDomain(points: Step[], t0: number): { lo: number; hi: number } {
-    const total = points[points.length - 1].v,
+    const total = lastValue(points),
         base = valueAt(points, t0 + 1e-9);
     if (base === 0) return { lo: 0, hi: total * 1.08 || 1 };
     const span = Math.max(total - base, 2); // a window where nothing changed still gets a visible line
@@ -39,16 +42,17 @@ export function pathSamples(
     const { W, H, L, R, T, B } = PATH;
     const x = (time: number) => L + ((time - t0) / (now - t0)) * (W - L - R);
     const y = (v: number) => H - B - ((v - domain.lo) / (domain.hi - domain.lo || 1)) * (H - T - B);
-    const vis = [{ t: t0, v: valueAt(points, t0) }, ...points.filter((p) => p.t > t0)];
-    const out: [number, number][] = [];
-    vis.forEach((p, i) => {
-        if (i === 0) return void out.push([x(p.t), y(p.v)]);
-        const a = vis[i - 1];
+    // From the value at t0, then a smooth step to each later point
+    let a: Step = { t: t0, v: valueAt(points, t0) };
+    const out: [number, number][] = [[x(a.t), y(a.v)]];
+    for (const p of points) {
+        if (p.t <= t0) continue;
         for (let k = 1; k <= 14; k++) {
             const u = k / 14;
             out.push([x(a.t + (p.t - a.t) * u), y(a.v + (p.v - a.v) * smooth(u))]);
         }
-    });
+        a = p;
+    }
     return out;
 }
 

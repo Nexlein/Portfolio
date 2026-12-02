@@ -23,7 +23,9 @@ const publicFiles = new Set(
 
 function render(page: PageSpec, lang: Lang): Document {
     // The real build renders Vite's output, which already contains the injected redirect script
-    const html = sources[`../../${page.template}`].replace('</head>', `<script>${HEAD_SCRIPT}</script></head>`);
+    const template = sources[`../../${page.template}`];
+    if (template === undefined) throw new Error(`No template ${page.template}`);
+    const html = template.replace('</head>', `<script>${HEAD_SCRIPT}</script></head>`);
     return new DOMParser().parseFromString(renderPage(html, page, lang), 'text/html');
 }
 
@@ -233,7 +235,7 @@ describe('the CV page', () => {
 
 describe('templates', () => {
     it.each(Object.keys(sources))('%s leaves [data-i18n] elements empty: the build writes their text', (file) => {
-        const doc = new DOMParser().parseFromString(sources[file], 'text/html');
+        const doc = new DOMParser().parseFromString(sources[file]!, 'text/html'); // one of its own keys
         const filled = [...doc.querySelectorAll('[data-i18n]')].filter((el) => el.innerHTML !== '');
         expect(filled.map((el) => el.getAttribute('data-i18n'))).toEqual([]);
     });

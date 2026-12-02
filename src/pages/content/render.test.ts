@@ -65,7 +65,7 @@ describe('content blocks', () => {
             const groups = [...render('cv-skills', lang).querySelectorAll('.cv-group p')];
             expect(groups).toHaveLength(SKILLS.length);
             groups.forEach((p, i) => {
-                expect(p.querySelectorAll('.cv-skill')).toHaveLength(SKILLS[i].items.length);
+                expect(p.querySelectorAll('.cv-skill')).toHaveLength(SKILLS[i]!.items.length); // one group per skill line
                 expect(p.innerHTML).not.toMatch(/ · /);
             });
         });
