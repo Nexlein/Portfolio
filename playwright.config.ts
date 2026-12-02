@@ -29,7 +29,9 @@ export default defineConfig<VideoOptions>({
         ...(CI
             ? [
                   {
-                      command: `npx vite preview --port ${WEBKIT_PORT} --strictPort`,
+                      // --bypass-lock: Vite (8.4+) refuses a second preview of the same project, and this one
+                      // differs from the first only by its headers
+                      command: `npx vite preview --port ${WEBKIT_PORT} --strictPort --bypass-lock`,
                       url: `http://localhost:${WEBKIT_PORT}`,
                       env: { PREVIEW_WITHOUT_COOP: '1' },
                       reuseExistingServer: false
