@@ -80,7 +80,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Link, propagate, neural
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
-- **stage.ts** (175) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
+- **stage.ts** (192) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
   - exports: pauseSims, Point, Stage, stage
   - → ui/motion
   - ← components/Hero/Hero, components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/index, components/Hero/sims/neural, components/Hero/sims/value-iteration
@@ -88,7 +88,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: valueIteration
   - → core/seeded, components/Hero/sims/stage
   - ← components/Hero/sims/index
-- tests: neural.test.ts, value-iteration.test.ts
+- tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
 - **Nav.css** (240) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
