@@ -131,10 +131,6 @@ test.describe('project map', () => {
                 .locator('.nm-card')
                 .first()
                 .evaluate((el) => el.style.translate);
-        await expect(page.locator('.nm')).toHaveJSProperty(
-            'clientWidth',
-            await page.locator('.nm').evaluate((el) => el.clientWidth)
-        );
         await page.waitForTimeout(400); // past the redraw's debounce: the frame loop must survive it
         const before = await where();
         await expect.poll(where, { timeout: 4000 }).not.toBe(before);

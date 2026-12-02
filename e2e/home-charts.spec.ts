@@ -3,16 +3,7 @@ import { monthName, yearOf } from '../src/core/time';
 import { CHECKPOINTS } from '../src/data/profile';
 
 test.describe('charts', () => {
-    test('the range buttons change the plot', async ({ page }) => {
-        await page.goto('/');
-        const chart = page.locator('.path-chart');
-        await chart.scrollIntoViewIfNeeded();
-        await chart.locator('.path-range button[data-range="1y"]').click();
-        await expect(chart.locator('.path-range button[data-range="1y"]')).toHaveAttribute('aria-pressed', 'true');
-        await expect(chart.locator('.path-svg')).toHaveCount(1);
-    });
-
-    test('a point is explained on hover, on every range', async ({ page, isMobile }) => {
+    test('a point is explained on hover, and again after switching 1y to max and back', async ({ page, isMobile }) => {
         test.skip(isMobile, 'needs a mouse');
         await page.goto('/');
         const chart = page.locator('.path-chart');
