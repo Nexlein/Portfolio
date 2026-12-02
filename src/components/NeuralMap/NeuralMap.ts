@@ -256,6 +256,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     };
     new IntersectionObserver(
         ([e]) => {
+            if (!e) return;
             visible = e.isIntersecting;
             // Most of the map, or as much of it as a short window can hold
             if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(performance.now());
