@@ -1,11 +1,13 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["config:recommended", ":semanticCommits", "schedule:weekly", "security:minimumReleaseAgeNpm"],
+    "extends": ["config:recommended", ":semanticCommits", "security:minimumReleaseAgeNpm"],
     "baseBranchPatterns": ["dev"],
     "timezone": "Europe/Paris",
+    "schedule": ["* * * * 1"],
     "lockFileMaintenance": {
-        "description": "Weekly fresh package-lock.json, so transitive dependencies move too",
-        "enabled": true
+        "description": "Weekly fresh package-lock.json, so transitive dependencies move too. Its own default window is before 4 am on Monday: same window as the rest",
+        "enabled": true,
+        "schedule": ["* * * * 1"]
     },
     "packageRules": [
         {
