@@ -508,12 +508,12 @@ ${shown.map(cardHtml).join('')}</div>`;
     };
     const close = (c: Card) => {
         c.hold = false;
+        // Already closed, e.g. by the neighbour it was left for: its links are now that neighbour's
+        if (opened !== c) return;
         c.el.classList.remove('open');
         mark(c, false);
-        if (opened === c) {
-            opened = null;
-            web.classList.remove('focus');
-        }
+        opened = null;
+        web.classList.remove('focus');
     };
     const open = (c: Card) => {
         if (opened && opened !== c) close(opened);
