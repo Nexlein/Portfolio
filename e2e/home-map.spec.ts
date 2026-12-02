@@ -275,6 +275,22 @@ test.describe('project map', () => {
             )
             .toBeGreaterThan(0.2);
     });
+
+    test('reduced motion turned on mid-thought leaves no signal frozen on a synapse', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        // Opening a card starts a thought from it
+        await page.evaluate(() =>
+            document
+                .querySelector('.nm-card')!
+                .dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+        );
+        await expect(page.locator('.nm-syn.live').first()).toBeAttached();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(page.locator('.nm-sig-head')).toHaveCount(0);
+        await expect(page.locator('.nm-syn.live')).toHaveCount(0);
+    });
 });
 
 const rows = (page: Page) => page.locator('.project-list li:not([hidden])');

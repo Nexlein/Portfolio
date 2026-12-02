@@ -464,6 +464,15 @@ ${shown.map(cardHtml).join('')}</div>`;
                 put(sy.pb, 'cy', f1(q.y));
             }
             if (!calm) signalStep(t);
+            else if (signals.length) {
+                // Reduced motion turned on mid-thought: nothing may stay frozen halfway along a synapse
+                for (const sg of signals) {
+                    sg.head.remove();
+                    sg.tail.remove();
+                    sg.syn.path.classList.remove('live');
+                }
+                signals = [];
+            }
             drawAttention();
             for (const c of cards) {
                 c.act *= decay;

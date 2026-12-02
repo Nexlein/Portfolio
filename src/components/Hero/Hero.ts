@@ -69,14 +69,14 @@ export function initHero(): void {
     });
     pager.append(pause);
     rotateTitle(hero, () => paused);
-    if (prefersReducedMotion()) return;
     let ticking = false;
     let progress = 0;
     window.addEventListener('resize', () => (height = hero.offsetHeight), { passive: true });
     window.addEventListener(
         'scroll',
         () => {
-            if (ticking) return;
+            // Asked for when the page loaded or during the visit: reduced motion holds the words and the field still
+            if (ticking || prefersReducedMotion()) return;
             ticking = true;
             requestAnimationFrame(() => {
                 const p = Math.min(1, scrollY / height);
