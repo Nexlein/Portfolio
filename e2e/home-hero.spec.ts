@@ -45,6 +45,7 @@ test.describe('hero', () => {
     test('stops asking for frames while the tab is hidden, and resumes when it is shown again', async ({ page }) => {
         const frames = await countFrames(page);
         await page.goto('/');
+        await showSim(page, 'flocking'); // the stage logic is the same for every simulation: use a light one
         const setHidden = (hidden: boolean) =>
             page.evaluate((h) => {
                 Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
@@ -60,6 +61,7 @@ test.describe('hero', () => {
     test('the pause button holds the simulation still, and a second press sets it going again', async ({ page }) => {
         const frames = await countFrames(page);
         await page.goto('/');
+        await showSim(page, 'flocking');
         const pause = page.locator('.hero-pause');
         await expect(pause).toHaveAccessibleName(en.home.hero.pause);
         await expect.poll(frames, { timeout: 15000 }).toBeGreaterThan(10);
@@ -78,8 +80,9 @@ test.describe('hero', () => {
         test.skip(isMobile, 'a phone keeps its size');
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto('/');
+        await showSim(page, 'flocking');
         await page.locator('.hero-pause').click();
-        await page.locator('.hero-dot[aria-pressed="false"]').first().click();
+        await showSim(page, 'descent');
         await expect.poll(() => painted(page)).toBe(true);
         await resized(page);
         await expect.poll(() => painted(page)).toBe(true);
@@ -111,6 +114,7 @@ test.describe('hero', () => {
 
     test('reduced motion turned on during the visit stops the words lifting away on scroll', async ({ page }) => {
         await page.goto('/');
+        await showSim(page, 'flocking');
         const lift = () => page.locator('.hero-copy').evaluate((el) => el.style.transform);
         await page.evaluate(() => scrollTo(0, 100));
         await expect.poll(lift).not.toBe('');
@@ -131,6 +135,7 @@ test.describe('hero', () => {
 
     test('a resize that changes nothing leaves the canvas alone', async ({ page }) => {
         await page.goto('/');
+        await showSim(page, 'flocking');
         await page.locator('.hero-pause').click();
         const marked = () =>
             page.evaluate(() => {
@@ -200,6 +205,7 @@ test.describe('hero with reduced motion', () => {
     test('the still picture is drawn again after a resize and a theme change', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto('/');
+        await showSim(page, 'flocking');
         await expect.poll(() => painted(page)).toBe(true);
         await resized(page);
         await expect.poll(() => painted(page)).toBe(true);

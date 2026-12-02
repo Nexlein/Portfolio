@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCKS, renderContent } from './render';
 import { CV_PROJECTS, EDUCATION, EXPERIENCES, SKILLS } from '@/data/profile';
-import { LANGS, lookup } from '@/core/translate';
+import { OWNER, SITE } from '@/core/site';
+import { LANGS, localizedPath, lookup } from '@/core/translate';
 import { QR_CODE } from '../cv/blocks';
 
 const templates = import.meta.glob<string>('../../../*.html', { query: '?raw', import: 'default', eager: true });
@@ -35,8 +36,12 @@ describe('content blocks', () => {
 
         it('renders the CV contact links, with the real LinkedIn address as text', () => {
             const contact = render('cv-contact', lang);
-            expect(contact.querySelectorAll('a')).toHaveLength(4);
-            expect(contact.querySelector('a')!.getAttribute('href')).toMatch(/^mailto:/);
+            expect([...contact.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+                `mailto:${OWNER.email}`,
+                `${SITE}${localizedPath('/', lang)}`,
+                OWNER.github,
+                OWNER.linkedin
+            ]);
             expect(contact.textContent).toContain('linkedin.com/in/');
         });
 
