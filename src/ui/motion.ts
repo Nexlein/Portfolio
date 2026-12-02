@@ -2,3 +2,8 @@
 export function prefersReducedMotion(): boolean {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+
+/** Makes the browser apply pending styles now, so a class removed and added again restarts its animation or transition. */
+export function reflow(el: HTMLElement): void {
+    el.getBoundingClientRect();
+}

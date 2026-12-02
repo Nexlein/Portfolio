@@ -5,7 +5,7 @@
 import { fill } from '@/core/lang';
 import { f1 } from '@/core/text';
 import { monthLabel, nearestMonth } from '@/core/time';
-import { prefersReducedMotion as reduced } from '@/ui/motion';
+import { prefersReducedMotion as reduced, reflow } from '@/ui/motion';
 import { countUp } from '@/ui/reveal';
 import { trackScale } from '@/ui/svg-scale';
 import { PATH, pathSamples, schoolYear, valueAt, yDomain, type PathData } from './series';
@@ -102,7 +102,7 @@ export function initPathChart(): void {
             tip.hidden = true;
             plot.querySelector('svg')!.replaceWith(svg);
             host.classList.remove('drawn');
-            void host.offsetWidth; // restart the draw-in
+            reflow(host); // restart the draw-in
             host.classList.add('drawn');
             bind(svg, range.t0);
         })
@@ -145,7 +145,7 @@ function autoplay(o: {
         if (run && !restart && host.classList.contains('playing')) return;
         clearTimeout(timer);
         host.classList.remove('playing');
-        void host.offsetWidth; // restart the fill line together with the timer
+        reflow(host); // restart the fill line together with the timer
         host.classList.toggle('playing', run);
         if (run) timer = window.setTimeout(o.step, STEP_MS);
     };
