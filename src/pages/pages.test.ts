@@ -210,3 +210,11 @@ describe('the CV page', () => {
         }
     );
 });
+
+describe('templates', () => {
+    it.each(Object.keys(sources))('%s leaves [data-i18n] elements empty: the build writes their text', (file) => {
+        const doc = new DOMParser().parseFromString(sources[file], 'text/html');
+        const filled = [...doc.querySelectorAll('[data-i18n]')].filter((el) => el.innerHTML !== '');
+        expect(filled.map((el) => el.getAttribute('data-i18n'))).toEqual([]);
+    });
+});

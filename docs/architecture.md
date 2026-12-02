@@ -151,15 +151,15 @@ Rules for HTML and scripts:
 
 ### Add a page
 
-| Step                                                                                                | File                                                                 |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 1. Template with `data-render` / `data-i18n` slots, no inline code (start from a copy of `cv.html`) | `<name>.html` at the root                                            |
-| 2. Build input                                                                                      | `build.rolldownOptions.input` in `vite.config.ts`                    |
-| 3. Entry script and styles                                                                          | `src/pages/<name>/<name>.ts`, `<name>.css`                           |
-| 4. Blocks, registered in `BLOCKS` (import them with a relative `.ts` path, like `home` and `cv`)    | `src/pages/<name>/blocks.ts`, `src/pages/content/render.ts`          |
-| 5. Page entry: `fixedPage(path, template, key, jsonLd?, strings?)`                                  | `PAGES` in `vite-plugins/pages.ts`                                   |
-| 6. Title and description (lengths checked by `src/pages/pages.test.ts`)                             | `meta.<key>.*` in `src/i18n/{en,fr}.ts`                              |
-| 7. Browser tests and Lighthouse                                                                     | page list in `e2e/pages.spec.ts`, URLs in `config/lighthouserc.json` |
+| Step                                                                                                      | File                                                                 |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1. Template with empty `data-render` / `data-i18n` slots, no inline code (start from a copy of `cv.html`) | `<name>.html` at the root                                            |
+| 2. Build input                                                                                            | `build.rolldownOptions.input` in `vite.config.ts`                    |
+| 3. Entry script and styles                                                                                | `src/pages/<name>/<name>.ts`, `<name>.css`                           |
+| 4. Blocks, registered in `BLOCKS` (import them with a relative `.ts` path, like `home` and `cv`)          | `src/pages/<name>/blocks.ts`, `src/pages/content/render.ts`          |
+| 5. Page entry: `fixedPage(path, template, key, jsonLd?, strings?)`                                        | `PAGES` in `vite-plugins/pages.ts`                                   |
+| 6. Title and description (lengths checked by `src/pages/pages.test.ts`)                                   | `meta.<key>.*` in `src/i18n/{en,fr}.ts`                              |
+| 7. Browser tests and Lighthouse                                                                           | page list in `e2e/pages.spec.ts`, URLs in `config/lighthouserc.json` |
 
 `src/pages/pages.test.ts` and `src/pages/content/render.test.ts` then check the tags, the sitemap and the blocks. A page whose script needs other runtime strings also needs them added to `clientStrings`. A link to it in the top nav goes in `src/components/Nav/render.ts`.
 
