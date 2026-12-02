@@ -1,12 +1,16 @@
+# The mise these settings were tested with: an older one asks to update first
+min_version = "2026.11.15"
+
 [tools]
-# Same Node locally and in CI (jdx/mise-action)
+# Same Node locally and in CI (jdx/mise-action). The major only, like engines.node: Vercel and CI take its latest
 node = "26"
+# Exact versions below, so every machine and CI run the same checks; Renovate bumps them (docs/adr/0015)
 # The pre-commit hook's secret scan (.husky/no-secrets.sh)
-gitleaks = "8"
+gitleaks = "8.30.1"
 # Checks the GitHub workflows (pre-commit and CI): a broken one would only show when it runs
-actionlint = "1"
-# Used by actionlint on the workflows' run: scripts; the same version locally and in CI
-shellcheck = "0.11"
+actionlint = "1.7.12"
+# Lints the hooks and shell scripts, and the workflows' run: scripts through actionlint
+shellcheck = "0.11.0"
 
 [tasks.setup]
 description = "Prepare a new clone or worktree: the tools above, the npm packages (which install the Git hooks) and Playwright's Chromium"

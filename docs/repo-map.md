@@ -8,7 +8,7 @@ Where each thing is configured. Source files, with their exports and users, are 
 | --------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `index.html`, `cv.html`, `project.html`, `404.html` | page templates (at the root, so URLs stay put)                       | [architecture.md](architecture.md#pages)                    |
 | `package.json`                                      | scripts, dev dependencies, `engines.node`                            | [README](../README.md#commands)                             |
-| `mise.toml`                                         | Node and the hook tools (gitleaks, actionlint, shellcheck)           | [ADR 0011](adr/0011-mise-for-tools.md)                      |
+| `mise.toml`                                         | Node and the hook tools, exact versions; the `setup` task            | [ADR 0015](adr/0015-exact-tool-versions-hooks-in-mise.md)   |
 | `vite.config.ts`                                    | build inputs, `@/` alias, preview headers from `vercel.json`, Vitest | [architecture.md](architecture.md)                          |
 | `vercel.json`                                       | production headers (CSP), cache rules, redirects                     | [architecture.md](architecture.md#security-headers-and-csp) |
 | `playwright.config.ts`                              | browser test projects, ports, servers                                | [checks.md](checks.md#browser-tests)                        |

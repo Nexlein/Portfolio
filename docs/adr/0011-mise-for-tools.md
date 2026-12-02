@@ -1,6 +1,6 @@
 # ADR 0011: mise for Node and the hook tools
 
-- Status: Accepted
+- Status: Superseded by [ADR 0015](0015-exact-tool-versions-hooks-in-mise.md)
 - Date: 2026-10-29
 - Links: [#96](https://github.com/Nexlein/Portfolio/pull/96); gitleaks in `ee57c6c` (2026-11-05); actionlint and shellcheck in `1ee6f44` (2026-11-25)
 
