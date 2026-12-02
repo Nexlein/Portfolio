@@ -173,7 +173,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 
 ## src
 - **vite-env.d.ts** (11) — Ambient types: Vite client, the IS_VERCEL_BUILD flag and CSS imports.
-- tests: docs.test.ts
+- tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
 - **en.ts** (230) — Interface text in English (keys mirror fr.ts).

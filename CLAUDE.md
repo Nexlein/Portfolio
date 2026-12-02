@@ -34,5 +34,5 @@ Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.
 
 - `main` = production (Vercel), `dev` = integration. Branch `feat/*`, `fix/*`, `chore/*` from `dev`, PR into `dev`; release `dev` → `main`, merge commits only (`docs/operations.md`).
 - `main` requires checks by job `name:`: renaming a CI job blocks PRs into `main` ([docs/checks.md](docs/checks.md#ci)).
-- Conventional commits (`feat(home): ...`). Pre-commit runs a secret scan, lint-staged, typecheck, tests, codemap; never `--no-verify`.
+- Conventional commits (`feat(home): ...`). Pre-commit runs a secret scan, lint-staged, typecheck, tests, codemap; pre-push runs `npm run check`. Never `--no-verify`.
 - Never delete or move the protected tags, `cv` included (`/cv.pdf` redirects to its release): list in [docs/operations.md](docs/operations.md#branches-and-release).

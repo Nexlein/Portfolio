@@ -93,15 +93,17 @@ Required check names are job `name:` strings: see the warning in [checks.md](che
 
 ## Dependency updates
 
-| Source                      | Opens                                                                                                                                                                                                                                                             | Into                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Renovate (`renovate.json`)  | weekly: npm minor and patch (one PR), GitHub Actions (one PR), lockfile refresh (one PR); npm majors one PR each, Actions majors one grouped PR ([`separateMajorMinor`](https://docs.renovatebot.com/configuration-options/#separatemajorminor) wins over groups) | `dev`                                             |
-| Dependabot security updates | a PR per advisory Renovate cannot fix (transitive)                                                                                                                                                                                                                | `main`: retarget with `gh pr edit <n> --base dev` |
+| Source                      | Opens                                                                                                                                                                                                                                                                                                          | Into                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Renovate (`renovate.json`)  | weekly: npm minor and patch (one PR), GitHub Actions (one PR), mise tools (one PR, 3 days after a release), lockfile refresh (one PR); npm majors one PR each, Actions majors one grouped PR ([`separateMajorMinor`](https://docs.renovatebot.com/configuration-options/#separatemajorminor) wins over groups) | `dev`                                             |
+| Dependabot security updates | a PR per advisory Renovate cannot fix (transitive)                                                                                                                                                                                                                                                             | `main`: retarget with `gh pr edit <n> --base dev` |
 
 Renovate ([ADR 0013](adr/0013-renovate-instead-of-dependabot.md)):
 
 - Reads `renovate.json` from `main` only. A change to it takes effect after the next release.
 - One invalid rule stops it entirely. The `Renovate config` job runs on every PR (so `main` can require it) and validates the file when the PR changes it.
+- Opens PRs on Mondays, all day (Europe/Paris), when it runs. Mend runs a repo about once a day while its status is "onboarded" (no Renovate PR merged yet), every 4 hours once "activated" ([Mend docs](https://docs.renovatebot.com/mend-hosted/job-scheduling/)). A 0-4 h window (`schedule:weekly`) was missed on 2026-11-30. Status: Mend's page for the repo, or its org page.
+- To get a pending update now: tick its box in the Dependency Dashboard.
 - npm releases wait 3 days before a PR (`security:minimumReleaseAgeNpm`).
 - A Node major moves `mise.toml`, `engines` and `@types/node` in one PR, once the release line is LTS.
 - Status and pending updates: the Dependency Dashboard issue ([#137](https://github.com/Nexlein/Portfolio/issues/137)).
