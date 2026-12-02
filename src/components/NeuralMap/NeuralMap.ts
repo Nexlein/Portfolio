@@ -55,7 +55,6 @@ interface Card extends Body {
     el: HTMLAnchorElement;
     delay: number;
     act: number; // activation 0..1, shown as a glow
-    shown: number; // last activation written to the DOM
     timer: number; // pending hover-intent timeout (open or close) of this card
 }
 
@@ -212,7 +211,6 @@ ${shown.map(cardHtml).join('')}</div>`;
             vx: 0,
             vy: 0,
             act: 0,
-            shown: -1,
             timer: 0
         }));
 
@@ -476,10 +474,7 @@ ${shown.map(cardHtml).join('')}</div>`;
             drawAttention();
             for (const c of cards) {
                 c.act *= decay;
-                if (Math.abs(c.act - c.shown) > 0.01) {
-                    c.shown = c.act;
-                    put(c.el, '--act', c.act.toFixed(2));
-                }
+                put(c.el, '--act', c.act.toFixed(2));
             }
         }
         requestAnimationFrame(frame);
