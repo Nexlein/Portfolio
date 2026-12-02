@@ -210,7 +210,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: availability, featured, workTitle, domainQuery, projectList, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
   - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/render, core/time, core/text, components/NeuralMap/graph
   - ← pages/content/render
-- **home.css** (529) — Home sections that are not components of their own: selected work, the project list, experience, contact.
+- **home.css** (511) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
 - **home.ts** (264) — Home page.
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap
