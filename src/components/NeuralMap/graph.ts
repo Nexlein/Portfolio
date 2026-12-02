@@ -20,10 +20,13 @@ export const CARD = { w: 190, h: 52, gap: 22 };
  * tallest (156px measured, 7 lines), the height leaves a little room. */
 export const NOW_BOX = { w: 300, h: 170 };
 
-export const skillSet = (p: ProjectEntry) => new Set([...skillsOf(p.tags), `domain:${p.category}`]);
+/** What the map reads of a project: the browser gets only this, embedded in the page by the build (render.ts). */
+export type MapNode = Pick<ProjectEntry, 'id' | 'tags' | 'category' | 'year'>;
+
+export const skillSet = (p: MapNode) => new Set([...skillsOf(p.tags), `domain:${p.category}`]);
 
 /** Jaccard similarity of two projects' skills, 0..1. */
-export function similarity(a: ProjectEntry, b: ProjectEntry): number {
+export function similarity(a: MapNode, b: MapNode): number {
     const sa = skillSet(a),
         sb = skillSet(b);
     const inter = [...sa].filter((t) => sb.has(t)).length;
@@ -31,7 +34,7 @@ export function similarity(a: ProjectEntry, b: ProjectEntry): number {
 }
 
 /** The 3 most similar projects in `pool`. */
-export function neighbours(p: ProjectEntry, pool: ProjectEntry[]): { q: ProjectEntry; s: number }[] {
+export function neighbours<P extends MapNode>(p: P, pool: P[]): { q: P; s: number }[] {
     return pool
         .filter((q) => q !== p)
         .map((q) => ({ q, s: similarity(p, q) }))
@@ -40,7 +43,7 @@ export function neighbours(p: ProjectEntry, pool: ProjectEntry[]): { q: ProjectE
 }
 
 /** Classical MDS: 2D coordinates whose distances approximate 1 - similarity. */
-export function mds(items: ProjectEntry[]): [number, number][] {
+export function mds(items: MapNode[]): [number, number][] {
     const n = items.length;
     const d2 = items.map((a) => items.map((b) => (1 - similarity(a, b)) ** 2));
     const rowMean = d2.map((r) => r.reduce((s, v) => s + v, 0) / n);
@@ -62,7 +65,7 @@ export function mds(items: ProjectEntry[]): [number, number][] {
 }
 
 export interface Star {
-    p: ProjectEntry;
+    p: MapNode;
     /** Resting position (px). */
     x: number;
     y: number;
@@ -72,7 +75,7 @@ export interface Star {
  * Lay `items` out round the centre of a W×H board, card centres inside the ellipse `fit`. Similar projects share a
  * direction, periods sit on their orbit, then cards are nudged apart until none overlap.
  */
-export function layout(W: number, H: number, fit: { rx: number; ry: number }, items: ProjectEntry[]): Star[] {
+export function layout(W: number, H: number, fit: { rx: number; ry: number }, items: MapNode[]): Star[] {
     const coords = mds(items);
     // How much the similarity directions bend the even spread round the circle. Settling is a heuristic: when a crowded
     // board leaves cards overlapping or past the ellipse, a more even start usually settles cleanly, so try in turn
@@ -104,7 +107,7 @@ function settle(
     W: number,
     H: number,
     fit: { rx: number; ry: number },
-    items: ProjectEntry[],
+    items: MapNode[],
     coords: [number, number][],
     bend: number
 ): Star[] {

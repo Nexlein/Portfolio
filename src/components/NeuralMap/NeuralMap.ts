@@ -8,16 +8,13 @@
  * - Living motion: a slow breeze moves neighbours together, synapses act as soft springs, events push.
  * - More than MAP_MAX projects: the map shows the first ones (pickShown), the list always has them all.
  * The static project list stays the source of truth (no JavaScript, phones); this map is drawn on top of it.
+ * The build renders the cards and "Now" into the page (render.ts): this code never downloads the project data.
  */
 import { i18n } from '@/core/i18n';
-import { localizedPath } from '@/core/lang';
-import { f1, firstSentence } from '@/core/text';
-import { NOW } from '@/data/profile';
-import { PERIODS, PROJECTS, projectPath, type ProjectEntry } from '@/data/projects';
-import { domainIcon } from '@/ui/icons';
+import { f1 } from '@/core/text';
+import { PERIODS } from '@/data/projects';
 import { prefersReducedMotion as reduced } from '@/ui/motion';
-import { stillAttrs } from '@/ui/video';
-import { CARD, fitFor, layout, MAP_MAX, neighbours, NOW_BOX, ORBIT, pickShown, type Star } from './graph';
+import { CARD, fitFor, layout, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
     breeze,
     port,
@@ -100,38 +97,15 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, cls: string, parent: 
     return node;
 }
 
-function cardHtml(p: ProjectEntry): string {
-    const lang = i18n.getLang();
-    return `<a class="nm-card" href="${localizedPath(projectPath(p.id), lang)}" data-id="${p.id}" data-domain="${p.category}">
-<span class="nm-head"><span class="nm-ico">${domainIcon(p.category)}</span>
-<span class="nm-txt"><strong>${p.title}</strong><span class="mono">${p.tags.slice(0, 2).join(' · ')}</span></span></span>
-<span class="nm-more"><span class="nm-inner">
-  <span class="nm-media"><img ${stillAttrs(p, '164px')} alt="" loading="lazy" /></span>
-  <span class="nm-desc">${firstSentence(p.description[lang])}</span>
-  <span class="mono nm-skills">${i18n.t(`home.work.periods.${p.year}`)} · ${p.tags.slice(0, 4).join(' · ')}</span>
-  <span class="nm-go">${i18n.t('home.work.open')} <span aria-hidden="true">→</span></span>
-</span></span></a>`;
-}
-
-function nowHtml(): string {
-    const lang = i18n.getLang();
-    return `<div class="nm-now">
-<span class="mono nm-now-eyebrow"><span class="nm-live" aria-hidden="true"></span>${i18n.t('home.work.now')}</span>
-<strong>${NOW.role[lang]}</strong><span class="nm-now-focus">${NOW.focus[lang]}</span><span class="mono">${NOW.detail[lang]}</span>
-</div>`;
-}
-
 export interface NeuralMap {
     /** Light up a domain and keep it lit (the other projects dim): its projects fire. `null` clears the filter. */
     query: (domain: string | null) => void;
 }
 
 export function mountNeuralMap(host: HTMLElement): NeuralMap {
-    const shown = pickShown(PROJECTS, MAP_MAX);
-    host.innerHTML = `<div class="nm" role="group" aria-label="${i18n.t('home.work.mapLabel')}">
-<svg aria-hidden="true"><g class="nm-layers"></g><g class="nm-wires"></g><g class="nm-neurons"></g><g class="nm-syns"></g><g class="nm-signals"></g><g class="nm-attn"></g><g class="nm-labels"></g></svg>
-${nowHtml()}
-${shown.map(cardHtml).join('')}</div>`;
+    // The board waits in the page, rendered by the build in its language, with the layout's inputs (render.ts)
+    const shown = JSON.parse(host.querySelector('.nm-data')!.textContent) as MapNode[];
+    host.replaceChildren(host.querySelector<HTMLTemplateElement>('.nm-board')!.content);
 
     const web = host.querySelector<HTMLElement>('.nm')!;
     const group = (c: string) => web.querySelector(`.nm-${c}`)!;
@@ -144,7 +118,7 @@ ${shown.map(cardHtml).join('')}</div>`;
         labelsG = group('labels');
     const now = web.querySelector<HTMLElement>('.nm-now')!;
     const els = [...web.querySelectorAll<HTMLAnchorElement>('.nm-card')];
-    const elOf = (p: ProjectEntry) => els.find((c) => c.dataset.id === p.id)!;
+    const elOf = (p: MapNode) => els.find((c) => c.dataset.id === p.id)!;
 
     let cards: Card[] = [],
         syns: Synapse[] = [],
