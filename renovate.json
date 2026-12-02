@@ -12,8 +12,8 @@
     },
     "packageRules": [
         {
-            "description": "Non-major updates and lockfile refreshes merge themselves into dev once every check is green; majors wait for a review. Renovate merges on its own next run (platformAutomerge off): dev has no required checks, so GitHub's auto-merge would not wait for CI",
-            "matchUpdateTypes": ["minor", "patch", "pin", "digest", "lockFileMaintenance"],
+            "description": "Non-major updates merge themselves into dev once every check is green; majors and the lockfile refresh (no release-age wait can apply to it) wait for a review. Renovate merges on its own next run (platformAutomerge off): dev has no required checks, so GitHub's auto-merge would not wait for CI",
+            "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
             "automerge": true
         },
         {
