@@ -24,10 +24,15 @@ One heading per symptom: cause, then fix.
 - Cause: it is a bash script that uses GNU `mktemp`.
 - Fix: run it from Git Bash.
 
-### `npm run check` or a push fails at `npm audit`
+### `npm run check` fails at `npm audit`
 
-- Cause: the audit needs the npm registry, and the pre-push hook runs `npm run check`.
-- Fix: run it online.
+- Cause: the audit needs the npm registry.
+- Fix: run it online. `npm run check:fast` runs the rest offline.
+
+### A hook fails while it installs a tool
+
+- Cause: `mise.toml` names a tool version this machine does not have yet (a Renovate bump), and `mise exec` cannot download it offline.
+- Fix: go online, or run `mise install` once you are.
 
 ## Browser tests
 

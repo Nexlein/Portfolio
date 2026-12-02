@@ -3,7 +3,7 @@
 . .husky/in-mise.sh
 sh .husky/no-secrets.sh
 # The installed lint-staged only (npx would fetch one in a clone without node_modules). One glob after the other: a
-# workflow is formatted, then linted, never both at once
+# workflow is linted, then formatted, never both at once
 npm exec --no -- lint-staged --concurrent false
 npm run typecheck
 npm run test

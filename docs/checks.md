@@ -6,7 +6,7 @@ What runs where, from a commit to a release. One list of checks for local and CI
 flowchart LR
     accTitle: Where each check runs
     accDescr: A commit and a push run the Git hooks. A pull request runs the CI jobs, the Renovate config check and the Vercel preview. Pull requests into main must pass all of them.
-    commit["git commit, git push"] --> hooks["Git hooks<br/>pre-commit, commit-msg<br/>pre-push (npm run check)"]
+    commit["git commit, git push"] --> hooks["Git hooks<br/>pre-commit, commit-msg<br/>pre-push (npm run check:fast)"]
     hooks --> pr["Pull request"]
     pr --> ci["ci.yml<br/>Format, typecheck, test, build<br/>(npm run check, then the build)<br/>then Lighthouse, Browser tests, CV PDF"]
     pr --> rc["renovate-config.yml<br/>Renovate config"]
@@ -25,7 +25,7 @@ flowchart LR
 | `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes (no gitleaks, no commit)                                                                                                        |
 | `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: actionlint; workflows and actions: zizmor; hooks and shell scripts: shellcheck; others: Prettier |
 | `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                                                        |
-| `.husky/pre-push`      | `npm run check`                                                                                                                                                                 |
+| `.husky/pre-push`      | `npm run check:fast` (the check without `npm audit`), only when the push sends `HEAD`                                                                                           |
 
 Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 
@@ -35,7 +35,7 @@ Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 
 Tools the hooks need come from `mise.toml`, and the hooks run inside mise. `mise run setup` installs the tools, then runs `npm ci`, whose `prepare` script installs the hooks. Never pass `--no-verify`.
 
-`npm run check` runs the `check` script in `package.json`, and stops at the first failure.
+`npm run check` runs the `check` script in `package.json`: `npm audit`, then `check:fast`. It stops at the first failure.
 
 It needs the network (`npm audit`). Two checks see tracked files only, so stage a new file first: `format:check` (`scripts/format.ts`) and the docs test (a file a doc names must be tracked).
 
@@ -70,6 +70,7 @@ Vitest, colocated as `src/**/*.test.ts`. DOM tests start with `// @vitest-enviro
 | `src/pages/headers.test.ts`                                                                   | CSP: head script by hash only, no `unsafe-*`, own origin; no inline code in the HTML templates; redirects                                                                                                                               |
 | `src/pages/head-script.test.ts`                                                               | theme, blocked storage, first French visit; same script as injected                                                                                                                                                                     |
 | `src/pages/node-safe.test.ts`                                                                 | Node-run modules import only `node:*`, `vite`, `happy-dom` or relative `.ts` files                                                                                                                                                      |
+| `src/tooling.test.ts`                                                                         | `npm run lint:tooling` shellchecks every tracked hook and shell script                                                                                                                                                                  |
 | `src/pages/seo.test.ts`                                                                       | `robots.txt` and the default social image                                                                                                                                                                                               |
 | `src/pages/content/render.test.ts`                                                            | every `data-render` block exists and is used; CV renders per language                                                                                                                                                                   |
 | `src/pages/project/render.test.ts`                                                            | shared skills between projects                                                                                                                                                                                                          |

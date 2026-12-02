@@ -25,7 +25,7 @@ mise run setup   # Node and the hook tools (mise.toml), npm packages and Git hoo
 npm run dev      # http://localhost:5173
 ```
 
-`git config core.hooksPath` should print `.husky/_`: the hooks are on. They run inside mise, so any Git client finds their tools, on Windows too ([checks.md](docs/checks.md#local)).
+`git config core.hooksPath` should print `.husky/_`: the hooks are on. They run inside mise, so any Git client finds their tools. In a terminal, `npm` and the tools need mise activated in your shell ([mise docs](https://mise.jdx.dev/getting-started.html)), on Windows too.
 
 Only for some tasks:
 
@@ -44,6 +44,7 @@ Only for some tasks:
 | `npm run build`                 | `tsc` on the site, then build to `dist/`                                                           |
 | `npm run preview`               | serve `dist/` with the production headers, port 4173                                               |
 | `npm run check`                 | every CI check that needs no build: audit, format, lint, tooling, dead code, typecheck, unit tests |
+| `npm run check:fast`            | the same without `npm audit` (no network): what the pre-push hook runs                             |
 | `npm test`                      | unit tests (Vitest)                                                                                |
 | `npm run test:e2e`              | build, then browser tests (Playwright)                                                             |
 | `npm run typecheck`             | `tsc` on the site, then on scripts and configs                                                     |
