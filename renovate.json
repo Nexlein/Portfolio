@@ -30,6 +30,13 @@
             "semanticCommitType": "ci"
         },
         {
+            "description": "One PR for the exact tool versions of mise.toml, 3 days after a release: the hooks install a new version at the next commit",
+            "matchManagers": ["mise"],
+            "matchDepNames": ["!node"],
+            "groupName": "mise tools",
+            "minimumReleaseAge": "3 days"
+        },
+        {
             "description": "A new Node major moves mise.toml, engines and @types/node together",
             "matchDepNames": ["node", "@types/node"],
             "matchUpdateTypes": ["major"],

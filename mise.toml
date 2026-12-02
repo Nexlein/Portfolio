@@ -1,5 +1,5 @@
-# The mise these settings were tested with: an older one asks to update first
-min_version = "2026.11.15"
+# The mise these settings were tested with: an older one warns, and still runs
+min_version = { soft = "2026.11.15" }
 
 [tools]
 # Same Node locally and in CI (jdx/mise-action). The major only, like engines.node: Vercel and CI take its latest
