@@ -32,8 +32,14 @@ describe('clampWords', () => {
         expect(clampWords('One two three four', 10)).toBe('One two…');
     });
 
+    it('keeps a word that ends right at the limit', () => {
+        expect(clampWords('aaa bbb ccc', 7)).toBe('aaa bbb…');
+        expect(clampWords('One, two three', 8)).toBe('One, two…');
+    });
+
     it('drops the punctuation before the cut', () => {
-        expect(clampWords('One, two three', 8)).toBe('One…');
+        expect(clampWords('One, two three', 6)).toBe('One…');
+        expect(clampWords('One two, three', 8)).toBe('One two…');
     });
 });
 

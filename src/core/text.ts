@@ -6,9 +6,12 @@ export function firstSentence(text: string): string {
     return `${stripTags(text.split('. ')[0]).replace(/\.$/, '')}.`;
 }
 
-/** A text cut at the last whole word within `max` characters: what a search result shows without cutting it itself. */
+/**
+ * A text cut at the last whole word within `max` characters: what a search result shows without cutting it itself.
+ * One character more is read, so a word that ends right at the limit is kept.
+ */
 export function clampWords(text: string, max = 155): string {
-    return text.length <= max ? text : `${text.slice(0, max).replace(/[\s,;:.]+\S*$/, '')}…`;
+    return text.length <= max ? text : `${text.slice(0, max + 1).replace(/[\s,;:.]+\S*$/, '')}…`;
 }
 
 /** A number for an SVG attribute: one decimal is plenty. */
