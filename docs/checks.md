@@ -66,12 +66,12 @@ Vitest, colocated as `src/**/*.test.ts`. DOM tests start with `// @vitest-enviro
 | `src/data/profile.test.ts`                                                                    | profile text in every language, no styling or classes, unique ids, ordered dates                                                                                                                                                        |
 | `src/data/projects.test.ts`                                                                   | unique ids, exactly 3 featured, school-year dates, real past months, one spelling per skill, media exist (WebP/MP4, posters, card copies), descriptions and alt texts in both languages, GitHub links, a domain name and its map button |
 | `src/data/skills.test.ts`                                                                     | tags to skills: `C/C++`, `RL`, `CI/CD`, case                                                                                                                                                                                            |
-| `src/pages/pages.test.ts`                                                                     | every page in every language: lang, filled text, head tags, 1200×630 image, canonical, `hreflang`, JSON-LD, sitemap                                                                                                                     |
+| `src/pages/pages.test.ts`                                                                     | every page in every language: lang, filled text, head tags, 1200×630 image, canonical, `hreflang`, JSON-LD, sitemap, no inline code                                                                                                     |
 | `src/pages/headers.test.ts`                                                                   | CSP: head script by hash only, no `unsafe-*`, own origin; no inline code in the HTML templates; redirects                                                                                                                               |
 | `src/pages/head-script.test.ts`                                                               | theme, blocked storage, first French visit; same script as injected                                                                                                                                                                     |
 | `src/pages/node-safe.test.ts`                                                                 | Node-run modules import only `node:*`, `vite`, `happy-dom` or relative `.ts` files                                                                                                                                                      |
 | `src/tooling.test.ts`                                                                         | `npm run lint:tooling` shellchecks every tracked hook and shell script                                                                                                                                                                  |
-| `src/pages/seo.test.ts`                                                                       | `robots.txt` and the default social image                                                                                                                                                                                               |
+| `src/pages/seo.test.ts`                                                                       | `robots.txt`                                                                                                                                                                                                                            |
 | `src/pages/content/render.test.ts`                                                            | every `data-render` block exists and is used; CV renders per language                                                                                                                                                                   |
 | `src/pages/project/render.test.ts`                                                            | shared skills between projects                                                                                                                                                                                                          |
 | `src/core/translate.test.ts`                                                                  | an unknown key stops the build; `data-i18n` filling                                                                                                                                                                                     |
@@ -101,16 +101,16 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 - `retries: 0`: a test that needs a second try is a bug.
 - The shared fixture (`e2e/fixtures.ts`) fails a test on any console error, uncaught exception or CSP violation. Tests that open their own browser context are not covered.
 
-| Spec                      | Covers                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `e2e/pages.spec.ts`       | every page: headers, fonts, no errors, no request off the origin, CV PDF links, no sideways scroll |
-| `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print                                    |
-| `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize                                                        |
-| `e2e/home-map.spec.ts`    | project map (desktop), phone list                                                                  |
-| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards                                                         |
-| `e2e/home-nav.spec.ts`    | themes, language switch, first French visit                                                        |
-| `e2e/project.spec.ts`     | project page: video, gallery, connected projects, back link                                        |
-| `e2e/not-found.spec.ts`   | English and French 404                                                                             |
+| Spec                      | Covers                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `e2e/pages.spec.ts`       | every page: headers, fonts, no errors, no request off the origin, CV PDF links, no sideways scroll, sitemap and robots |
+| `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print                                                        |
+| `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize                                                                            |
+| `e2e/home-map.spec.ts`    | project map (desktop), phone list                                                                                      |
+| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards                                                                             |
+| `e2e/home-nav.spec.ts`    | themes, language switch, first French visit                                                                            |
+| `e2e/project.spec.ts`     | project page: video, gallery, connected projects, back link                                                            |
+| `e2e/not-found.spec.ts`   | English and French 404                                                                                                 |
 
 ## Lighthouse and CV PDF
 
