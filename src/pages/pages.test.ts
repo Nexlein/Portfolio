@@ -5,6 +5,7 @@ import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
 import { PROJECTS } from '@/data/projects';
 import { OWNER, SITE } from '@/core/site';
 import { LANGS, localizedPath, lookup, type Lang } from '@/core/translate';
+import { stripTags, typesetTree } from '@/core/text';
 import { QR_CODE } from './cv/blocks';
 
 const sources = import.meta.glob<string>('../../*.html', { query: '?raw', import: 'default', eager: true });
@@ -31,8 +32,17 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             const expected = doc.createElement('div'); // serialize the dictionary text the same way (& -> &amp;)
             for (const el of doc.querySelectorAll('[data-i18n]')) {
                 expected.innerHTML = lookup(lang, el.getAttribute('data-i18n')!);
+                typesetTree(expected, lang);
                 expect(el.innerHTML, el.getAttribute('data-i18n')!).toBe(expected.innerHTML);
             }
+        });
+
+        it('keeps signs and numbers with the word before them (French spacing, 191 ± 41)', () => {
+            const body = doc.body.cloneNode(true) as HTMLElement;
+            body.querySelectorAll('script, style').forEach((el) => el.remove());
+            const text = stripTags(body.innerHTML); // the ranges in <template>s too, without attributes
+            expect(text).not.toMatch(/ ± /);
+            if (lang === 'fr') expect(text).not.toMatch(/ [;:!?%»]|« |\d \d{3}\b/);
         });
 
         it('leaves no {slot} unfilled in what visitors read', () => {

@@ -5,7 +5,7 @@ import { Window } from 'happy-dom';
 import type { Plugin } from 'vite';
 import { PROJECTS, projectImage, projectPath } from '../src/data/projects.ts';
 import { OWNER, SITE } from '../src/core/site.ts';
-import { clampWords, jsonBlock } from '../src/core/text.ts';
+import { clampWords, jsonBlock, typesetTree } from '../src/core/text.ts';
 import { cvPerson, profilePage, projectSource } from '../src/core/structured-data.ts';
 import {
     clientStrings,
@@ -107,9 +107,9 @@ export function outputFile(path: string): string {
 }
 
 /**
- * Render one page in one language: template content, <html lang>, every [data-i18n] text, title,
- * description, Open Graph tags, canonical URL, hreflang alternates and JSON-LD. Crawlers and link
- * previews don't run JavaScript, so everything they need is in the HTML.
+ * Render one page in one language: template content, <html lang>, every [data-i18n] text, non-breaking
+ * spaces in the body text (typeset), title, description, Open Graph tags, canonical URL, hreflang alternates
+ * and JSON-LD. Crawlers and link previews don't run JavaScript, so everything they need is in the HTML.
  */
 export function renderPage(html: string, page: PageSpec, lang: Lang): string {
     const window = new Window();
@@ -134,6 +134,7 @@ export function renderPage(html: string, page: PageSpec, lang: Lang): string {
     document.documentElement.setAttribute('lang', lang);
     page.fill?.(document, lang);
     translateTree(document, lang);
+    typesetTree(document.body, lang);
 
     const title = page.title(lang);
     const description = page.description(lang);

@@ -1,3 +1,5 @@
+import type { Lang } from './lang.ts';
+
 /** A text without its HTML tags. */
 export const stripTags = (text: string) => text.replace(/<[^>]+>/g, '');
 
@@ -12,6 +14,35 @@ export function firstSentence(text: string): string {
  */
 export function clampWords(text: string, max = 155): string {
     return text.length <= max ? text : `${text.slice(0, max + 1).replace(/[\s,;:.]+\S*$/, '')}…`;
+}
+
+/**
+ * Line breaks that read badly: "191 ± 41" always stays whole; in French a non-breaking space also goes before
+ * ; : ! ? % », after «, and inside numbers (1 406).
+ */
+export const typeset = (lang: Lang, text: string) => {
+    const kept = text.replace(/ ± /g, '\u00a0±\u00a0');
+    return lang === 'fr'
+        ? kept
+              .replace(/ ([;:!?%»])/g, '\u00a0$1')
+              .replace(/« /g, '«\u00a0')
+              .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
+        : kept;
+};
+
+/**
+ * `typeset` on every text node under `root`, the other ranges a <template> holds included. Scripts and styles are
+ * code, and attributes are left alone: the build runs this on each page once its text is in place.
+ */
+export function typesetTree(root: Node, lang: Lang): void {
+    for (const node of root.childNodes) {
+        if (node.nodeType === node.TEXT_NODE) {
+            const text = typeset(lang, node.nodeValue ?? '');
+            if (text !== node.nodeValue) node.nodeValue = text;
+        } else if (!/^(script|style)$/i.test(node.nodeName)) {
+            typesetTree(node.nodeName === 'TEMPLATE' ? (node as HTMLTemplateElement).content : node, lang);
+        }
+    }
 }
 
 /** A number for an SVG attribute: one decimal is plenty. */

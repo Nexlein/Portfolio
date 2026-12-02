@@ -133,7 +133,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← components/Hero/Hero, components/NeuralMap/NeuralMap, pages/home/home
 - **lang.ts** (45) — Languages and localized paths: pure, with no dictionary attached, so browser code can use them without downloading every translation (the...
   - exports: Lang, LANGS, Text, DEFAULT_LANG, langOfPath, localizedPath, STRINGS_ID, Slots, fill, lookupIn
-  - ← components/Charts/Charts, components/NeuralMap/NeuralMap, core/i18n, core/time, core/translate, vite-plugins/pages
+  - ← components/Charts/Charts, components/NeuralMap/NeuralMap, core/i18n, core/text, core/time, core/translate, vite-plugins/pages
 - **seeded.ts** (5) — A small seeded random generator: pictures that look random but come out the same on every visit.
   - exports: seeded
   - ← components/Hero/sims/value-iteration, components/NeuralMap/scene
@@ -144,8 +144,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource
   - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
-- **text.ts** (30) — A text without its HTML tags.
-  - exports: stripTags, firstSentence, clampWords, f1, jsonBlock, attr
+- **text.ts** (61) — A text without its HTML tags.
+  - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
+  - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/render, vite-plugins/pages
 - **time.ts** (26) — Dates as fractional years, the unit of the charts and of every month the pages print.
   - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
@@ -192,8 +193,8 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/pages/cv
-- **blocks.ts** (100) — CV blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names).
-  - exports: typeset, experience, skills, education, certifications, projectBlocks, contact, QR_CODE, qr
+- **blocks.ts** (85) — CV blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names).
+  - exports: experience, skills, education, certifications, projectBlocks, contact, QR_CODE, qr
   - → data/profile, data/projects, core/site, core/translate
   - ← pages/content/render
 - **cv.css** (364) — CV: a sheet on the site's stage.
@@ -275,7 +276,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: boot.test.ts, glide.test.ts, video.dom.test.ts, video.test.ts
 
 ## vite-plugins
-- **pages.ts** (261) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
+- **pages.ts** (262) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
   - exports: PageSpec, PAGES, NOT_FOUND, outputFile, renderPage, sitemap, sitePages
   - → data/projects, core/site, core/text, core/structured-data, core/translate, core/lang, pages/content/render, pages/project/render
 - **shared-head.ts** (77) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).

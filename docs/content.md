@@ -29,7 +29,7 @@ Facts live once, in `src/data/`, with English and French side by side (`{ en, fr
 - One spelling per skill across projects (`src/data/projects.test.ts`).
 - A `/` splits a tag into skills (`C/C++` is two), except the names in `WHOLE` (`CI/CD`). `ALIASES` maps other names (`RL`).
 - A CV skill label with `/` or `(` needs an entry in `SKILL_ENTITIES` (`src/core/structured-data.ts`), so search engines get real names.
-- French non-breaking spaces (before `; : ! ? %`, inside numbers) are added by the CV only (`typeset` in `src/pages/cv/blocks.ts`).
+- Write plain spaces. The build adds the non-breaking ones to the text of every page (`typeset` in `src/core/text.ts`, run by `renderPage`): in French before `; : ! ? % »`, after `«` and inside numbers (`1 406`), and around `±` in every language. Attributes and the text scripts write at runtime do not get them.
 
 ## Recipes
 
