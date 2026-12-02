@@ -5,7 +5,8 @@ export const stripTags = (text: string) => text.replace(/<[^>]+>/g, '');
 
 /** First sentence of a text, without HTML tags, ending in one full stop ("A. B." gives "A."). Node-safe (relative imports only). */
 export function firstSentence(text: string): string {
-    return `${stripTags(text.split('. ')[0]).replace(/\.$/, '')}.`;
+    const [first = ''] = text.split('. ');
+    return `${stripTags(first).replace(/\.$/, '')}.`;
 }
 
 /**
