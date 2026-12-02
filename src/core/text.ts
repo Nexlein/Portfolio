@@ -53,7 +53,8 @@ export const jsonBlock = (data: unknown) => JSON.stringify(data).replace(/</g, '
 
 /**
  * Safe text for a double-quoted HTML attribute in the build's string templates. Ampersands stay as they are: the
- * dictionaries already write entities ('IA &amp; RL'), and escaping them again would show '&amp;' on the page.
+ * dictionaries and the data write a plain '&' (never an entity: the same text fills titles, JSON-LD and images),
+ * which HTML reads as itself before a space ('AI & RL'), and an entity a caller passes is not escaped twice.
  */
 export function attr(text: string): string {
     return text.replace(/"/g, '&quot;').replace(/</g, '&lt;');

@@ -144,7 +144,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource
   - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
-- **text.ts** (61) — A text without its HTML tags.
+- **text.ts** (62) — A text without its HTML tags.
   - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/render, vite-plugins/pages

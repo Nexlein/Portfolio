@@ -42,6 +42,13 @@ describe('translation dictionaries', () => {
         }
     });
 
+    it.each(Object.keys(dictionaries))('%s writes plain text: no double quote, no entity', (lang) => {
+        // Values go unescaped into attributes (aria-label="..."), and as text into titles, JSON-LD and images
+        for (const [key, value] of Object.entries(flat[lang as keyof typeof flat])) {
+            expect(value, key).not.toMatch(/"|&#?\w+;/);
+        }
+    });
+
     it('en and fr fill the same {slots}', () => {
         for (const [key, text] of Object.entries(flat.en)) expect(slots(flat.fr[key]), key).toEqual(slots(text));
     });
