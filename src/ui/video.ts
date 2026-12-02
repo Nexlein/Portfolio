@@ -46,9 +46,6 @@ export function stillAttrs(p: ProjectEntry, sizes: string, full = false): string
     return `src="${thumbOf(image, 640)}" srcset="${set.join(', ')}" sizes="${sizes}"`;
 }
 
-let observer: IntersectionObserver | undefined;
-const onScreen = new Set<HTMLVideoElement>();
-let tabListening = false;
 /** Videos the visitor paused: coming back on screen must not start them again. */
 const heldByVisitor = new WeakSet<HTMLVideoElement>();
 /** Pauses made here, to tell them from the visitor's. */
@@ -78,21 +75,18 @@ function watchVisitor(video: HTMLVideoElement): void {
  * Play the videos under `root` only while they are on (or near) screen and the tab is shown, and pause them otherwise.
  * Videos are rendered with preload="none", so nothing downloads until a video first comes into view.
  * With reduced motion, videos never autoplay and keep showing their poster. A video the visitor paused stays paused.
+ * Called once per page: a second call would watch the same videos twice.
  */
 export function playVideosWhenVisible(root: ParentNode): void {
-    observer?.disconnect();
-    onScreen.clear();
     if (prefersReducedMotion()) return;
-    if (!tabListening) {
-        tabListening = true;
-        document.addEventListener('visibilitychange', () => {
-            for (const video of onScreen)
-                if (document.hidden) stop(video);
-                else start(video);
-        });
-    }
+    const onScreen = new Set<HTMLVideoElement>();
+    document.addEventListener('visibilitychange', () => {
+        for (const video of onScreen)
+            if (document.hidden) stop(video);
+            else start(video);
+    });
 
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
         (entries) => {
             for (const entry of entries) {
                 const video = entry.target as HTMLVideoElement;
@@ -109,6 +103,6 @@ export function playVideosWhenVisible(root: ParentNode): void {
     );
     root.querySelectorAll('video').forEach((video) => {
         watchVisitor(video);
-        observer?.observe(video);
+        observer.observe(video);
     });
 }

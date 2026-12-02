@@ -268,7 +268,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **svg-scale.ts** (12) — SVG text scales with its drawing: a chart drawn 1080 wide and shown 300px wide has labels 3.6 times smaller.
   - exports: trackScale
   - ← components/Charts/Charts
-- **video.ts** (115) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
+- **video.ts** (109) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
   - exports: videoType, videoPoster, THUMB_WIDTHS, thumbOf, stillImage, still, stillAttrs, playVideosWhenVisible
   - → data/projects, ui/motion
   - ← scripts/media, components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/project, pages/project/render
