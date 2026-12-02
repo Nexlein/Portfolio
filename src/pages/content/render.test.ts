@@ -71,6 +71,12 @@ describe('content blocks', () => {
             expect(img.getAttribute('alt')).toBe(lookup(lang, 'cv.controls.qr'));
         });
 
+        it('marks the skill names of the charts as English', () => {
+            const names = [...render('numbers', lang).querySelectorAll('.bars .name, .chips li:not(.more)')];
+            expect(names.length).toBeGreaterThan(7);
+            for (const name of names) expect(name.getAttribute('lang'), name.textContent).toBe('en');
+        });
+
         it('renders skills and education', () => {
             expect(render('cv-skills', lang).querySelectorAll('h3')).toHaveLength(SKILLS.length);
             // Studies and certifications are two lists that together hold every entry

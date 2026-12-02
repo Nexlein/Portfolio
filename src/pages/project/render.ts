@@ -84,7 +84,7 @@ function related(project: ProjectEntry, lang: Lang): string {
         .map(({ q, s }) => {
             const shared = sharedSkills(project, q);
             const why = shared.length
-                ? `${t(lang, 'shares')} ${shared.join(', ')}`
+                ? `${t(lang, 'shares')} <span lang="en">${shared.join(', ')}</span>`
                 : t(lang, 'sameDomain', { domain: domainName(lang, q.category) });
             const overlap = Math.round(s * 100);
             return `<a class="related-card surface reveal" href="${localizedPath(projectPath(q.id), lang)}">

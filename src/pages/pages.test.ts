@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { NOT_FOUND, outputFile, PAGES, renderPage, sitemap, type PageSpec } from '../../vite-plugins/pages';
 import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
 import { PROJECTS } from '@/data/projects';
+import { neighbours } from '@/components/NeuralMap/graph';
 import { OWNER, SITE } from '@/core/site';
 import { LANGS, localizedPath, lookup, type Lang } from '@/core/translate';
 import { stripTags, typesetTree } from '@/core/text';
 import { QR_CODE } from './cv/blocks';
+import { sharedSkills } from './project/render';
 
 const sources = import.meta.glob<string>('../../*.html', { query: '?raw', import: 'default', eager: true });
 const publicFiles = new Set(
@@ -133,6 +135,10 @@ describe('project pages', () => {
             const github = doc.getElementById('project-github');
             if (project.github) expect(github!.getAttribute('href')).toBe(project.github);
             else expect(github).toBeNull();
+            // Skill names stay English on a French page, like the tags: the skills shared with each neighbour
+            const shared = neighbours(project, PROJECTS).map(({ q }) => sharedSkills(project, q).join(', '));
+            const marked = [...doc.querySelectorAll('#project-related .related-why [lang="en"]')];
+            expect(marked.map((el) => el.textContent)).toEqual(shared.filter(Boolean));
         });
 
         it.each(LANGS)('links to its three nearest projects in %s, never to itself', (lang) => {
