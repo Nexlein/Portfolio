@@ -45,6 +45,22 @@ test.describe('charts', () => {
         await expect(chart.locator('.path-tip')).toBeHidden();
     });
 
+    test('after a range change, a tap on the new plot still explains a point', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'phones only');
+        await page.goto('/');
+        const chart = page.locator('.path-chart');
+        await chart.scrollIntoViewIfNeeded();
+        await expect(chart).toHaveClass(/\bin\b/);
+        // The plot that was there before the switch is gone: a tap outside it must not put the new one's tooltip away
+        await chart.locator('.path-range button[data-range="1y"]').tap();
+        await expect(chart.locator('.path-range button[data-range="1y"]')).toHaveAttribute('aria-pressed', 'true');
+        const hit = chart.locator('.hit');
+        await hit.scrollIntoViewIfNeeded(); // the buttons sit above the plot: the tap on them can leave it below the fold
+        const box = (await hit.boundingBox())!;
+        await page.touchscreen.tap(box.x + box.width * 0.6, box.y + box.height / 2);
+        await expect(chart.locator('.path-tip')).toBeVisible();
+    });
+
     test('the tooltip on a checkpoint gives its month and its own name', async ({ page, isMobile }) => {
         test.skip(isMobile, 'needs a mouse');
         const last = CHECKPOINTS[CHECKPOINTS.length - 1];
