@@ -78,4 +78,5 @@
     --max: 1080px;
     --gutter: 20px;
     --nav-h: 52px;
+    --map-h: max(760px, 94vh); /* the project map, and its placeholder on the home page */
 }

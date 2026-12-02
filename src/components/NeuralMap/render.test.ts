@@ -1,0 +1,45 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { LANGS, localizedPath, type Lang } from '@/core/translate';
+import { NOW } from '@/data/profile';
+import { PROJECTS, projectPath, type ProjectEntry } from '@/data/projects';
+import { MAP_MAX, pickShown, type MapNode } from './graph';
+import { mapBoard } from './render';
+
+/** The board as the page holds it: the cards inside the template, the layout's inputs beside it. */
+function board(lang: Lang, projects: ProjectEntry[]) {
+    const host = document.createElement('div');
+    host.innerHTML = mapBoard(lang, projects);
+    const content = host.querySelector<HTMLTemplateElement>('template.nm-board')!.content;
+    return {
+        cards: [...content.querySelectorAll<HTMLAnchorElement>('.nm-card')],
+        now: content.querySelector('.nm-now'),
+        nodes: JSON.parse(host.querySelector('.nm-data')!.textContent) as MapNode[]
+    };
+}
+
+describe.each(LANGS)('the map board in %s', (lang) => {
+    it('has one card per shown project, in order, linking to its page in this language', () => {
+        const shown = pickShown(PROJECTS, MAP_MAX);
+        const { cards, nodes, now } = board(lang, PROJECTS);
+        expect(cards.map((c) => c.dataset.id)).toEqual(shown.map((p) => p.id));
+        expect(cards.map((c) => c.getAttribute('href'))).toEqual(
+            shown.map((p) => localizedPath(projectPath(p.id), lang))
+        );
+        expect(nodes.map((n) => n.id)).toEqual(shown.map((p) => p.id));
+        expect(now?.querySelector('strong')?.textContent).toBe(NOW.role[lang]);
+    });
+
+    it('holds MAP_MAX cards when there are more projects', () => {
+        const many = Array.from({ length: MAP_MAX + 6 }, (_, k) => ({
+            ...PROJECTS[k % PROJECTS.length]!,
+            id: `p${k}`
+        }));
+        expect(board(lang, many).cards).toHaveLength(MAP_MAX);
+    });
+
+    it('gives the layout only what it reads of each project', () => {
+        for (const node of board(lang, PROJECTS).nodes)
+            expect(Object.keys(node).toSorted()).toEqual(['category', 'id', 'tags', 'year']);
+    });
+});

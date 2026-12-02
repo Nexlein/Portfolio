@@ -29,4 +29,10 @@ describe('dates', () => {
         expect(monthName(yearOf('2026-02'), 'fr')).toBe('févr. 2026');
         expect(monthName(yearOf('2026-12'), 'en')).toBe('Dec 2026');
     });
+
+    it('rounds month and year together: just before January is January of the next year', () => {
+        expect(monthName(yearOf('2027-01') - 1e-7, 'en')).toBe('Jan 2027');
+        expect(monthName(yearOf('2026-12') - 1e-7, 'en')).toBe('Dec 2026');
+        expect(monthName(nearestMonth(2026.97), 'fr')).toBe('janv. 2027');
+    });
 });

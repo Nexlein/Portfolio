@@ -3,16 +3,7 @@ import { monthName, yearOf } from '../src/core/time';
 import { CHECKPOINTS } from '../src/data/profile';
 
 test.describe('charts', () => {
-    test('the range buttons change the plot', async ({ page }) => {
-        await page.goto('/');
-        const chart = page.locator('.path-chart');
-        await chart.scrollIntoViewIfNeeded();
-        await chart.locator('.path-range button[data-range="1y"]').click();
-        await expect(chart.locator('.path-range button[data-range="1y"]')).toHaveAttribute('aria-pressed', 'true');
-        await expect(chart.locator('.path-svg')).toHaveCount(1);
-    });
-
-    test('a point is explained on hover, on every range', async ({ page, isMobile }) => {
+    test('a point is explained on hover, and again after switching 1y to max and back', async ({ page, isMobile }) => {
         test.skip(isMobile, 'needs a mouse');
         await page.goto('/');
         const chart = page.locator('.path-chart');
@@ -22,7 +13,12 @@ test.describe('charts', () => {
         const hit = chart.locator('.hit');
         const box = (await hit.boundingBox())!;
         await hit.hover({ position: { x: box.width * 0.6, y: box.height / 2 }, force: true });
-        await expect(chart.locator('.path-tip')).toBeVisible();
+        const tip = chart.locator('.path-tip');
+        await expect(tip).toBeVisible();
+        // Three plain-text parts: month and school year, the skill count, the last milestone
+        await expect(tip.locator(':scope > *')).toHaveCount(3);
+        await expect(tip.locator('.mono')).toHaveText(/\d{4}/);
+        await expect(tip.locator('strong')).toHaveText(/\d/);
         // Back and forth: each range keeps its plot, and the one that comes back still answers the pointer
         await chart.locator('.path-range button[data-range="max"]').click();
         await chart.locator('.path-range button[data-range="1y"]').click();
@@ -45,9 +41,25 @@ test.describe('charts', () => {
         await expect(chart.locator('.path-tip')).toBeHidden();
     });
 
+    test('after a range change, a tap on the new plot still explains a point', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'phones only');
+        await page.goto('/');
+        const chart = page.locator('.path-chart');
+        await chart.scrollIntoViewIfNeeded();
+        await expect(chart).toHaveClass(/\bin\b/);
+        // The plot that was there before the switch is gone: a tap outside it must not put the new one's tooltip away
+        await chart.locator('.path-range button[data-range="1y"]').tap();
+        await expect(chart.locator('.path-range button[data-range="1y"]')).toHaveAttribute('aria-pressed', 'true');
+        const hit = chart.locator('.hit');
+        await hit.scrollIntoViewIfNeeded(); // the buttons sit above the plot: the tap on them can leave it below the fold
+        const box = (await hit.boundingBox())!;
+        await page.touchscreen.tap(box.x + box.width * 0.6, box.y + box.height / 2);
+        await expect(chart.locator('.path-tip')).toBeVisible();
+    });
+
     test('the tooltip on a checkpoint gives its month and its own name', async ({ page, isMobile }) => {
         test.skip(isMobile, 'needs a mouse');
-        const last = CHECKPOINTS[CHECKPOINTS.length - 1];
+        const last = CHECKPOINTS.at(-1)!;
         await page.goto('/');
         const chart = page.locator('.path-chart');
         await chart.scrollIntoViewIfNeeded();

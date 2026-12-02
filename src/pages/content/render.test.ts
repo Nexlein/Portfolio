@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCKS, renderContent } from './render';
 import { CV_PROJECTS, EDUCATION, EXPERIENCES, SKILLS } from '@/data/profile';
-import { LANGS, lookup } from '@/core/translate';
-import { QR_CODE, typeset } from '../cv/blocks';
+import { OWNER, SITE } from '@/core/site';
+import { LANGS, localizedPath, lookup } from '@/core/translate';
+import { QR_CODE } from '../cv/blocks';
 
 const templates = import.meta.glob<string>('../../../*.html', { query: '?raw', import: 'default', eager: true });
 const used = new Set(
@@ -35,8 +36,12 @@ describe('content blocks', () => {
 
         it('renders the CV contact links, with the real LinkedIn address as text', () => {
             const contact = render('cv-contact', lang);
-            expect(contact.querySelectorAll('a')).toHaveLength(4);
-            expect(contact.querySelector('a')!.getAttribute('href')).toMatch(/^mailto:/);
+            expect([...contact.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+                `mailto:${OWNER.email}`,
+                `${SITE}${localizedPath('/', lang)}`,
+                OWNER.github,
+                OWNER.linkedin
+            ]);
             expect(contact.textContent).toContain('linkedin.com/in/');
         });
 
@@ -60,7 +65,7 @@ describe('content blocks', () => {
             const groups = [...render('cv-skills', lang).querySelectorAll('.cv-group p')];
             expect(groups).toHaveLength(SKILLS.length);
             groups.forEach((p, i) => {
-                expect(p.querySelectorAll('.cv-skill')).toHaveLength(SKILLS[i].items.length);
+                expect(p.querySelectorAll('.cv-skill')).toHaveLength(SKILLS[i]!.items.length); // one group per skill line
                 expect(p.innerHTML).not.toMatch(/ · /);
             });
         });
@@ -71,31 +76,17 @@ describe('content blocks', () => {
             expect(img.getAttribute('alt')).toBe(lookup(lang, 'cv.controls.qr'));
         });
 
+        it('marks the skill names of the charts as English', () => {
+            const names = [...render('numbers', lang).querySelectorAll('.bars .name, .chips li:not(.more)')];
+            expect(names.length).toBeGreaterThan(7);
+            for (const name of names) expect(name.getAttribute('lang'), name.textContent).toBe('en');
+        });
+
         it('renders skills and education', () => {
             expect(render('cv-skills', lang).querySelectorAll('h3')).toHaveLength(SKILLS.length);
             // Studies and certifications are two lists that together hold every entry
             const count = (block: string) => render(block, lang).querySelectorAll('h3').length;
             expect(count('cv-education') + count('cv-certs')).toBe(EDUCATION.length);
         });
-    });
-});
-
-describe('line breaks on the CV', () => {
-    it('in French, puts a non-breaking space before ; : ! ? % », after «, and inside numbers', () => {
-        expect(typeset('fr', 'mémoire ; 1 406 tests (95 %) : « oui »')).toBe(
-            'mémoire\u00a0; 1\u00a0406 tests (95\u00a0%)\u00a0: «\u00a0oui\u00a0»'
-        );
-        expect(typeset('fr', '1 234 567 requêtes')).toBe('1\u00a0234\u00a0567 requêtes');
-    });
-
-    it('keeps 191 ± 41 whole in every language', () => {
-        expect(typeset('en', 'reward of 191 ± 41')).toBe('reward of 191\u00a0±\u00a041');
-        expect(typeset('fr', 'moyenne de 191 ± 41')).toBe('moyenne de 191\u00a0±\u00a041');
-    });
-
-    it('leaves English spacing, years, scores and links alone', () => {
-        expect(typeset('en', 'memory; 1 406 tests')).toBe('memory; 1 406 tests');
-        for (const text of ['2025 - 2026', '(2025, 2026)', '835/990', '<a href="https://issanka.com">issanka.com</a>'])
-            expect(typeset('fr', text)).toBe(text);
     });
 });

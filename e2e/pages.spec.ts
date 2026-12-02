@@ -60,7 +60,7 @@ test('the CV links to the PDF in its own language, in a new tab', async ({ page 
     for (const [path, pdf] of [
         ['/cv.html', '/cv.pdf'],
         ['/fr/cv.html', '/fr/cv.pdf']
-    ]) {
+    ] as const) {
         await page.goto(path);
         const link = page.locator('#cv-pdf-link');
         await expect(link).toBeVisible();
@@ -100,7 +100,7 @@ for (const width of [320, 280])
 
         for (const { path } of pages)
             test(`${path} does not scroll sideways`, async ({ page }) => {
-                await page.goto(path, { waitUntil: 'networkidle' });
+                await page.goto(path, { waitUntil: 'load' });
                 await page.evaluate(async () => {
                     await document.fonts.ready; // text widths settle once the web fonts are in
                     document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
@@ -118,7 +118,7 @@ for (const width of [320, 280])
         for (const [path, selector] of [
             ['/projects/zappy.html', '#project-title'],
             ['/', '.project-list strong']
-        ])
+        ] as const)
             test(`a very long project name breaks inside its box (${selector})`, async ({ page }) => {
                 await page.goto(path); // not 'networkidle': a project's video keeps the network busy
                 await page.evaluate(() => document.fonts.ready);
@@ -133,3 +133,23 @@ for (const width of [320, 280])
                 expect(scroll).toBeLessThanOrEqual(client);
             });
     });
+
+// What the build itself emits (vite-plugins/pages.ts, sitePages().generateBundle): nothing else requests these files
+test.describe('build output', () => {
+    test('sitemap.xml is XML and lists the French project pages', async ({ request }) => {
+        const response = await request.get('/sitemap.xml');
+        expect(response.status()).toBe(200);
+        expect(response.headers()['content-type']).toMatch(/xml/);
+        expect(await response.text()).toContain('/fr/projects/zappy.html</loc>');
+    });
+
+    test('the project template is not served as a page', async ({ request }) => {
+        expect((await request.get('/project.html')).status()).not.toBe(200);
+    });
+
+    test('robots.txt names the sitemap', async ({ request }) => {
+        const response = await request.get('/robots.txt');
+        expect(response.status()).toBe(200);
+        expect(await response.text()).toContain('/sitemap.xml');
+    });
+});

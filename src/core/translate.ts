@@ -6,6 +6,7 @@
 import { en } from '../i18n/en.ts';
 import { fr } from '../i18n/fr.ts';
 import { fill, lookupIn, type Lang, type Slots } from './lang.ts';
+import { typeset } from './text.ts';
 
 export { DEFAULT_LANG, LANGS, langOfPath, localizedPath, type Lang, type Text } from './lang.ts';
 
@@ -26,11 +27,22 @@ export const scoped = (prefix: string) => (lang: Lang, key: string, slots?: Slot
 export const domainName = (lang: Lang, domain: string) => lookup(lang, `home.domains.${domain}`);
 
 /**
- * The strings the home page's scripts write at runtime (toasts, labels, the map's cards): the `home` part of one
- * language, embedded in the page as JSON so the browser never downloads both dictionaries.
+ * The strings the home page's scripts write at runtime (toasts, labels, the map's cards), in one language: only the
+ * parts they read, embedded in the page as JSON so the browser never downloads both dictionaries.
+ * src/i18n/dictionaries.test.ts checks that every key a script asks for is in here.
  */
-export function clientStrings(lang: Lang): { home: (typeof en)['home'] } {
-    return { home: dictionaries[lang].home };
+export function clientStrings(lang: Lang) {
+    const { hero, work, contact } = dictionaries[lang].home;
+    return typesetStrings(lang, { home: { hero, work, contact: { copied: contact.copied } } });
+}
+
+/** `typeset` on every string of a tree: scripts write these after the build has spaced the page. */
+function typesetStrings<T>(lang: Lang, value: T): T {
+    if (typeof value === 'string') return typeset(lang, value) as T;
+    if (Array.isArray(value)) return value.map((v: unknown) => typesetStrings(lang, v)) as T;
+    if (value && typeof value === 'object')
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, typesetStrings(lang, v)])) as T;
+    return value;
 }
 
 /** Fill every [data-i18n] element under `root` with its translation. */

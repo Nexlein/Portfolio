@@ -1,3 +1,5 @@
+import { reflow } from '@/ui/motion';
+
 /** Gallery on a project page: arrows, dots, arrow keys and a "2 / 4" counter. One image shows at a time. */
 export function initGallery(gallery: HTMLElement): void {
     const images = [...gallery.querySelectorAll<HTMLImageElement>('img')];
@@ -9,8 +11,9 @@ export function initGallery(gallery: HTMLElement): void {
         current = (i + images.length) % images.length;
         // Pictures start hidden and unfetched (lazy + hidden): the one shown and its two neighbours are let in, so the
         // next click is instant and the others cost nothing
-        for (const k of [current, current - 1, current + 1]) images[(k + images.length) % images.length].hidden = false;
-        void gallery.offsetWidth; // render the unhidden one at opacity 0 first, so it fades in
+        for (const k of [current, current - 1, current + 1])
+            images[(k + images.length) % images.length]!.hidden = false;
+        reflow(gallery); // render the unhidden one at opacity 0 first, so it fades in
         images.forEach((img, k) => {
             img.classList.toggle('active', k === current);
             img.setAttribute('aria-hidden', String(k !== current)); // a screen reader reads the one shown, not all of them

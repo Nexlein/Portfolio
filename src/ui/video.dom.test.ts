@@ -6,7 +6,6 @@ type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
 let callback: Callback;
 const observed: Element[] = [];
-const disconnect = vi.fn();
 
 class FakeIntersectionObserver {
     constructor(cb: Callback) {
@@ -14,10 +13,6 @@ class FakeIntersectionObserver {
     }
     observe(el: Element) {
         observed.push(el);
-    }
-    disconnect() {
-        disconnect();
-        observed.length = 0;
     }
 }
 
@@ -31,6 +26,9 @@ function renderVideos(count: number): HTMLVideoElement[] {
     return videos;
 }
 
+/** The only video on the page. */
+const renderVideo = () => renderVideos(1)[0]!;
+
 function mockReducedMotion(reduce: boolean) {
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: reduce } as MediaQueryList);
 }
@@ -42,10 +40,8 @@ describe('playVideosWhenVisible', () => {
     });
 
     afterEach(() => {
-        playVideosWhenVisible(document.body); // flush module state between tests
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
-        disconnect.mockClear();
         observed.length = 0;
     });
 
@@ -57,7 +53,9 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('plays videos entering the viewport and pauses those leaving it', () => {
-        const [a, b] = renderVideos(2);
+        const videos = renderVideos(2);
+        const a = videos[0]!,
+            b = videos[1]!;
         playVideosWhenVisible(document.body);
 
         callback([
@@ -69,16 +67,6 @@ describe('playVideosWhenVisible', () => {
         expect(b.play).not.toHaveBeenCalled();
     });
 
-    it('drops the previous observer when the grid re-renders', () => {
-        renderVideos(2);
-        playVideosWhenVisible(document.body);
-        const fresh = renderVideos(1);
-        playVideosWhenVisible(document.body);
-
-        expect(disconnect).toHaveBeenCalled();
-        expect(observed).toEqual(fresh);
-    });
-
     it('never autoplays with reduced motion', () => {
         mockReducedMotion(true);
         renderVideos(2);
@@ -86,8 +74,17 @@ describe('playVideosWhenVisible', () => {
         expect(observed).toHaveLength(0);
     });
 
+    it('stops autoplaying once reduced motion is asked for during the visit', () => {
+        const a = renderVideo();
+        playVideosWhenVisible(document.body);
+        mockReducedMotion(true);
+        callback([{ target: a, isIntersecting: true }]);
+        expect(a.play).not.toHaveBeenCalled();
+        expect(a.pause).toHaveBeenCalledOnce();
+    });
+
     it('leaves a video the visitor paused alone when it comes back on screen', () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         a.pause = vi.fn(() => a.dispatchEvent(new Event('pause')));
         playVideosWhenVisible(document.body);
         a.dispatchEvent(new Event('pause')); // the visitor pressed pause
@@ -99,7 +96,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('starts again a video it paused itself', () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         a.pause = vi.fn(() => a.dispatchEvent(new Event('pause')));
         playVideosWhenVisible(document.body);
         callback([{ target: a, isIntersecting: false }]);
@@ -108,7 +105,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     it('ignores a refused play() (the poster stays)', async () => {
-        const [a] = renderVideos(1);
+        const a = renderVideo();
         a.play = vi.fn(() => Promise.reject(new DOMException('NotAllowedError')));
         playVideosWhenVisible(document.body);
         callback([{ target: a, isIntersecting: true }]);

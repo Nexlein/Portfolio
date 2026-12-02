@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { langOfPath, localizedPath, lookup, translateTree } from './translate';
+import { clientStrings, langOfPath, localizedPath, lookup, translateTree } from './translate';
 import { en } from '../i18n/en';
 import { fr } from '../i18n/fr';
 
@@ -59,5 +59,12 @@ describe('localized paths', () => {
         ['/cv.html', 'en', '/cv.html']
     ] as const)('%s in %s is %s', (path, lang, expected) => {
         expect(localizedPath(path, lang)).toBe(expected);
+    });
+});
+
+describe('clientStrings', () => {
+    it('carries the French spacing the build gives the page (scripts write these at runtime)', () => {
+        expect(clientStrings('fr').home.work.similar).toBe('{s}\u00a0% en commun');
+        expect(clientStrings('en').home.work.similar).toBe(en.home.work.similar);
     });
 });

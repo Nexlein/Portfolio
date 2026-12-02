@@ -8,7 +8,7 @@ const siteHeaders = Object.fromEntries(
 );
 
 const csp = Object.fromEntries(
-    siteHeaders['Content-Security-Policy'].split(';').map((directive) => {
+    (siteHeaders['Content-Security-Policy'] ?? '').split(';').map((directive) => {
         const [name, ...values] = directive.trim().split(/\s+/);
         return [name, values];
     })
@@ -62,7 +62,7 @@ describe('HTML pages', () => {
 
 describe('retired project pages', () => {
     it('redirect no project that still exists', () => {
-        const retired = vercel.redirects.flatMap((r) => /:id\(([^)]+)\)/.exec(r.source)?.[1].split('|') ?? []);
+        const retired = vercel.redirects.flatMap((r) => /:id\(([^)]+)\)/.exec(r.source)?.[1]?.split('|') ?? []);
         expect(retired.length).toBeGreaterThan(0);
         for (const { id } of PROJECTS) expect(retired).not.toContain(id);
     });

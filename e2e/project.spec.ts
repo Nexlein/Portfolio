@@ -89,7 +89,7 @@ test.describe('from the home page', () => {
         for (const [home, prefix] of [
             ['/', ''],
             ['/fr/', '/fr']
-        ]) {
+        ] as const) {
             await page.goto(home);
             await page.locator(`.feature[href$="/projects/${PROJECTS.find((p) => p.featured)!.id}.html"]`).click();
             await expect(page).toHaveURL(new RegExp(`${prefix}/projects/[\\w-]+\\.html$`));

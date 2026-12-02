@@ -1,6 +1,11 @@
 import { test, expect } from './fixtures';
 import { PROJECTS } from '../src/data/projects';
 import { en } from '../src/i18n/en';
+import { numbers } from '../src/components/Charts/render';
+import { thisMonth } from '../src/core/time';
+
+const CHARTS = numbers('en', PROJECTS, thisMonth()).match(/class="chart-card /g)!.length; // the cards the build renders
+const METHOD_ITEMS = Object.values(en.home.method).filter((v) => typeof v === 'object').length;
 
 test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
@@ -10,9 +15,9 @@ test.describe('without JavaScript', () => {
         await expect(page.locator('.project-list li')).toHaveCount(PROJECTS.length);
         await expect(page.locator('.feature')).toHaveCount(PROJECTS.filter((p) => p.featured).length);
         await expect(page.locator('.path-svg')).toBeVisible();
-        await expect(page.locator('.chart-card')).toHaveCount(7);
+        await expect(page.locator('.chart-card')).toHaveCount(CHARTS);
         await expect(page.locator('#contact .copy-email')).toHaveCount(1);
-        await expect(page.locator('#method .method-item')).toHaveCount(3);
+        await expect(page.locator('#method .method-item')).toHaveCount(METHOD_ITEMS);
         await expect(page.locator('.hero-copy')).toHaveCSS('opacity', '1'); // reveals never hide content without JS
     });
 });

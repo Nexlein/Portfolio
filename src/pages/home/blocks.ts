@@ -4,15 +4,17 @@
  * Relative imports only: rendered from Node.
  */
 import { CHECKPOINTS, EDUCATION, EXPERIENCES, NOW, type Checkpoint } from '../../data/profile.ts';
-import { DOMAINS, PROJECTS, projectPath, type ProjectEntry } from '../../data/projects.ts';
+import { PROJECTS, projectPath, type ProjectEntry } from '../../data/projects.ts';
 import { OWNER } from '../../core/site.ts';
 import { domainName, localizedPath, scoped, type Lang } from '../../core/translate.ts';
 import { domainIcon } from '../../ui/icons.ts';
 import { stillAttrs } from '../../ui/video.ts';
+import { domainAxes } from '../../components/Charts/data.ts';
 import { numbers, pathChart } from '../../components/Charts/render.ts';
 import { monthName, thisMonth, yearOf } from '../../core/time.ts';
 import { firstSentence } from '../../core/text.ts';
 import { MAP_MAX, pickShown } from '../../components/NeuralMap/graph.ts';
+import { mapBoard } from '../../components/NeuralMap/render.ts';
 
 const t = scoped('home');
 
@@ -40,10 +42,8 @@ export function workTitle(lang: Lang): string {
 
 /** One button per domain present in the data, in a stable order. */
 export function domainQuery(lang: Lang): string {
-    const used = new Set(PROJECTS.map((p) => p.category as string));
-    return DOMAINS.filter((d) => used.has(d))
-        .map((d) => `<button type="button" data-domain="${d}">${domainName(lang, d)}</button>`)
-        .join('');
+    const { keys } = domainAxes(PROJECTS);
+    return keys.map((d) => `<button type="button" data-domain="${d}">${domainName(lang, d)}</button>`).join('');
 }
 
 /** Every project, as a plain list: phones, no JavaScript, search engines, and the List view on large screens. */
@@ -55,6 +55,9 @@ export function projectList(lang: Lang): string {
 <span class="list-txt"><strong>${p.title}</strong><span>${oneLiner(p, lang)}</span></span><span class="list-chev" aria-hidden="true">›</span></a></li>`
     ).join('');
 }
+
+/** The map's cards and "Now", waiting for the map script (wide windows): see src/components/NeuralMap/render.ts. */
+export const mapBlock = (lang: Lang) => mapBoard(lang, PROJECTS);
 
 /** "Showing 24 of 40." — only when the map cannot hold everything. */
 export function mapMore(lang: Lang): string {

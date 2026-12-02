@@ -1,7 +1,7 @@
 /* The project map (see NeuralMap.ts). Positions come from JS as --x/--y; activation as --act. */
 .nm {
     position: relative;
-    height: max(760px, 94vh);
+    height: var(--map-h);
     overflow: hidden;
 }
 
@@ -151,13 +151,6 @@
     text-transform: uppercase;
 }
 
-.nm-live {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--signal);
-}
-
 .nm-now strong {
     font-size: 1.15rem;
     letter-spacing: -0.01em;
@@ -233,12 +226,6 @@
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-.nm-txt {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
 }
 
 .nm-txt strong {
@@ -368,11 +355,9 @@
         scale 700ms var(--ease-out);
 }
 
-.nm.focus .nm-card:not(.open, .near) {
-    opacity: 0.6;
-}
-
-/* A domain is asked for (see query): its projects stay lit, the others dim until the filter is cleared */
+/* Focus: the cards away from the one in focus step back. A domain is asked for (see query): its projects stay lit,
+   the others dim until the filter is cleared */
+.nm.focus .nm-card:not(.open, .near),
 .nm.filtered .nm-card.dim:not(.open, .near) {
     opacity: 0.6;
 }

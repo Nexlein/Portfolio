@@ -6,8 +6,6 @@
  */
 import type { Text } from '../core/translate.ts';
 
-export type { Text };
-
 export interface Experience {
     id: string;
     title: Text;

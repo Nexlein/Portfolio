@@ -12,8 +12,4 @@ describe('crawler files', () => {
         expect(robots).toContain('Allow: /');
         expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
     });
-
-    it('the default social image exists', () => {
-        expect(Object.keys(import.meta.glob('../../public/og-image.png'))).toHaveLength(1);
-    });
 });

@@ -18,7 +18,7 @@ const known = new Set(files);
 
 /** First sentence of the file's first doc comment (or leading // comment). */
 function purpose(src: string): string {
-    const head = src.split('<html')[0];
+    const [head = ''] = src.split('<html');
     const doc = src.match(/^((?:\/\/.*\n)+)/) ?? src.match(/\/\*\*?([\s\S]*?)\*\//) ?? head.match(/<!--([\s\S]*?)-->/);
     const raw = (doc?.[1] ?? '')
         .replace(/^\s*(\*|\/\/)\s?/gm, '')
@@ -32,7 +32,7 @@ function exportsOf(src: string): string[] {
     const names = [
         ...src.matchAll(/^export (?:default )?(?:async )?(?:function|const|class|interface|type|let)\s+(\w+)/gm)
     ];
-    return [...new Set(names.map((m) => m[1]))];
+    return [...new Set(names.map(([, name = '']) => name))]; // the group always matches
 }
 
 /** Local files this one imports (TS imports, CSS @import, HTML scripts and stylesheets). */
@@ -42,7 +42,7 @@ function importsOf(file: string, src: string): string[] {
         ...src.matchAll(/import\s*\(?\s*['"]([^'"]+)['"]/g),
         ...src.matchAll(/@import\s+['"]([^'"]+)['"]/g),
         ...src.matchAll(/(?:src|href)="(\/src\/[^"]+)"/g)
-    ].map((m) => m[1]);
+    ].map(([, spec = '']) => spec); // each pattern's group always matches
     const out = new Set<string>();
     for (const spec of specs) {
         let path: string;
@@ -69,7 +69,7 @@ const info = new Map<string, FileInfo>(
         return [
             f,
             {
-                lines: src.split('\n').length,
+                lines: src.split('\n').length - (src.endsWith('\n') ? 1 : 0), // the last newline ends a line, it starts none
                 purpose: purpose(src),
                 exports: exportsOf(src),
                 imports: importsOf(f, src)
@@ -97,7 +97,7 @@ const lines = [
 ];
 for (const [dir, list] of groups) {
     lines.push(`## ${dir}`);
-    const tests = list.filter((f) => /\.(test|spec)\.ts$|\.dom\.test\.ts$/.test(f));
+    const tests = list.filter((f) => /\.(test|spec)\.ts$/.test(f));
     for (const f of list.filter((x) => !tests.includes(x))) {
         const i = info.get(f)!;
         const parts = [`- **${relative(dir === '(root)' ? '.' : dir, f)}** (${i.lines})`];

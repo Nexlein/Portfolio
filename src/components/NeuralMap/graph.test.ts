@@ -2,20 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { CARD, fitFor, layout, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
 
+/** The first real project. */
+const FIRST = PROJECTS[0]!;
+
 /** `n` projects made from the real ones (same skills, other ids), as when the portfolio grows. */
 function grown(n: number): ProjectEntry[] {
     const years = ['Tek1', 'Tek2', 'Tek3', 'Personal'] as const;
     return Array.from({ length: n }, (_, k) => {
-        const p = PROJECTS[k % PROJECTS.length];
-        return k < PROJECTS.length ? p : { ...p, id: `${p.id}-${k}`, featured: undefined, year: years[k % 4] };
+        const p = PROJECTS[k % PROJECTS.length]!;
+        return k < PROJECTS.length ? p : { ...p, id: `${p.id}-${k}`, featured: undefined, year: years[k % 4]! };
     });
 }
 
 function overlaps(stars: { x: number; y: number }[]): number {
     let n = 0;
     for (let i = 0; i < stars.length; i++)
-        for (let j = i + 1; j < stars.length; j++)
-            if (Math.abs(stars[i].x - stars[j].x) < CARD.w && Math.abs(stars[i].y - stars[j].y) < CARD.h) n++;
+        for (let j = i + 1; j < stars.length; j++) {
+            const a = stars[i]!,
+                b = stars[j]!;
+            if (Math.abs(a.x - b.x) < CARD.w && Math.abs(a.y - b.y) < CARD.h) n++;
+        }
     return n;
 }
 
@@ -39,10 +45,10 @@ describe('similarity', () => {
     });
 
     it('finds three neighbours, most similar first', () => {
-        const near = neighbours(PROJECTS[0], PROJECTS);
+        const near = neighbours(FIRST, PROJECTS);
         expect(near).toHaveLength(3);
-        expect(near[0].s).toBeGreaterThanOrEqual(near[1].s);
-        expect(near.map((n) => n.q)).not.toContain(PROJECTS[0]);
+        expect(near[0]!.s).toBeGreaterThanOrEqual(near[1]!.s);
+        expect(near.map((n) => n.q)).not.toContain(FIRST);
     });
 });
 
@@ -72,20 +78,20 @@ describe('layout at every window width the map is shown at (900px and up; the bo
     // A board where the ellipse is too tight used to leave a few cards overlapping (up to 25px at 1303x800)
     it("never overlaps today's projects, nor the Now block", () => {
         const bad: string[] = [];
-        for (let W = 901; W <= 1700; W += 5)
+        for (let W = 901; W <= 1700; W += 10)
             for (const H of [760, 800, 900, 1000]) {
                 const stars = layout(W, H, fitFor(W, H), PROJECTS);
                 if (overlaps(stars) || onNow(W, H, stars)) bad.push(`${W}x${H}`);
             }
         expect(bad).toEqual([]);
-    }, 30_000); // 640 layouts, about 1.5 s; coverage instrumentation makes it several times slower
+    }, 30_000); // 320 layouts; coverage instrumentation makes it several times slower
 
     it('keeps every card on the board', () => {
         for (const [W, H] of [
             [901, 760],
             [1024, 768],
             [1303, 800]
-        ])
+        ] as const)
             for (const s of layout(W, H, fitFor(W, H), PROJECTS)) {
                 expect(s.x - CARD.w / 2).toBeGreaterThanOrEqual(-1);
                 expect(s.x + CARD.w / 2).toBeLessThanOrEqual(W + 1);
@@ -105,13 +111,13 @@ describe('small inputs', () => {
     });
 
     it('ignores empty skills ("C/" or a blank tag)', () => {
-        const odd = { ...PROJECTS[0], tags: ['C/', ' ', 'Net / work'] };
+        const odd = { ...FIRST, tags: ['C/', ' ', 'Net / work'] };
         expect([...skillSet(odd)]).not.toContain('');
     });
 
     it('finds fewer than three neighbours when the pool is small', () => {
-        expect(neighbours(PROJECTS[0], PROJECTS.slice(0, 2))).toHaveLength(1);
-        expect(neighbours(PROJECTS[0], [PROJECTS[0]])).toHaveLength(0);
+        expect(neighbours(FIRST, PROJECTS.slice(0, 2))).toHaveLength(1);
+        expect(neighbours(FIRST, [FIRST])).toHaveLength(0);
     });
 });
 

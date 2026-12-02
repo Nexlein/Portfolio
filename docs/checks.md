@@ -41,19 +41,19 @@ It needs the network (`npm audit`). Two checks see tracked files only, so stage 
 
 ## CI
 
-| Workflow                                | When                                      | Jobs (`name:`)                                                                                        |
-| --------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`              | every PR, every push to `main`            | Format, typecheck, test, build → Lighthouse, Browser tests, CV PDF → Publish CV (push to `main` only) |
-| `.github/workflows/renovate-config.yml` | every PR                                  | Renovate config (validates `renovate.json` only when the PR changes it)                               |
-| `.github/workflows/uptime.yml`          | scheduled, by hand                        | Production answers ([operations.md](operations.md#scheduled-jobs))                                    |
-| `.github/workflows/rebuild.yml`         | scheduled, by hand                        | Rebuild production                                                                                    |
-| CodeQL (GitHub default setup)           | PRs into `main`, pushes to `main`, weekly | analysis; not a required check; PRs into `dev` get none                                               |
-| Dependabot security updates (GitHub)    | on an advisory                            | PRs into `main` ([operations.md](operations.md#dependency-updates))                                   |
+| Workflow                                | When                                      | Jobs (`name:`)                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/ci.yml`              | every PR, every push to `main`            | Format, typecheck, test, build → Lighthouse, Browser tests (one job per engine, then `Browser tests`), CV PDF → Publish CV (push to `main` only) |
+| `.github/workflows/renovate-config.yml` | every PR                                  | Renovate config (validates `renovate.json` only when the PR changes it)                                                                          |
+| `.github/workflows/uptime.yml`          | scheduled, by hand                        | Production answers ([operations.md](operations.md#scheduled-jobs))                                                                               |
+| `.github/workflows/rebuild.yml`         | scheduled, by hand                        | Rebuild production                                                                                                                               |
+| CodeQL (GitHub default setup)           | PRs into `main`, pushes to `main`, weekly | analysis; not a required check; PRs into `dev` get none                                                                                          |
+| Dependabot security updates (GitHub)    | on an advisory                            | PRs into `main` ([operations.md](operations.md#dependency-updates))                                                                              |
 
 Composite actions: `.github/actions/setup` (Node from `mise.toml`, npm cache, `npm ci`) and `.github/actions/browsers` (Playwright browsers and their system packages).
 
 > [!WARNING]
-> Required checks on `main` match job `name:` strings. Renaming a job in `ci.yml` or `renovate-config.yml` blocks every PR into `main` until the branch rule is updated. This is also why no workflow uses `paths-ignore` and the Renovate config job runs on every PR: a required check must always report.
+> Required checks on `main` match job `name:` strings. Renaming a job in `ci.yml` or `renovate-config.yml` blocks every PR into `main` until the branch rule is updated. The engines run as `Browser tests (chromium)`, `(firefox)` and `(webkit)`; the required one is the `Browser tests` job that sums them up. This is also why no workflow uses `paths-ignore` and the Renovate config job runs on every PR: a required check must always report.
 
 ## Unit tests
 
@@ -66,12 +66,12 @@ Vitest, colocated as `src/**/*.test.ts`. DOM tests start with `// @vitest-enviro
 | `src/data/profile.test.ts`                                                                    | profile text in every language, no styling or classes, unique ids, ordered dates                                                                                                                                                        |
 | `src/data/projects.test.ts`                                                                   | unique ids, exactly 3 featured, school-year dates, real past months, one spelling per skill, media exist (WebP/MP4, posters, card copies), descriptions and alt texts in both languages, GitHub links, a domain name and its map button |
 | `src/data/skills.test.ts`                                                                     | tags to skills: `C/C++`, `RL`, `CI/CD`, case                                                                                                                                                                                            |
-| `src/pages/pages.test.ts`                                                                     | every page in every language: lang, filled text, head tags, 1200×630 image, canonical, `hreflang`, JSON-LD, sitemap                                                                                                                     |
+| `src/pages/pages.test.ts`                                                                     | every page in every language: lang, filled text, head tags, 1200×630 image, canonical, `hreflang`, JSON-LD, sitemap, no inline code                                                                                                     |
 | `src/pages/headers.test.ts`                                                                   | CSP: head script by hash only, no `unsafe-*`, own origin; no inline code in the HTML templates; redirects                                                                                                                               |
 | `src/pages/head-script.test.ts`                                                               | theme, blocked storage, first French visit; same script as injected                                                                                                                                                                     |
 | `src/pages/node-safe.test.ts`                                                                 | Node-run modules import only `node:*`, `vite`, `happy-dom` or relative `.ts` files                                                                                                                                                      |
 | `src/tooling.test.ts`                                                                         | `npm run lint:tooling` shellchecks every tracked hook and shell script                                                                                                                                                                  |
-| `src/pages/seo.test.ts`                                                                       | `robots.txt` and the default social image                                                                                                                                                                                               |
+| `src/pages/seo.test.ts`                                                                       | `robots.txt`                                                                                                                                                                                                                            |
 | `src/pages/content/render.test.ts`                                                            | every `data-render` block exists and is used; CV renders per language                                                                                                                                                                   |
 | `src/pages/project/render.test.ts`                                                            | shared skills between projects                                                                                                                                                                                                          |
 | `src/core/translate.test.ts`                                                                  | an unknown key stops the build; `data-i18n` filling                                                                                                                                                                                     |
@@ -82,8 +82,11 @@ Vitest, colocated as `src/**/*.test.ts`. DOM tests start with `// @vitest-enviro
 | `src/components/Nav/themes.test.ts`                                                           | every theme has a token block and a name in both languages                                                                                                                                                                              |
 | `src/components/NeuralMap/graph.test.ts`                                                      | map similarity; cards never overlap, up to 40 projects, every width                                                                                                                                                                     |
 | `src/components/NeuralMap/scene.test.ts`                                                      | map geometry helpers                                                                                                                                                                                                                    |
+| `src/components/NeuralMap/render.test.ts`                                                     | map board in every language: one card per shown project, in order; the layout gets only what it reads                                                                                                                                   |
+| `src/components/NeuralMap/bundle.test.ts`                                                     | map code, built and minified: under its gzip budget, no project or "Now" text (the page has it)                                                                                                                                         |
 | `src/components/Charts/data.test.ts`                                                          | chart counts from the data                                                                                                                                                                                                              |
 | `src/components/Hero/sims/neural.test.ts`, `src/components/Hero/sims/value-iteration.test.ts` | hero simulations                                                                                                                                                                                                                        |
+| `src/components/Hero/sims/stage.dom.test.ts`                                                  | hero frame loop: about 60 steps a second, whatever the screen's refresh rate                                                                                                                                                            |
 | `src/ui/video.test.ts`, `src/ui/video.dom.test.ts`                                            | video helpers; play on screen only, reduced motion, manual pause                                                                                                                                                                        |
 | `src/ui/boot.test.ts`, `src/ui/glide.test.ts`                                                 | page boot keeps going after an error; easing curve                                                                                                                                                                                      |
 
@@ -100,16 +103,16 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 - `retries: 0`: a test that needs a second try is a bug.
 - The shared fixture (`e2e/fixtures.ts`) fails a test on any console error, uncaught exception or CSP violation. Tests that open their own browser context are not covered.
 
-| Spec                      | Covers                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `e2e/pages.spec.ts`       | every page: headers, fonts, no errors, no request off the origin, CV PDF links, no sideways scroll |
-| `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print                                    |
-| `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize                                                        |
-| `e2e/home-map.spec.ts`    | project map (desktop), phone list                                                                  |
-| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards                                                         |
-| `e2e/home-nav.spec.ts`    | themes, language switch, first French visit                                                        |
-| `e2e/project.spec.ts`     | project page: video, gallery, connected projects, back link                                        |
-| `e2e/not-found.spec.ts`   | English and French 404                                                                             |
+| Spec                      | Covers                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `e2e/pages.spec.ts`       | every page: headers, fonts, no errors, no request off the origin, CV PDF links, no sideways scroll, sitemap and robots |
+| `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print                                                        |
+| `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize                                                                            |
+| `e2e/home-map.spec.ts`    | project map (desktop), phone list                                                                                      |
+| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards                                                                             |
+| `e2e/home-nav.spec.ts`    | themes, language switch, first French visit                                                                            |
+| `e2e/project.spec.ts`     | project page: video, gallery, connected projects, back link                                                            |
+| `e2e/not-found.spec.ts`   | English and French 404                                                                                                 |
 
 ## Lighthouse and CV PDF
 

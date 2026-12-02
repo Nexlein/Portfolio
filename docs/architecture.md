@@ -80,7 +80,9 @@ flowchart TD
 
 The same script applies the stored theme (else Daylight for a light system preference, else Midnight) and adds `html.js`.
 
-Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the `home.*` keys (`clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for exists in both dictionaries: write it as a literal, or add it to the test's list of built keys. It does not check that the page embeds it (`home.*`, `strings`); a missing string shows as its key.
+Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the parts scripts read (the `hero` and `work` parts of `home`, and `home.contact.copied`: `clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for is in those embedded strings, in both languages: write it as a literal, or add it to the test's list of built keys. It does not check which pages embed them (`strings`); a missing string shows as its key.
+
+Runtime data: the charts and the project map do not download the project data. The build embeds what their scripts need: the path chart's series as a `path-data` JSON block (`src/components/Charts/series.ts`), and the map's cards and "Now" in a `<template>` with the layout's inputs as an `nm-data` JSON block (`src/components/NeuralMap/render.ts`). `src/components/NeuralMap/bundle.test.ts` fails if the map's code grows past its budget or carries project text again.
 
 ## Head tags and SEO
 
@@ -151,17 +153,16 @@ Rules for HTML and scripts:
 
 ### Add a page
 
-| Step                                                                                                | File                                                                 |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 1. Template with `data-render` / `data-i18n` slots, no inline code (start from a copy of `cv.html`) | `<name>.html` at the root                                            |
-| 2. Build input                                                                                      | `build.rolldownOptions.input` in `vite.config.ts`                    |
-| 3. Entry script and styles                                                                          | `src/pages/<name>/<name>.ts`, `<name>.css`                           |
-| 4. Blocks, registered in `BLOCKS` (import them with a relative `.ts` path, like `home` and `cv`)    | `src/pages/<name>/blocks.ts`, `src/pages/content/render.ts`          |
-| 5. Page entry: `fixedPage(path, template, key, jsonLd?, strings?)`                                  | `PAGES` in `vite-plugins/pages.ts`                                   |
-| 6. Title and description (lengths checked by `src/pages/pages.test.ts`)                             | `meta.<key>.*` in `src/i18n/{en,fr}.ts`                              |
-| 7. Browser tests and Lighthouse                                                                     | page list in `e2e/pages.spec.ts`, URLs in `config/lighthouserc.json` |
+| Step                                                                                                                      | File                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1. Template with empty `data-render` / `data-i18n` slots, no inline code (start from a copy of `cv.html`)                 | `<name>.html` at the root                                            |
+| 2. Entry script and styles                                                                                                | `src/pages/<name>/<name>.ts`, `<name>.css`                           |
+| 3. Blocks, registered in `BLOCKS` (import them with a relative `.ts` path, like `home` and `cv`)                          | `src/pages/<name>/blocks.ts`, `src/pages/content/render.ts`          |
+| 4. Page entry: `fixedPage(path, template, key, jsonLd?, strings?)`; its template becomes a build input (`vite.config.ts`) | `PAGES` in `vite-plugins/pages.ts`                                   |
+| 5. Title and description (lengths checked by `src/pages/pages.test.ts`)                                                   | `meta.<key>.*` in `src/i18n/{en,fr}.ts`                              |
+| 6. Browser tests and Lighthouse                                                                                           | page list in `e2e/pages.spec.ts`, URLs in `config/lighthouserc.json` |
 
-`src/pages/pages.test.ts` and `src/pages/content/render.test.ts` then check the tags, the sitemap and the blocks. A page whose script needs runtime strings outside `home.*` also needs `clientStrings` changed. A link to it in the top nav goes in `src/components/Nav/render.ts`.
+`src/pages/pages.test.ts` and `src/pages/content/render.test.ts` then check the tags, the sitemap and the blocks. A page whose script needs other runtime strings also needs them added to `clientStrings`. A link to it in the top nav goes in `src/components/Nav/render.ts`.
 
 ### Add a third-party origin
 

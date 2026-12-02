@@ -4,12 +4,18 @@
     "baseBranchPatterns": ["dev"],
     "timezone": "Europe/Paris",
     "schedule": ["* * * * 1"],
+    "platformAutomerge": false,
     "lockFileMaintenance": {
         "description": "Weekly fresh package-lock.json, so transitive dependencies move too. Its own default window is before 4 am on Monday: same window as the rest",
         "enabled": true,
         "schedule": ["* * * * 1"]
     },
     "packageRules": [
+        {
+            "description": "Non-major updates merge themselves into dev once every check is green; majors and the lockfile refresh (no release-age wait can apply to it) wait for a review. Renovate merges on its own next run (platformAutomerge off): dev has no required checks, so GitHub's auto-merge would not wait for CI",
+            "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+            "automerge": true
+        },
         {
             "description": "One PR for every npm minor and patch update",
             "matchManagers": ["npm"],

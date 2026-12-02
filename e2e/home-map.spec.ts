@@ -34,7 +34,9 @@ test.describe('project map', () => {
         await mapDrawn(page);
         // Graze card A and move on to card B inside the hover-intent delay
         await page.evaluate(() => {
-            const [a, b] = [...document.querySelectorAll('.nm-card')];
+            const cards = document.querySelectorAll('.nm-card');
+            const a = cards[0]!,
+                b = cards[1]!; // the map is drawn: it has its cards
             const mouse = { pointerType: 'mouse' };
             a.dispatchEvent(new PointerEvent('pointerenter', mouse));
             a.dispatchEvent(new PointerEvent('pointerleave', mouse));
@@ -43,6 +45,44 @@ test.describe('project map', () => {
         const where = () => page.evaluate(() => (document.querySelector('.nm-card') as HTMLElement).style.translate);
         const before = await where();
         await expect.poll(where, { timeout: 4000 }).not.toBe(before); // it keeps drifting with the others
+    });
+
+    test('leaving an open card straight onto a neighbour keeps every link of the neighbour lit', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        const lit = await page.evaluate(async () => {
+            const mouse = { pointerType: 'mouse' };
+            const map = document.querySelector('.nm')!;
+            const state = () => ({
+                hot: map.querySelectorAll('.nm-syn.hot').length,
+                near: map.querySelectorAll('.nm-card.near').length
+            });
+            const hover = async (card: Element) => {
+                card.dispatchEvent(new PointerEvent('pointerenter', mouse));
+                while (!card.classList.contains('open')) await new Promise(requestAnimationFrame);
+            };
+            const leave = async (card: Element) => {
+                card.dispatchEvent(new PointerEvent('pointerleave', mouse));
+                while (card.classList.contains('open')) await new Promise(requestAnimationFrame);
+            };
+            const a = map.querySelector('.nm-card')!;
+            await hover(a);
+            const b = map.querySelector('.nm-card.near')!; // a neighbour of A
+            await leave(a);
+            await hover(b);
+            const alone = state(); // B opened on its own
+            await leave(b);
+            await hover(a);
+            // The open card covers its neighbour: the pointer leaves A and lands on B at once
+            a.dispatchEvent(new PointerEvent('pointerleave', mouse));
+            b.dispatchEvent(new PointerEvent('pointerenter', mouse));
+            while (!b.classList.contains('open')) await new Promise(requestAnimationFrame);
+            await new Promise((resolve) => setTimeout(resolve, 300)); // past A's own close
+            return { alone, after: state() };
+        });
+        expect(lit.alone.hot).toBeGreaterThan(0);
+        expect(lit.after).toEqual(lit.alone);
     });
 
     test('resizing while a card is open leaves no stuck badge or open card', async ({ page }) => {
@@ -93,10 +133,6 @@ test.describe('project map', () => {
                 .locator('.nm-card')
                 .first()
                 .evaluate((el) => el.style.translate);
-        await expect(page.locator('.nm')).toHaveJSProperty(
-            'clientWidth',
-            await page.locator('.nm').evaluate((el) => el.clientWidth)
-        );
         await page.waitForTimeout(400); // past the redraw's debounce: the frame loop must survive it
         const before = await where();
         await expect.poll(where, { timeout: 4000 }).not.toBe(before);
@@ -236,6 +272,22 @@ test.describe('project map', () => {
                 Number(await aiCard.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--act')))
             )
             .toBeGreaterThan(0.2);
+    });
+
+    test('reduced motion turned on mid-thought leaves no signal frozen on a synapse', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        // Opening a card starts a thought from it
+        await page.evaluate(() =>
+            document
+                .querySelector('.nm-card')!
+                .dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+        );
+        await expect(page.locator('.nm-syn.live').first()).toBeAttached();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(page.locator('.nm-sig-head')).toHaveCount(0);
+        await expect(page.locator('.nm-syn.live')).toHaveCount(0);
     });
 });
 

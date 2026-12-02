@@ -5,7 +5,7 @@ import { Window } from 'happy-dom';
 import type { Plugin } from 'vite';
 import { PROJECTS, projectImage, projectPath } from '../src/data/projects.ts';
 import { OWNER, SITE } from '../src/core/site.ts';
-import { clampWords, jsonBlock } from '../src/core/text.ts';
+import { clampWords, jsonBlock, typesetTree } from '../src/core/text.ts';
 import { cvPerson, profilePage, projectSource } from '../src/core/structured-data.ts';
 import {
     clientStrings,
@@ -106,10 +106,17 @@ export function outputFile(path: string): string {
     return (path.endsWith('/') ? `${path}index.html` : path).slice(1);
 }
 
+/** A page in every language, then x-default (the default language): the head's hreflang links and the sitemap's. */
+const alternates = (path: string) =>
+    [...LANGS.map((l) => [l, l] as const), ['x-default', DEFAULT_LANG] as const].map(([hreflang, l]) => ({
+        hreflang,
+        href: SITE + localizedPath(path, l)
+    }));
+
 /**
- * Render one page in one language: template content, <html lang>, every [data-i18n] text, title,
- * description, Open Graph tags, canonical URL, hreflang alternates and JSON-LD. Crawlers and link
- * previews don't run JavaScript, so everything they need is in the HTML.
+ * Render one page in one language: template content, <html lang>, every [data-i18n] text, non-breaking
+ * spaces in the body text (typeset), title, description, Open Graph tags, canonical URL, hreflang alternates
+ * and JSON-LD. Crawlers and link previews don't run JavaScript, so everything they need is in the HTML.
  */
 export function renderPage(html: string, page: PageSpec, lang: Lang): string {
     const window = new Window();
@@ -134,6 +141,7 @@ export function renderPage(html: string, page: PageSpec, lang: Lang): string {
     document.documentElement.setAttribute('lang', lang);
     page.fill?.(document, lang);
     translateTree(document, lang);
+    typesetTree(document.body, lang);
 
     const title = page.title(lang);
     const description = page.description(lang);
@@ -159,8 +167,7 @@ export function renderPage(html: string, page: PageSpec, lang: Lang): string {
 
     if (!page.unlisted) {
         seoTag('link', { rel: 'canonical', href: url(lang) });
-        for (const l of LANGS) seoTag('link', { rel: 'alternate', hreflang: l, href: url(l) });
-        seoTag('link', { rel: 'alternate', hreflang: 'x-default', href: url(DEFAULT_LANG) });
+        for (const { hreflang, href } of alternates(page.path)) seoTag('link', { rel: 'alternate', hreflang, href });
     }
 
     if (page.jsonLd) {
@@ -178,22 +185,15 @@ export function renderPage(html: string, page: PageSpec, lang: Lang): string {
 }
 
 /** sitemap.xml listing every page in every language, with hreflang alternates. */
-function sitemapAlternates(path: string): string {
-    return [...LANGS.map((l) => [l, l] as const), ['x-default', DEFAULT_LANG] as const]
-        .map(
-            ([hreflang, l]) =>
-                `        <xhtml:link rel="alternate" hreflang="${hreflang}" href="${SITE}${localizedPath(path, l)}" />`
-        )
-        .join('\n');
-}
-
-export function sitemap(pages: PageSpec[] = PAGES): string {
-    const urls = pages.flatMap((page) =>
-        LANGS.map(
-            (lang) =>
-                `    <url>\n        <loc>${SITE}${localizedPath(page.path, lang)}</loc>\n${sitemapAlternates(page.path)}\n    </url>`
-        )
-    );
+export function sitemap(): string {
+    const urls = PAGES.flatMap((page) => {
+        const links = alternates(page.path)
+            .map(({ hreflang, href }) => `        <xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}" />`)
+            .join('\n');
+        return LANGS.map(
+            (lang) => `    <url>\n        <loc>${SITE}${localizedPath(page.path, lang)}</loc>\n${links}\n    </url>`
+        );
+    });
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
@@ -237,7 +237,7 @@ export function sitePages(): Plugin {
 
         configureServer(server) {
             server.middlewares.use((req, res, next) => {
-                const path = (req.url ?? '').split(/[?#]/)[0];
+                const [path = ''] = (req.url ?? '').split(/[?#]/);
                 if (path === '/sitemap.xml') {
                     res.setHeader('Content-Type', 'application/xml');
                     res.end(sitemap());

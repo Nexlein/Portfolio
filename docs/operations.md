@@ -104,6 +104,7 @@ Renovate ([ADR 0013](adr/0013-renovate-instead-of-dependabot.md)):
 - One invalid rule stops it entirely. The `Renovate config` job runs on every PR (so `main` can require it) and validates the file when the PR changes it.
 - Opens PRs on Mondays, all day (Europe/Paris), when it runs. Mend runs a repo about once a day while its status is "onboarded" (no Renovate PR merged yet), every 4 hours once "activated" ([Mend docs](https://docs.renovatebot.com/mend-hosted/job-scheduling/)). A 0-4 h window (`schedule:weekly`) was missed on 2026-11-30. Status: Mend's page for the repo, or its org page.
 - To get a pending update now: tick its box in the Dependency Dashboard.
+- Minor and patch PRs merge themselves into `dev` once every check is green; majors and the lockfile refresh wait for a review ([ADR 0016](adr/0016-renovate-automerge-into-dev.md)).
 - npm releases wait 3 days before a PR (`security:minimumReleaseAgeNpm`).
 - A Node major moves `mise.toml`, `engines` and `@types/node` in one PR, once the release line is LTS.
 - Status and pending updates: the Dependency Dashboard issue ([#137](https://github.com/Nexlein/Portfolio/issues/137)).
@@ -121,17 +122,17 @@ Renovate opens it as one PR. By hand:
 
 ### Move to a custom domain
 
-| File or place                                         | Change                                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `src/core/site.ts`                                    | `SITE`                                                                                     |
-| `public/robots.txt`                                   | sitemap URL                                                                                |
-| `.github/workflows/uptime.yml`                        | `SITE`                                                                                     |
-| `.github/workflows/ci.yml`                            | the `cv` release notes (stable links)                                                      |
-| `scripts/brand-images.ts`, then `npm run media:brand` | URL on the social images                                                                   |
-| `public/qrcode.svg`, `public/qrcode-fr.svg`           | redo ([content.md](content.md#media))                                                      |
-| `src/core/structured-data.test.ts`                    | expected URLs                                                                              |
-| Vercel (Project → Settings → Domains)                 | add the domain; redirect `nexlein.vercel.app` to it                                        |
-| `README.md`, `CLAUDE.md`                              | live links                                                                                 |
-| GitHub About                                          | website                                                                                    |
-| The `cv` release notes                                | `gh release edit cv --notes ...`: `ci.yml` sets them only when it creates the release      |
-| Google Search Console                                 | new property; `public/googlebdd9a71b4a94f2b4.html` stays byte for byte (`.prettierignore`) |
+| File or place                               | Change                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/core/site.ts`                          | `SITE`                                                                                     |
+| `public/robots.txt`                         | sitemap URL                                                                                |
+| `.github/workflows/uptime.yml`              | `SITE`                                                                                     |
+| `.github/workflows/ci.yml`                  | the `cv` release notes (stable links)                                                      |
+| `npm run media:brand`                       | redraw the social images: they print the host of `SITE`                                    |
+| `public/qrcode.svg`, `public/qrcode-fr.svg` | redo ([content.md](content.md#media))                                                      |
+| `src/core/structured-data.test.ts`          | expected URLs                                                                              |
+| Vercel (Project → Settings → Domains)       | add the domain; redirect `nexlein.vercel.app` to it                                        |
+| `README.md`, `CLAUDE.md`                    | live links                                                                                 |
+| GitHub About                                | website                                                                                    |
+| The `cv` release notes                      | `gh release edit cv --notes ...`: `ci.yml` sets them only when it creates the release      |
+| Google Search Console                       | new property; `public/googlebdd9a71b4a94f2b4.html` stays byte for byte (`.prettierignore`) |

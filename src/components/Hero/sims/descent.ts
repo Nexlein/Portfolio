@@ -44,9 +44,16 @@ export function descent(s: Stage): void {
         for (let y = CELL / 2; y < H; y += CELL) for (let x = CELL / 2; x < W; x += CELL) values.push(hillsAt(x, y));
         field = Float32Array.from(values);
     };
-    const spawn = () => ({ x: Math.random() * s.width, y: Math.random() * s.height, vx: 0, vy: 0, life: 0 });
+    // Each optimiser carries its trail: a new one starts empty
+    const spawn = () => ({
+        x: Math.random() * s.width,
+        y: Math.random() * s.height,
+        vx: 0,
+        vy: 0,
+        life: 0,
+        trail: [] as Point[]
+    });
     const balls = Array.from({ length: OPTIMISERS }, spawn);
-    const trails = balls.map(() => [] as Point[]);
 
     let t = 0;
     s.loop(() => {
@@ -59,11 +66,12 @@ export function descent(s: Stage): void {
         ctx.fillStyle = colors.cold;
         const dots = Array.from({ length: LEVELS }, () => new Path2D());
         refreshField(W, H);
+        // field has one value per dot of this same W×H grid, and a stays in [0.14, 0.8]: both indexes are in range
         let cell = 0;
         for (let y = CELL / 2; y < H; y += CELL)
             for (let x = CELL / 2; x < W; x += CELL) {
-                const a = Math.max(0.14, 0.8 - (bowlAt(x, y) + field[cell++]) * 0.55);
-                dots[Math.round(((a - 0.14) / 0.66) * (LEVELS - 1))].rect(x - 1, y - 1, 2, 2);
+                const a = Math.max(0.14, 0.8 - (bowlAt(x, y) + field[cell++]!) * 0.55);
+                dots[Math.round(((a - 0.14) / 0.66) * (LEVELS - 1))]!.rect(x - 1, y - 1, 2, 2);
             }
         dots.forEach((path, k) => {
             ctx.globalAlpha = 0.14 + 0.66 * (k / (LEVELS - 1));
@@ -74,7 +82,7 @@ export function descent(s: Stage): void {
         ctx.lineWidth = 1.4;
         ctx.globalAlpha = 0.75;
         ctx.beginPath();
-        balls.forEach((p, i) => {
+        balls.forEach((p) => {
             const gx = (loss(p.x + 1, p.y) - loss(p.x - 1, p.y)) / 2,
                 gy = (loss(p.x, p.y + 1) - loss(p.x, p.y - 1)) / 2;
             p.vx = p.vx * 0.9 - gx * 160;
@@ -82,15 +90,12 @@ export function descent(s: Stage): void {
             p.x += p.vx;
             p.y += p.vy;
             p.life++;
-            trails[i].push({ x: p.x, y: p.y });
-            if (trails[i].length > 30) trails[i].shift();
+            p.trail.push({ x: p.x, y: p.y });
+            if (p.trail.length > 30) p.trail.shift();
             const stuck = p.life > 60 && Math.hypot(p.vx, p.vy) < 0.05,
                 out = p.x < -20 || p.y < -20 || p.x > W + 20 || p.y > H + 20;
-            if (p.life > 420 || stuck || out) {
-                Object.assign(p, spawn());
-                trails[i] = [];
-            }
-            trails[i].forEach((q, k) => (k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+            if (p.life > 420 || stuck || out) Object.assign(p, spawn());
+            p.trail.forEach((q, k) => (k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
         });
         ctx.stroke();
         ctx.globalAlpha = 1;

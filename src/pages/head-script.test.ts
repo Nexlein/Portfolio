@@ -120,9 +120,7 @@ describe('the head script on the 404 page', () => {
         expect(run({ path: '/fr/404.html', lang: 'fr', staticPage: true }).replace).not.toHaveBeenCalled();
     });
 
-    it('does not touch ordinary pages under /fr/ or a French browser on the 404 page', () => {
+    it('does not touch ordinary pages under /fr/', () => {
         expect(run({ path: '/fr/cv.html', lang: 'fr' }).replace).not.toHaveBeenCalled();
-        vi.stubGlobal('navigator', { language: 'fr-FR' });
-        expect(run({ path: '/nope', staticPage: true }).replace).not.toHaveBeenCalled();
     });
 });

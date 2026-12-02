@@ -2,10 +2,19 @@
 import { describe, expect, it } from 'vitest';
 import { NOT_FOUND, outputFile, PAGES, renderPage, sitemap, type PageSpec } from '../../vite-plugins/pages';
 import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
-import { PROJECTS } from '@/data/projects';
+import { PROJECTS, projectImage } from '@/data/projects';
+import { neighbours } from '@/components/NeuralMap/graph';
 import { OWNER, SITE } from '@/core/site';
 import { LANGS, localizedPath, lookup, type Lang } from '@/core/translate';
+import { stripTags, typesetTree } from '@/core/text';
 import { QR_CODE } from './cv/blocks';
+import { sharedSkills } from './project/render';
+
+/** Every element matching `selector`, in the document and in its templates' content (the map board), which it hides. */
+const queryAll = (doc: Document, selector: string) => [
+    ...doc.querySelectorAll(selector),
+    ...[...doc.querySelectorAll('template')].flatMap((t) => Array.from(t.content.querySelectorAll(selector)))
+];
 
 const sources = import.meta.glob<string>('../../*.html', { query: '?raw', import: 'default', eager: true });
 const publicFiles = new Set(
@@ -14,7 +23,9 @@ const publicFiles = new Set(
 
 function render(page: PageSpec, lang: Lang): Document {
     // The real build renders Vite's output, which already contains the injected redirect script
-    const html = sources[`../../${page.template}`].replace('</head>', `<script>${HEAD_SCRIPT}</script></head>`);
+    const template = sources[`../../${page.template}`];
+    if (template === undefined) throw new Error(`No template ${page.template}`);
+    const html = template.replace('</head>', `<script>${HEAD_SCRIPT}</script></head>`);
     return new DOMParser().parseFromString(renderPage(html, page, lang), 'text/html');
 }
 
@@ -31,8 +42,17 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             const expected = doc.createElement('div'); // serialize the dictionary text the same way (& -> &amp;)
             for (const el of doc.querySelectorAll('[data-i18n]')) {
                 expected.innerHTML = lookup(lang, el.getAttribute('data-i18n')!);
+                typesetTree(expected, lang);
                 expect(el.innerHTML, el.getAttribute('data-i18n')!).toBe(expected.innerHTML);
             }
+        });
+
+        it('keeps signs and numbers with the word before them (French spacing, 191 ± 41)', () => {
+            const body = doc.body.cloneNode(true) as HTMLElement;
+            body.querySelectorAll('script, style').forEach((el) => el.remove());
+            const text = stripTags(body.innerHTML); // the ranges in <template>s too, without attributes
+            expect(text).not.toMatch(/ ± /);
+            if (lang === 'fr') expect(text).not.toMatch(/ [;:!?%»]|« |\d \d{3}\b/);
         });
 
         it('leaves no {slot} unfilled in what visitors read', () => {
@@ -68,8 +88,11 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
 
         it('uses the social image of its language', () => {
             const image = meta(doc, 'property', 'og:image')!;
-            if (image.includes('/og-image'))
-                expect(image.endsWith(lang === 'fr' ? '/og-image-fr.png' : '/og-image.png')).toBe(true);
+            expect(image).toBe(
+                page.template === 'project.html'
+                    ? `${SITE}${projectImage(page.path.split('/').pop()!.replace('.html', ''))}`
+                    : `${SITE}/og-image${lang === 'fr' ? '-fr' : ''}.png`
+            );
         });
 
         it('points canonical at itself and lists every language as an alternate', () => {
@@ -91,6 +114,17 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             // Data blocks (JSON-LD, the strings and chart data scripts read) are never executed
             const scripts = [...doc.querySelectorAll('script:not([src]):not([type^="application/"])')];
             expect(scripts.map((s) => s.textContent)).toEqual([HEAD_SCRIPT]);
+        });
+
+        it('keeps the strict CSP: no inline style and no event handler, in templates too', () => {
+            expect(queryAll(doc, '[style]').map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
+            const handlers = queryAll(doc, '*').flatMap((el) =>
+                el
+                    .getAttributeNames()
+                    .filter((n) => n.startsWith('on'))
+                    .map((n) => `${el.localName}[${n}]`)
+            );
+            expect(handlers).toEqual([]);
         });
 
         if (page.jsonLd)
@@ -123,6 +157,10 @@ describe('project pages', () => {
             const github = doc.getElementById('project-github');
             if (project.github) expect(github!.getAttribute('href')).toBe(project.github);
             else expect(github).toBeNull();
+            // Skill names stay English on a French page, like the tags: the skills shared with each neighbour
+            const shared = neighbours(project, PROJECTS).map(({ q }) => sharedSkills(project, q).join(', '));
+            const marked = [...doc.querySelectorAll('#project-related .related-why [lang="en"]')];
+            expect(marked.map((el) => el.textContent)).toEqual(shared.filter(Boolean));
         });
 
         it.each(LANGS)('links to its three nearest projects in %s, never to itself', (lang) => {
@@ -193,4 +231,12 @@ describe('the CV page', () => {
             expect(publicFiles).toContain(QR_CODE[lang]);
         }
     );
+});
+
+describe('templates', () => {
+    it.each(Object.keys(sources))('%s leaves [data-i18n] elements empty: the build writes their text', (file) => {
+        const doc = new DOMParser().parseFromString(sources[file]!, 'text/html'); // one of its own keys
+        const filled = [...doc.querySelectorAll('[data-i18n]')].filter((el) => el.innerHTML !== '');
+        expect(filled.map((el) => el.getAttribute('data-i18n'))).toEqual([]);
+    });
 });
