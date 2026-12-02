@@ -120,6 +120,6 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 | --------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Oxlint    | `.oxlintrc.json`                         | TypeScript, type-aware, warnings fail ([ADR 0003](adr/0003-oxlint-instead-of-eslint.md)) |
 | Stylelint | `.stylelintrc.json`                      | CSS                                                                                      |
-| Prettier  | `.prettierrc`                            | every tracked file, except `.prettierignore`                                             |
+| Prettier  | `.editorconfig`, `.prettierrc`           | every tracked file, except `.prettierignore`                                             |
 | knip      | `config/knip.json`                       | unused files, exports and dependencies                                                   |
 | tsc       | `tsconfig.json`, `tsconfig.scripts.json` | site; scripts and configs                                                                |

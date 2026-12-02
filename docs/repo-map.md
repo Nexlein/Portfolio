@@ -16,7 +16,8 @@ Where each thing is configured. Source files, with their exports and users, are 
 | `tsconfig.json`                                     | TypeScript for `src/` and `e2e/`                                     |                                                             |
 | `tsconfig.scripts.json`                             | TypeScript for `scripts/`, `vite.config.ts`, `playwright.config.ts`  |                                                             |
 | `.oxlintrc.json`, `.stylelintrc.json`               | lint rules                                                           | [checks.md](checks.md#linting-and-dead-code)                |
-| `.prettierrc`, `.prettierignore`                    | formatting rules, and the files left alone                           | [checks.md](checks.md#linting-and-dead-code)                |
+| `.editorconfig`                                     | indent, line width, LF: for editors, and Prettier reads it           | [checks.md](checks.md#linting-and-dead-code)                |
+| `.prettierrc`, `.prettierignore`                    | quotes and commas, and the files left alone                          | [checks.md](checks.md#linting-and-dead-code)                |
 | `.lintstagedrc`                                     | what the pre-commit hook fixes on staged files                       | [checks.md](checks.md#local)                                |
 | `.gitattributes`                                    | LF everywhere, so hooks run on Windows checkouts                     |                                                             |
 | `.gitignore`                                        | build outputs, local settings, `.env` files                          |                                                             |
