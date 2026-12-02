@@ -69,7 +69,7 @@ const info = new Map<string, FileInfo>(
         return [
             f,
             {
-                lines: src.split('\n').length,
+                lines: src.split('\n').length - (src.endsWith('\n') ? 1 : 0), // the last newline ends a line, it starts none
                 purpose: purpose(src),
                 exports: exportsOf(src),
                 imports: importsOf(f, src)
@@ -97,7 +97,7 @@ const lines = [
 ];
 for (const [dir, list] of groups) {
     lines.push(`## ${dir}`);
-    const tests = list.filter((f) => /\.(test|spec)\.ts$|\.dom\.test\.ts$/.test(f));
+    const tests = list.filter((f) => /\.(test|spec)\.ts$/.test(f));
     for (const f of list.filter((x) => !tests.includes(x))) {
         const i = info.get(f)!;
         const parts = [`- **${relative(dir === '(root)' ? '.' : dir, f)}** (${i.lines})`];
