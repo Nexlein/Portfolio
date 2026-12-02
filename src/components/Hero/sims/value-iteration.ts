@@ -65,7 +65,7 @@ export function valueIteration(s: Stage): void {
                     const nx = x + dx,
                         ny = y + dy;
                     if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || wall[ny * cols + nx]) continue;
-                    const v = GAMMA * V[ny * cols + nx] * (dx && dy ? 0.98 : 1);
+                    const v = GAMMA * V[ny * cols + nx]! * (dx && dy ? 0.98 : 1); // inside the grid: checked above
                     if (v > best) {
                         best = v;
                         bx = dx;
@@ -74,11 +74,9 @@ export function valueIteration(s: Stage): void {
                 }
                 V[i] = best;
                 if (best > 0) {
-                    const d = Math.atan2(
-                        Math.sin(Math.atan2(by, bx) - angle[i]),
-                        Math.cos(Math.atan2(by, bx) - angle[i])
-                    );
-                    angle[i] += s.still ? d : d * 0.25; // ease the arrows toward the new decision
+                    const was = angle[i]!; // i is a cell of the grid, like every index of V, angle and wall here
+                    const d = Math.atan2(Math.sin(Math.atan2(by, bx) - was), Math.cos(Math.atan2(by, bx) - was));
+                    angle[i] = was + (s.still ? d : d * 0.25); // ease the arrows toward the new decision
                 }
             }
     };
@@ -98,13 +96,14 @@ export function valueIteration(s: Stage): void {
                     ctx.fillRect(x * CELL + 3, y * CELL + 3, CELL - 6, CELL - 6);
                     continue;
                 }
-                const v = V[i];
+                const v = V[i]!;
                 // The reward cell has no arrow: the dot drawn there would not fully cover it
                 if (v <= 0 || (x === goal.x && y === goal.y)) continue;
                 const root = Math.sqrt(v),
                     half = (5 + 8 * root) / 2,
-                    c = Math.cos(angle[i]),
-                    n = Math.sin(angle[i]),
+                    turn = angle[i]!,
+                    c = Math.cos(turn),
+                    n = Math.sin(turn),
                     cx = x * CELL + CELL / 2,
                     cy = y * CELL + CELL / 2,
                     tipX = cx + c * half,
@@ -112,7 +111,8 @@ export function valueIteration(s: Stage): void {
                     // barbs: 3px back along the arrow, 3px to either side
                     bx = tipX - c * 3,
                     by = tipY - n * 3;
-                const path = buckets[(v > 0.55 ? LEVELS : 0) + Math.round(root * (LEVELS - 1))];
+                // Values stay in (0, 1] (1 at the reward, discounted from there): the bucket is one of the 2 × LEVELS
+                const path = buckets[(v > 0.55 ? LEVELS : 0) + Math.round(root * (LEVELS - 1))]!;
                 path.moveTo(cx - c * half, cy - n * half);
                 path.lineTo(tipX, tipY);
                 path.lineTo(bx + n * 3, by - c * 3);

@@ -136,7 +136,7 @@ function initThemes(nav: HTMLElement): void {
                           : -1;
             if (to < 0) return;
             e.preventDefault();
-            items[to].focus();
+            items[to]!.focus(); // a neighbour of this item, or an end of the menu
         });
     });
     document.addEventListener('pointerdown', (e) => {

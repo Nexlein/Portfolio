@@ -66,11 +66,12 @@ export function descent(s: Stage): void {
         ctx.fillStyle = colors.cold;
         const dots = Array.from({ length: LEVELS }, () => new Path2D());
         refreshField(W, H);
+        // field has one value per dot of this same W×H grid, and a stays in [0.14, 0.8]: both indexes are in range
         let cell = 0;
         for (let y = CELL / 2; y < H; y += CELL)
             for (let x = CELL / 2; x < W; x += CELL) {
-                const a = Math.max(0.14, 0.8 - (bowlAt(x, y) + field[cell++]) * 0.55);
-                dots[Math.round(((a - 0.14) / 0.66) * (LEVELS - 1))].rect(x - 1, y - 1, 2, 2);
+                const a = Math.max(0.14, 0.8 - (bowlAt(x, y) + field[cell++]!) * 0.55);
+                dots[Math.round(((a - 0.14) / 0.66) * (LEVELS - 1))]!.rect(x - 1, y - 1, 2, 2);
             }
         dots.forEach((path, k) => {
             ctx.globalAlpha = 0.14 + 0.66 * (k / (LEVELS - 1));

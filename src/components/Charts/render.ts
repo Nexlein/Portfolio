@@ -220,7 +220,7 @@ ${keys.map((_, i) => `<line class="spoke" x1="${C}" y1="${C}" x2="${f1(at(i, Rr)
 <polygon class="shape" points="${poly(counts.map((n) => (Rr * n) / max))}" />
 ${keys
     .map((k, i) => {
-        const [px, py] = at(i, (Rr * counts[i]) / max);
+        const [px, py] = at(i, (Rr * counts[i]!) / max); // one count per key (domainAxes)
         const [lx, ly] = at(i, Rr + 18);
         const anchor = lx < C - 10 ? 'end' : lx > C + 10 ? 'start' : 'middle';
         return `<circle class="pt" cx="${f1(px)}" cy="${f1(py)}" r="3" /><text x="${f1(lx)}" y="${f1(ly + 4)}" text-anchor="${anchor}">${domainShort(lang, k)} · ${counts[i]}</text>`;
@@ -302,7 +302,7 @@ function newSkillColumns(lang: Lang, projects: ProjectEntry[]): string {
     return `<svg class="columns" viewBox="0 0 ${W} ${H}" role="img" aria-label="${pers.map((y, k) => `${period(lang, y)} ${counts[k]}`).join(', ')}">
 ${pers
     .map((y, k) => {
-        const h = (counts[k] / max) * (H - 70),
+        const h = (counts[k]! / max) * (H - 70), // one count per period (newSkillsPerPeriod)
             bx = 30 + k * col + col / 2 - 22;
         return `<g class="bar"><rect class="c0" x="${f1(bx)}" y="${f1(H - 28 - h)}" width="44" height="${f1(h)}" rx="4" /><text class="value" x="${f1(bx + 22)}" y="${f1(H - 36 - h)}">${counts[k]}</text>${columnLabel(period(lang, y), bx + 22, H)}</g>`;
     })

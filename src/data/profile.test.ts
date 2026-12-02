@@ -35,7 +35,7 @@ describe('profile data', () => {
         CHECKPOINTS.forEach((c, i) => {
             expect(c.date).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/);
             expect(ids).toContain(c.id);
-            if (i) expect(c.date >= CHECKPOINTS[i - 1].date).toBe(true);
+            if (i) expect(c.date >= CHECKPOINTS[i - 1]!.date).toBe(true);
         });
     });
 

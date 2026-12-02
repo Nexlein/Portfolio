@@ -29,7 +29,7 @@ import {
 const last = (points: ReturnType<typeof skillSeries>) => points.at(-1)!.v;
 
 /** Any real project: the tests change only what the numbers read. */
-const BASE = PROJECTS[0];
+const BASE = PROJECTS[0]!;
 
 /** A project with only what the numbers read: a month and some tags. */
 const project = (id: string, date: string, tags: string[]): ProjectEntry => ({ ...BASE, id, date, tags });
@@ -282,7 +282,7 @@ describe('where the visitor was', () => {
             const phases = phasesIn(t0, TODAY);
             expect(phases[0]?.from).toBeCloseTo(t0);
             expect(phases.at(-1)?.to).toBeCloseTo(TODAY);
-            phases.slice(1).forEach((p, i) => expect(p.from).toBeCloseTo(phases[i].to));
+            phases.slice(1).forEach((p, i) => expect(p.from).toBeCloseTo(phases[i]!.to)); // i stops one short of the end
         }
         expect(phasesIn(points[0].t, TODAY).map((p) => p.year)).toEqual([0, 1, 2, 3]);
     });
@@ -309,7 +309,7 @@ describe('the axes of the path chart', () => {
             ticks.forEach((tk, i) => {
                 expect(tk.t).toBeGreaterThanOrEqual(t0 - 1e-6);
                 expect(tk.t).toBeLessThanOrEqual(now + 1e-6);
-                if (i) expect(tk.t).toBeGreaterThan(ticks[i - 1].t);
+                if (i) expect(tk.t).toBeGreaterThan(ticks[i - 1]!.t);
             });
             expect(ticks.length).toBeLessThanOrEqual(13);
         }

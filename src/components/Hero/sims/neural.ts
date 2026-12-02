@@ -23,12 +23,15 @@ export interface Link {
     weight: number;
 }
 
-/** One step of activation: every neuron fades, and takes what its most active linked neighbour passes on. */
+/**
+ * One step of activation: every neuron fades, and takes what its most active linked neighbour passes on.
+ * Links index `act`: `a` and `b` are below its length.
+ */
 export function propagate(act: number[], links: Link[]): number[] {
     const next = act.map((v) => v * FADE);
     for (const { a, b, weight } of links) {
-        next[a] = Math.max(next[a], act[b] * SPREAD * weight);
-        next[b] = Math.max(next[b], act[a] * SPREAD * weight);
+        next[a] = Math.max(next[a]!, act[b]! * SPREAD * weight);
+        next[b] = Math.max(next[b]!, act[a]! * SPREAD * weight);
     }
     return next;
 }
@@ -44,21 +47,26 @@ export function neural(s: Stage): void {
         r: 2.5 + Math.random() * 2.5,
         pulse: Math.random() * Math.PI * 2
     }));
+    // One activation per neuron (propagate keeps the length), and links only between existing neurons: every index
+    // below stays under count
     let act: number[] = Array.from({ length: count }, () => 0);
 
     const excite = (at: Point, radius: number) =>
         neurons.forEach((n, i) => {
-            act[i] = Math.max(act[i], 1 - Math.hypot(n.x - at.x, n.y - at.y) / radius);
+            act[i] = Math.max(act[i]!, 1 - Math.hypot(n.x - at.x, n.y - at.y) / radius);
         });
     s.onClick((p) => excite(p, 160));
 
     const links = (): Link[] => {
         const out: Link[] = [];
-        for (let a = 0; a < count; a++)
+        for (let a = 0; a < count; a++) {
+            const na = neurons[a]!;
             for (let b = a + 1; b < count; b++) {
-                const d = Math.hypot(neurons[a].x - neurons[b].x, neurons[a].y - neurons[b].y);
+                const nb = neurons[b]!;
+                const d = Math.hypot(na.x - nb.x, na.y - nb.y);
                 if (d < RANGE) out.push({ a, b, weight: 1 - d / RANGE });
             }
+        }
         return out;
     };
 
@@ -66,20 +74,23 @@ export function neural(s: Stage): void {
         ctx.clearRect(0, 0, s.width, s.height);
         ctx.lineWidth = 1.2;
         for (const { a, b, weight } of all) {
-            const lit = Math.max(act[a], act[b]);
+            const na = neurons[a]!,
+                nb = neurons[b]!;
+            const lit = Math.max(act[a]!, act[b]!);
             ctx.strokeStyle = lit > 0.2 ? colors.signal : colors.cold;
             ctx.globalAlpha = weight * 0.35 + lit * 0.6;
             ctx.beginPath();
-            ctx.moveTo(neurons[a].x, neurons[a].y);
-            ctx.lineTo(neurons[b].x, neurons[b].y);
+            ctx.moveTo(na.x, na.y);
+            ctx.lineTo(nb.x, nb.y);
             ctx.stroke();
         }
         neurons.forEach((n, i) => {
-            const glow = (Math.sin(n.pulse) + 1) / 2;
-            ctx.fillStyle = act[i] > 0.2 ? colors.signal : colors.cold;
-            ctx.globalAlpha = 0.5 + glow * 0.3 + act[i] * 0.2;
+            const glow = (Math.sin(n.pulse) + 1) / 2,
+                on = act[i]!;
+            ctx.fillStyle = on > 0.2 ? colors.signal : colors.cold;
+            ctx.globalAlpha = 0.5 + glow * 0.3 + on * 0.2;
             ctx.beginPath();
-            ctx.arc(n.x, n.y, n.r + glow * 1.2 + act[i] * 3, 0, Math.PI * 2);
+            ctx.arc(n.x, n.y, n.r + glow * 1.2 + on * 3, 0, Math.PI * 2);
             ctx.fill();
         });
         ctx.globalAlpha = 1;

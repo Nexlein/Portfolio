@@ -5,7 +5,7 @@ import { OWNER } from './site';
 import { cvPerson, profilePage, projectSource, SKILL_ENTITIES } from './structured-data';
 
 /** Any real project. */
-const PROJECT = PROJECTS[0];
+const PROJECT = PROJECTS[0]!;
 
 describe('projectSource', () => {
     const image = 'https://example.test/og.jpg';

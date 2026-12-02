@@ -64,7 +64,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/home/home
 
 ## src/components/Hero/sims
-- **descent.ts** (102) — Gradient descent with momentum on a bumpy loss landscape.
+- **descent.ts** (103) — Gradient descent with momentum on a bumpy loss landscape.
   - exports: descent
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
@@ -76,7 +76,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: SIMS, runSim
   - → components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/neural, components/Hero/sims/stage, components/Hero/sims/value-iteration
   - ← components/Hero/Hero
-- **neural.ts** (115) — A drifting network: neurons link when they are close.
+- **neural.ts** (126) — A drifting network: neurons link when they are close.
   - exports: Link, propagate, neural
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
@@ -109,11 +109,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (441) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (588) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (589) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
-- **graph.ts** (199) — The maths behind the project map, without any DOM: which projects are similar, where each one sits, and which ones are shown when there a...
+- **graph.ts** (203) — The maths behind the project map, without any DOM: which projects are similar, where each one sits, and which ones are shown when there a...
   - exports: ORBIT, MAP_MAX, CARD, NOW_BOX, MapNode, skillSet, similarity, neighbours, mds, Star, layout, fitFor, pickShown
   - → data/projects, data/skills
   - ← components/NeuralMap/NeuralMap, components/NeuralMap/render, components/NeuralMap/scene, pages/home/blocks, pages/project/render
@@ -229,7 +229,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← 404.html
 
 ## src/pages/project
-- **gallery.ts** (35) — Gallery on a project page: arrows, dots, arrow keys and a "2 / 4" counter.
+- **gallery.ts** (36) — Gallery on a project page: arrows, dots, arrow keys and a "2 / 4" counter.
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project

@@ -20,6 +20,7 @@
         "noFallthroughCasesInSwitch": true,
         "noImplicitReturns": true,
         "noImplicitOverride": true,
+        "noUncheckedIndexedAccess": true,
         /* Node runs the build-time .ts files as they are (type stripping): only syntax it can erase, type imports marked */
         "erasableSyntaxOnly": true,
         "verbatimModuleSyntax": true,

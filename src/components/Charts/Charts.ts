@@ -50,7 +50,7 @@ export function initPathChart(): void {
             const sx = Math.abs(closest - px) <= SNAP ? closest : px;
             // Follow the pointer along the line: interpolate between the two samples around it
             let i = 1;
-            while (i < samples.length - 1 && samples[i][0] < sx) i++;
+            while (i < samples.length - 1 && samples[i]![0] < sx) i++; // i stays below the last index
             const before = samples[i - 1],
                 after = samples[i];
             if (!before || !after) return hide(); // a series of one step draws no line
@@ -228,7 +228,7 @@ export function initPathStory(): void {
     function step(dir: number) {
         const all = ids();
         if (!all.length) return; // a quiet range: nothing to step through
-        select(all[(all.indexOf(current) + dir + all.length) % all.length]);
+        select(all[(all.indexOf(current) + dir + all.length) % all.length]!);
     }
 
     section.addEventListener('pointerover', (e) => {
@@ -299,7 +299,7 @@ export function initNumbers(): void {
             c.setAttribute('aria-hidden', String(d !== 0)); // not inert: a click on a peeking card brings it forward
             c.classList.toggle('leaving', i === prev && !user);
         });
-        const front = cards[cur];
+        const front = cards[cur]!; // cur is taken modulo the number of cards
         if (!front.classList.contains('in')) {
             front.classList.add('in');
             // The first card shows its number as it is: the others count up as they come forward

@@ -3,22 +3,25 @@ import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { CARD, fitFor, layout, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
 
 /** The first real project. */
-const FIRST = PROJECTS[0];
+const FIRST = PROJECTS[0]!;
 
 /** `n` projects made from the real ones (same skills, other ids), as when the portfolio grows. */
 function grown(n: number): ProjectEntry[] {
     const years = ['Tek1', 'Tek2', 'Tek3', 'Personal'] as const;
     return Array.from({ length: n }, (_, k) => {
-        const p = PROJECTS[k % PROJECTS.length];
-        return k < PROJECTS.length ? p : { ...p, id: `${p.id}-${k}`, featured: undefined, year: years[k % 4] };
+        const p = PROJECTS[k % PROJECTS.length]!;
+        return k < PROJECTS.length ? p : { ...p, id: `${p.id}-${k}`, featured: undefined, year: years[k % 4]! };
     });
 }
 
 function overlaps(stars: { x: number; y: number }[]): number {
     let n = 0;
     for (let i = 0; i < stars.length; i++)
-        for (let j = i + 1; j < stars.length; j++)
-            if (Math.abs(stars[i].x - stars[j].x) < CARD.w && Math.abs(stars[i].y - stars[j].y) < CARD.h) n++;
+        for (let j = i + 1; j < stars.length; j++) {
+            const a = stars[i]!,
+                b = stars[j]!;
+            if (Math.abs(a.x - b.x) < CARD.w && Math.abs(a.y - b.y) < CARD.h) n++;
+        }
     return n;
 }
 
@@ -44,7 +47,7 @@ describe('similarity', () => {
     it('finds three neighbours, most similar first', () => {
         const near = neighbours(FIRST, PROJECTS);
         expect(near).toHaveLength(3);
-        expect(near[0].s).toBeGreaterThanOrEqual(near[1].s);
+        expect(near[0]!.s).toBeGreaterThanOrEqual(near[1]!.s);
         expect(near.map((n) => n.q)).not.toContain(FIRST);
     });
 });

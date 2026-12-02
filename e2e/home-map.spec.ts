@@ -34,7 +34,9 @@ test.describe('project map', () => {
         await mapDrawn(page);
         // Graze card A and move on to card B inside the hover-intent delay
         await page.evaluate(() => {
-            const [a, b] = [...document.querySelectorAll('.nm-card')];
+            const cards = document.querySelectorAll('.nm-card');
+            const a = cards[0]!,
+                b = cards[1]!; // the map is drawn: it has its cards
             const mouse = { pointerType: 'mouse' };
             a.dispatchEvent(new PointerEvent('pointerenter', mouse));
             a.dispatchEvent(new PointerEvent('pointerleave', mouse));

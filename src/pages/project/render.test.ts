@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '@/data/projects';
 import { sharedSkills } from './render';
 
-const withTags = (tags: string[]) => ({ ...PROJECTS[0], tags });
+const withTags = (tags: string[]) => ({ ...PROJECTS[0]!, tags });
 
 describe('sharedSkills', () => {
     it('names what two projects share, in the other one’s spelling', () => {
