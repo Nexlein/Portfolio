@@ -114,6 +114,7 @@ export function stage(canvas: HTMLCanvasElement): Stage {
     let seen = true;
     let wake: (() => void) | undefined; // restarts the frame loop once it has stopped (set by `loop`)
     const visibility = new IntersectionObserver(([e]) => {
+        if (!e) return;
         seen = e.isIntersecting;
         wake?.();
     });

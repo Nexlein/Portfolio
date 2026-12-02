@@ -58,13 +58,13 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Hero
 - **Hero.css** (239) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
-- **Hero.ts** (143) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
+- **Hero.ts** (145) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
   - → core/i18n, ui/motion, components/Hero/sims/index, components/Hero/sims/stage
   - ← pages/home/home
 
 ## src/components/Hero/sims
-- **descent.ts** (98) — Gradient descent with momentum on a bumpy loss landscape.
+- **descent.ts** (102) — Gradient descent with momentum on a bumpy loss landscape.
   - exports: descent
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
@@ -80,7 +80,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Link, propagate, neural
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
-- **stage.ts** (191) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
+- **stage.ts** (192) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
   - exports: pauseSims, Point, Stage, stage
   - → ui/motion
   - ← components/Hero/Hero, components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/index, components/Hero/sims/neural, components/Hero/sims/value-iteration

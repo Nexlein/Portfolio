@@ -13,8 +13,8 @@ export const SIMS: { id: string; run: (s: Stage) => void }[] = [
 ];
 
 /** Start a simulation on `canvas`; the returned function stops listening (call it before swapping the canvas). */
-export function runSim(index: number, canvas: HTMLCanvasElement): () => void {
+export function runSim(sim: (typeof SIMS)[number], canvas: HTMLCanvasElement): () => void {
     const s = stage(canvas);
-    SIMS[index].run(s);
+    sim.run(s);
     return s.dispose;
 }
