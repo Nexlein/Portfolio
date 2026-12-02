@@ -5,8 +5,8 @@ What runs where, from a commit to a release. One list of checks for local and CI
 ```mermaid
 flowchart LR
     accTitle: Where each check runs
-    accDescr: A commit runs the Git hooks. A pull request runs the CI jobs, the Renovate config check and the Vercel preview. Pull requests into main must pass all of them.
-    commit["git commit"] --> hooks["Git hooks<br/>pre-commit, commit-msg"]
+    accDescr: A commit and a push run the Git hooks. A pull request runs the CI jobs, the Renovate config check and the Vercel preview. Pull requests into main must pass all of them.
+    commit["git commit, git push"] --> hooks["Git hooks<br/>pre-commit, commit-msg<br/>pre-push (npm run check:fast)"]
     hooks --> pr["Pull request"]
     pr --> ci["ci.yml<br/>Format, typecheck, test, build<br/>(npm run check, then the build)<br/>then Lighthouse, Browser tests, CV PDF"]
     pr --> rc["renovate-config.yml<br/>Renovate config"]
@@ -18,13 +18,14 @@ flowchart LR
 
 ## Local
 
-| Step                   | Runs                                                                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `.husky/pre-commit`    | `.husky/no-secrets.sh` → `npx lint-staged` → `npm run typecheck` → `npm run test` → `npm run codemap` (and stages `.claude/codemap.md`) |
-| `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes, or a short regex list if gitleaks is missing                                           |
-| `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: `.husky/actionlint.sh`; others: Prettier                 |
-| `.husky/actionlint.sh` | actionlint (and shellcheck on `run:` scripts) on staged workflows; skipped with a note if missing                                       |
-| `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                |
+| Step                   | Runs                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.husky/in-mise.sh`    | sourced by pre-commit and pre-push: runs the hook again inside mise, so any Git client finds the tools                                                                          |
+| `.husky/pre-commit`    | `.husky/no-secrets.sh` → `lint-staged` → `npm run typecheck` → `npm run test` → `npm run codemap` (and stages `.claude/codemap.md`)                                             |
+| `.husky/no-secrets.sh` | blocks `.env` files; gitleaks on staged changes (no gitleaks, no commit)                                                                                                        |
+| `.lintstagedrc`        | staged TS/JS: Oxlint fix + Prettier; CSS: Stylelint fix + Prettier; workflows: actionlint; workflows and actions: zizmor; hooks and shell scripts: shellcheck; others: Prettier |
+| `.husky/commit-msg`    | first line must be a Conventional Commit                                                                                                                                        |
+| `.husky/pre-push`      | `npm run check:fast` (the check without `npm audit`), only when the push sends `HEAD`                                                                                           |
 
 Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 
@@ -32,9 +33,9 @@ Commit message rule (`.husky/commit-msg`, local only, CI does not check it):
 - Scope is optional, characters `a-z 0-9 . _ -`.
 - `Merge …`, `Revert "…"`, `fixup! …` and `squash! …` pass as they are.
 
-Tools the hooks need (gitleaks, actionlint, shellcheck) come from `mise.toml` (`mise install`). Hooks are installed by `npm ci` (the `prepare` script). Never pass `--no-verify`.
+Tools the hooks need come from `mise.toml`, and the hooks run inside mise. `mise run setup` installs the tools, then runs `npm ci`, whose `prepare` script installs the hooks. Never pass `--no-verify`.
 
-`npm run check` runs the `check` script in `package.json`, and stops at the first failure.
+`npm run check` runs the `check` script in `package.json`: `npm audit`, then `check:fast`. It stops at the first failure.
 
 It needs the network (`npm audit`). Two checks see tracked files only, so stage a new file first: `format:check` (`scripts/format.ts`) and the docs test (a file a doc names must be tracked).
 
@@ -69,6 +70,7 @@ Vitest, colocated as `src/**/*.test.ts`. DOM tests start with `// @vitest-enviro
 | `src/pages/headers.test.ts`                                                                   | CSP: head script by hash only, no `unsafe-*`, own origin; no inline code in the HTML templates; redirects                                                                                                                               |
 | `src/pages/head-script.test.ts`                                                               | theme, blocked storage, first French visit; same script as injected                                                                                                                                                                     |
 | `src/pages/node-safe.test.ts`                                                                 | Node-run modules import only `node:*`, `vite`, `happy-dom` or relative `.ts` files                                                                                                                                                      |
+| `src/tooling.test.ts`                                                                         | `npm run lint:tooling` shellchecks every tracked hook and shell script                                                                                                                                                                  |
 | `src/pages/seo.test.ts`                                                                       | `robots.txt` and the default social image                                                                                                                                                                                               |
 | `src/pages/content/render.test.ts`                                                            | every `data-render` block exists and is used; CV renders per language                                                                                                                                                                   |
 | `src/pages/project/render.test.ts`                                                            | shared skills between projects                                                                                                                                                                                                          |
@@ -116,10 +118,13 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 
 ## Linting and dead code
 
-| Tool      | Config                                   | Checks                                                                                   |
-| --------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Oxlint    | `.oxlintrc.json`                         | TypeScript, type-aware, warnings fail ([ADR 0003](adr/0003-oxlint-instead-of-eslint.md)) |
-| Stylelint | `.stylelintrc.json`                      | CSS                                                                                      |
-| Prettier  | `.prettierrc`                            | every tracked file, except `.prettierignore`                                             |
-| knip      | `config/knip.json`                       | unused files, exports and dependencies                                                   |
-| tsc       | `tsconfig.json`, `tsconfig.scripts.json` | site; scripts and configs                                                                |
+| Tool       | Config                                   | Checks                                                                                   |
+| ---------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Oxlint     | `.oxlintrc.json`                         | TypeScript, type-aware, warnings fail ([ADR 0003](adr/0003-oxlint-instead-of-eslint.md)) |
+| Stylelint  | `.stylelintrc.json`                      | CSS                                                                                      |
+| Prettier   | `.editorconfig`, `.prettierrc`           | every tracked file, except `.prettierignore`                                             |
+| knip       | `config/knip.json`                       | unused files, exports and dependencies                                                   |
+| actionlint | (none)                                   | workflows, and shellcheck on their `run:` scripts                                        |
+| zizmor     | `.github/zizmor.yml`                     | workflow and action security: token scope, template injection, credentials left on disk  |
+| shellcheck | `.husky/.shellcheckrc`                   | Git hooks and `scripts/*.sh`                                                             |
+| tsc        | `tsconfig.json`, `tsconfig.scripts.json` | site; scripts and configs                                                                |
