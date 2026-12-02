@@ -20,3 +20,4 @@ Why things are the way they are. One file per decision; a new decision supersede
 | [0013](0013-renovate-instead-of-dependabot.md)    | Renovate instead of Dependabot                                       | 2026-11-25 | Accepted           |
 | [0014](0014-npm-run-check.md)                     | `npm run check` as the one list of checks                            | 2026-11-25 | Accepted           |
 | [0015](0015-exact-tool-versions-hooks-in-mise.md) | Exact tool versions, and the Git hooks run inside mise               | 2026-12-02 | Accepted           |
+| [0016](0016-renovate-automerge-into-dev.md)       | Renovate merges non-major updates into `dev` itself                  | 2026-12-02 | Accepted           |
