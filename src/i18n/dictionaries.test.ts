@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { EPITECH_START } from '@/components/Charts/data';
+import { phaseLabel } from '@/components/Charts/render';
 import { SIMS } from '@/components/Hero/sims';
 import { PERIODS } from '@/data/projects';
 import { lookupIn } from '@/core/lang';
-import { clientStrings, LANGS } from '@/core/translate';
+import { clientStrings, LANGS, lookup } from '@/core/translate';
 import { en } from './en';
 import { fr } from './fr';
 
@@ -66,6 +68,16 @@ describe('translation dictionaries', () => {
         for (const lang of LANGS) {
             const strings = clientStrings(lang); // what the page carries, not the whole dictionary
             for (const key of [...literal, ...built]) expect(lookupIn(strings, key), `${lang}: ${key}`).not.toBe(key);
+        }
+    });
+
+    it.each(LANGS)('names the school years as the path chart does, in %s', (lang) => {
+        const years = PERIODS.filter((p) => p.startsWith('Tek'));
+        expect(years.length).toBeGreaterThan(0);
+        for (const period of years) {
+            const n = Number(period.slice(3));
+            const label = phaseLabel(lang, n, Math.floor(EPITECH_START) + n - 1);
+            expect(lookup(lang, `home.work.periods.${period}`)).toBe(label);
         }
     });
 
