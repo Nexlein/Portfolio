@@ -10,6 +10,14 @@ import { countUp } from '@/ui/reveal';
 import { trackScale } from '@/ui/svg-scale';
 import { PATH, pathSamples, schoolYear, valueAt, yDomain, type PathData } from './series';
 
+/** An element holding plain text: the tooltip's words come from the page's data, never parsed as HTML. */
+function textEl(tag: string, text: string, className?: string): HTMLElement {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (className) el.className = className;
+    return el;
+}
+
 /** How far (in chart units) the crosshair reaches for a checkpoint. */
 const SNAP = 14;
 
@@ -69,7 +77,15 @@ export function initPathChart(): void {
             // The last named step so far (the series opens on an unnamed start point)
             const what = points.reduce((w, p) => (p.t <= time && p.what ? p.what : w), '');
             const year = schoolYear(time, data.epitech);
-            tip.innerHTML = `<span class="mono">${monthLabel(time, data.months)} · ${year ? data.years[Math.min(year, data.years.length) - 1] : data.before}</span><strong>${fill(data.skills, { n: valueAt(points, time) })}</strong><span>${what}</span>`;
+            tip.replaceChildren(
+                textEl(
+                    'span',
+                    `${monthLabel(time, data.months)} · ${year ? data.years[Math.min(year, data.years.length) - 1] : data.before}`,
+                    'mono'
+                ),
+                textEl('strong', fill(data.skills, { n: valueAt(points, time) })),
+                textEl('span', what)
+            );
             tip.hidden = false;
             // Held inside the plot: past its edge the page clips it (a phone, near today)
             const room = tip.offsetWidth / 2,
