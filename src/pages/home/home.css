@@ -471,10 +471,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .method-item {
-        transition: opacity 300ms;
-    }
-
     /* The title is ink; on hover an amber sweep runs through it from the left */
     @supports (background-clip: text) {
         .method-item h3 {
@@ -505,10 +501,12 @@
     /* The two others step back */
     .method-items:has(.method-item:hover) .method-item:not(:hover) {
         opacity: 0.6;
+        transition-duration: 300ms; /* dims quickly; the reveal keeps its own 700ms (.reveal in base.css) */
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .toast,
     .method-item,
     .method-item::before,
     .method-n,

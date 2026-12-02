@@ -28,7 +28,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → data/projects, ui/video
 
 ## src/components/Charts
-- **Charts.css** (812) — Path chart and the numbers deck.
+- **Charts.css** (802) — Path chart and the numbers deck.
   - ← index.html
 - **Charts.ts** (306) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
@@ -56,7 +56,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (248) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (240) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
 - **Hero.ts** (134) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
@@ -107,7 +107,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: themes.test.ts
 
 ## src/components/NeuralMap
-- **NeuralMap.css** (457) — The project map (see NeuralMap.ts).
+- **NeuralMap.css** (442) — The project map (see NeuralMap.ts).
   - ← index.html
 - **NeuralMap.ts** (610) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
@@ -196,7 +196,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: typeset, experience, skills, education, certifications, projectBlocks, contact, QR_CODE, qr
   - → data/profile, data/projects, core/site, core/translate
   - ← pages/content/render
-- **cv.css** (366) — CV: a sheet on the site's stage.
+- **cv.css** (364) — CV: a sheet on the site's stage.
   - ← cv.html
 - **cv.ts** (8) — CV page: the content is rendered at build time (src/pages/cv/blocks.ts); this adds the nav and the print button.
   - → core/analytics, components/Nav/Nav
@@ -210,7 +210,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: availability, featured, workTitle, domainQuery, projectList, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
   - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/render, core/time, core/text, components/NeuralMap/graph
   - ← pages/content/render
-- **home.css** (531) — Home sections that are not components of their own: selected work, the project list, experience, contact.
+- **home.css** (529) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
 - **home.ts** (264) — Home page.
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap
@@ -228,7 +228,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (341) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (337) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (27) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery
@@ -240,10 +240,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (430) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (461) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, project.html
-- **tokens.css** (82) — Design tokens.
+- **tokens.css** (83) — Design tokens.
   - ← styles/base.css
 
 ## src/ui
