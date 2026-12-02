@@ -77,12 +77,23 @@ jobs:
                   configPath: ./config/lighthouserc.json
                   uploadArtifacts: true
 
+    # One job per engine, in parallel: each installs only its browser. "Browser tests" below is the check main requires
     e2e:
-        name: Browser tests
+        name: Browser tests (${{ matrix.engine }})
         needs: check
         runs-on: ubuntu-latest
-        # About 8 minutes; the margin is for the Ubuntu mirror, which can take 14 minutes for the browsers' packages
+        # About 4 minutes; the margin is for the Ubuntu mirror, which can take 14 minutes for the browsers' packages
         timeout-minutes: 30
+        strategy:
+            fail-fast: false # a failure in one engine still shows the others' results
+            matrix:
+                include:
+                    - engine: chromium
+                      projects: --project=desktop --project=mobile
+                    - engine: firefox
+                      projects: --project=firefox
+                    - engine: webkit
+                      projects: --project=webkit
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -97,18 +108,35 @@ jobs:
 
             - uses: ./.github/actions/browsers
               with:
-                  browsers: chromium firefox webkit
+                  browsers: ${{ matrix.engine }}
 
-            # Desktop and mobile Chromium, plus Firefox and WebKit, against the production build, served with the production headers
+            # Against the production build, served with the production headers (playwright.config.ts)
             - name: Run Playwright
-              run: npx playwright test
+              run: |
+                  # shellcheck disable=SC2086 # unquoted on purpose: one argument per project
+                  npx playwright test $PROJECTS
+              env:
+                  PROJECTS: ${{ matrix.projects }}
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               with:
-                  name: playwright-report
+                  name: playwright-report-${{ matrix.engine }}
                   path: playwright-report
                   retention-days: 7
+
+    # The required check: green only when every engine passed (a skipped or cancelled one fails it)
+    e2e-result:
+        name: Browser tests
+        needs: e2e
+        if: always()
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Every engine passed
+              run: test "$RESULT" = success
+              env:
+                  RESULT: ${{ needs.e2e.result }}
 
     cv-pdf:
         name: CV PDF

@@ -41,19 +41,19 @@ It needs the network (`npm audit`). Two checks see tracked files only, so stage 
 
 ## CI
 
-| Workflow                                | When                                      | Jobs (`name:`)                                                                                        |
-| --------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`              | every PR, every push to `main`            | Format, typecheck, test, build → Lighthouse, Browser tests, CV PDF → Publish CV (push to `main` only) |
-| `.github/workflows/renovate-config.yml` | every PR                                  | Renovate config (validates `renovate.json` only when the PR changes it)                               |
-| `.github/workflows/uptime.yml`          | scheduled, by hand                        | Production answers ([operations.md](operations.md#scheduled-jobs))                                    |
-| `.github/workflows/rebuild.yml`         | scheduled, by hand                        | Rebuild production                                                                                    |
-| CodeQL (GitHub default setup)           | PRs into `main`, pushes to `main`, weekly | analysis; not a required check; PRs into `dev` get none                                               |
-| Dependabot security updates (GitHub)    | on an advisory                            | PRs into `main` ([operations.md](operations.md#dependency-updates))                                   |
+| Workflow                                | When                                      | Jobs (`name:`)                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/ci.yml`              | every PR, every push to `main`            | Format, typecheck, test, build → Lighthouse, Browser tests (one job per engine, then `Browser tests`), CV PDF → Publish CV (push to `main` only) |
+| `.github/workflows/renovate-config.yml` | every PR                                  | Renovate config (validates `renovate.json` only when the PR changes it)                                                                          |
+| `.github/workflows/uptime.yml`          | scheduled, by hand                        | Production answers ([operations.md](operations.md#scheduled-jobs))                                                                               |
+| `.github/workflows/rebuild.yml`         | scheduled, by hand                        | Rebuild production                                                                                                                               |
+| CodeQL (GitHub default setup)           | PRs into `main`, pushes to `main`, weekly | analysis; not a required check; PRs into `dev` get none                                                                                          |
+| Dependabot security updates (GitHub)    | on an advisory                            | PRs into `main` ([operations.md](operations.md#dependency-updates))                                                                              |
 
 Composite actions: `.github/actions/setup` (Node from `mise.toml`, npm cache, `npm ci`) and `.github/actions/browsers` (Playwright browsers and their system packages).
 
 > [!WARNING]
-> Required checks on `main` match job `name:` strings. Renaming a job in `ci.yml` or `renovate-config.yml` blocks every PR into `main` until the branch rule is updated. This is also why no workflow uses `paths-ignore` and the Renovate config job runs on every PR: a required check must always report.
+> Required checks on `main` match job `name:` strings. Renaming a job in `ci.yml` or `renovate-config.yml` blocks every PR into `main` until the branch rule is updated. The engines run as `Browser tests (chromium)`, `(firefox)` and `(webkit)`; the required one is the `Browser tests` job that sums them up. This is also why no workflow uses `paths-ignore` and the Renovate config job runs on every PR: a required check must always report.
 
 ## Unit tests
 
