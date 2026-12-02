@@ -51,8 +51,11 @@ export function initPathChart(): void {
             // Follow the pointer along the line: interpolate between the two samples around it
             let i = 1;
             while (i < samples.length - 1 && samples[i][0] < sx) i++;
-            const [x0, y0] = samples[i - 1],
-                [x1, y1] = samples[i];
+            const before = samples[i - 1],
+                after = samples[i];
+            if (!before || !after) return hide(); // a series of one step draws no line
+            const [x0, y0] = before,
+                [x1, y1] = after;
             const py = x1 === x0 ? y1 : y0 + (y1 - y0) * Math.min(1, Math.max(0, (sx - x0) / (x1 - x0)));
             const time = nearestMonth(t0 + ((sx - PATH.L) / span) * (now - t0)); // the month, count and year must agree
             cross.setAttribute('visibility', 'visible');
@@ -63,9 +66,10 @@ export function initPathChart(): void {
             const dot = cross.querySelector('.cross-dot')!;
             dot.setAttribute('cx', f1(sx));
             dot.setAttribute('cy', f1(py));
-            const last = points.reduce((l, p) => (p.t <= time && p.what ? p : l), points[0]);
+            // The last named step so far (the series opens on an unnamed start point)
+            const what = points.reduce((w, p) => (p.t <= time && p.what ? p.what : w), '');
             const year = schoolYear(time, data.epitech);
-            tip.innerHTML = `<span class="mono">${monthLabel(time, data.months)} · ${year ? data.years[Math.min(year, data.years.length) - 1] : data.before}</span><strong>${fill(data.skills, { n: valueAt(points, time) })}</strong><span>${last.what}</span>`;
+            tip.innerHTML = `<span class="mono">${monthLabel(time, data.months)} · ${year ? data.years[Math.min(year, data.years.length) - 1] : data.before}</span><strong>${fill(data.skills, { n: valueAt(points, time) })}</strong><span>${what}</span>`;
             tip.hidden = false;
             // Held inside the plot: past its edge the page clips it (a phone, near today)
             const room = tip.offsetWidth / 2,
@@ -83,9 +87,10 @@ export function initPathChart(): void {
 
     host.querySelectorAll<HTMLButtonElement>('.path-range button').forEach((b) =>
         b.addEventListener('click', () => {
-            host.querySelectorAll('.path-range button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
             const id = b.dataset.range!,
                 range = data.ranges[id];
+            if (!range) return; // the build renders the buttons and the ranges from the same list
+            host.querySelectorAll('.path-range button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
             // The headline follows the range: what changed since it began, like a price chart's 1M / 1Y / Max
             const delta = host.querySelector<HTMLElement>('.path-delta')!;
             const over = document.createElement('span');
@@ -108,7 +113,8 @@ export function initPathChart(): void {
             bind(svg, range.t0);
         })
     );
-    bind(views.get(pressed)!, data.ranges[pressed].t0);
+    const initial = data.ranges[pressed];
+    if (initial) bind(views.get(pressed)!, initial.t0);
 }
 
 /** True when `el` is inside something that matches `selector` (the parts that pause a timer while the pointer is on them). */
@@ -170,7 +176,14 @@ function autoplay(o: {
         arm();
     });
     document.addEventListener('visibilitychange', () => arm());
-    new IntersectionObserver(([e]) => ((visible = e.isIntersecting), arm()), { threshold: o.threshold }).observe(host);
+    new IntersectionObserver(
+        ([e]) => {
+            if (!e) return;
+            visible = e.isIntersecting;
+            arm();
+        },
+        { threshold: o.threshold }
+    ).observe(host);
     return arm;
 }
 
@@ -202,7 +215,7 @@ export function initPathStory(): void {
     function select(id: string, force = false) {
         const all = ids();
         card!.hidden = !all.length; // a range with no checkpoint (a quiet year) has nothing to tell
-        const next = all.includes(id) ? id : all[0];
+        const next = all.includes(id) ? id : (all[0] ?? '');
         if (next === current && !force) return;
         current = next;
         section!.querySelector('.marks')?.classList.add('lit');
@@ -214,6 +227,7 @@ export function initPathStory(): void {
     }
     function step(dir: number) {
         const all = ids();
+        if (!all.length) return; // a quiet range: nothing to step through
         select(all[(all.indexOf(current) + dir + all.length) % all.length]);
     }
 
@@ -231,7 +245,7 @@ export function initPathStory(): void {
     new MutationObserver(() => select(current, true)).observe(section.querySelector('.path-plot')!, {
         childList: true
     });
-    select(ids()[0], true);
+    select(ids()[0] ?? '', true);
 }
 
 /**

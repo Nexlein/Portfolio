@@ -30,9 +30,10 @@ import {
     yTicks,
     type Point,
     type Range,
+    type Series,
     type Tick
 } from './data.ts';
-import { PATH, pathSamples, valueAt, yDomain, type PathData } from './series.ts';
+import { lastValue, PATH, pathSamples, valueAt, yDomain, type PathData } from './series.ts';
 
 const t = scoped('home');
 
@@ -49,7 +50,7 @@ export function phaseLabel(lang: Lang, year: number, start: number, short = fals
 export function changeText(
     lang: Lang,
     range: Range,
-    points: Point[],
+    points: Series,
     t0: number
 ): { text: string; over: string; up: boolean } {
     const { delta, pct } = changeSince(points, t0);
@@ -82,7 +83,7 @@ function narrowTicks(axis: Tick[], t0: number, now: number): Set<Tick> {
 /** The plot itself, for a range starting at t0. */
 export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): string {
     const { W, H, L, R, T, B } = PATH;
-    const total = points[points.length - 1].v;
+    const total = lastValue(points);
     const domain = yDomain(points, t0);
     const x = (time: number) => L + ((time - t0) / (now - t0)) * (W - L - R);
     const y = (v: number) => H - B - ((v - domain.lo) / (domain.hi - domain.lo || 1)) * (H - T - B);
@@ -151,13 +152,14 @@ function whatOf(lang: Lang, p: Point): string {
  */
 export function pathChart(lang: Lang, projects: ProjectEntry[], now: number): string {
     const points = skillSeries(projects, now);
-    const total = points[points.length - 1].v;
-    const first = RANGES[RANGES.length - 1]; // opens on everything, like a price chart's Max
+    const total = lastValue(points);
     const ranges = RANGES.map((r) => {
         const t0 = rangeStart(r, points, now);
         return { r, t0, change: changeText(lang, r, points, t0) };
     });
-    const change = ranges[ranges.length - 1].change;
+    const opening = ranges.at(-1); // opens on everything, like a price chart's Max
+    if (!opening) throw new Error('pathChart: RANGES is empty');
+    const { r: first, change } = opening;
     const data: PathData = {
         now,
         epitech: EPITECH_START,
@@ -192,26 +194,30 @@ export function pathChart(lang: Lang, projects: ProjectEntry[], now: number): st
 const languageName = (lang: Lang, key: string) =>
     key === OTHER ? t(lang, 'numbers.other') : key === INFRA ? t(lang, 'numbers.infra') : key;
 const domainShort = (lang: Lang, key: string) => t(lang, `domainsShort.${key}`);
-const period = (lang: Lang, y: string) => t(lang, `work.periods.${y}`).split(' · ')[0];
+const period = (lang: Lang, y: string) => {
+    const [name = ''] = t(lang, `work.periods.${y}`).split(' · ');
+    return name;
+};
 
 function radar(lang: Lang, projects: ProjectEntry[]): string {
     const { keys, counts } = domainAxes(projects);
     const max = Math.max(...counts),
         C = 130,
         Rr = 84;
-    const at = (i: number, r: number) => {
+    const at = (i: number, r: number): [number, number] => {
         const a = -Math.PI / 2 + (i / keys.length) * Math.PI * 2;
         return [C + Math.cos(a) * r, C + Math.sin(a) * r];
     };
-    const poly = (r: (i: number) => number) =>
-        keys
-            .map((_, i) => at(i, r(i)))
+    /** A polygon through every axis, at radius `radii[i]` on axis i. */
+    const poly = (radii: number[]) =>
+        radii
+            .map((r, i) => at(i, r))
             .map(([px, py]) => `${f1(px)},${f1(py)}`)
             .join(' ');
     return `<svg class="radar" viewBox="-100 10 460 240" role="img" aria-label="${keys.map((k, i) => `${domainName(lang, k)} ${counts[i]}`).join(', ')}">
-${[0.25, 0.5, 0.75, 1].map((k) => `<polygon class="ring" points="${poly(() => Rr * k)}" />`).join('')}
+${[0.25, 0.5, 0.75, 1].map((k) => `<polygon class="ring" points="${poly(keys.map(() => Rr * k))}" />`).join('')}
 ${keys.map((_, i) => `<line class="spoke" x1="${C}" y1="${C}" x2="${f1(at(i, Rr)[0])}" y2="${f1(at(i, Rr)[1])}" />`).join('')}
-<polygon class="shape" points="${poly((i) => (Rr * counts[i]) / max)}" />
+<polygon class="shape" points="${poly(counts.map((n) => (Rr * n) / max))}" />
 ${keys
     .map((k, i) => {
         const [px, py] = at(i, (Rr * counts[i]) / max);
@@ -250,8 +256,12 @@ function columnLabel(text: string, x: number, H: number): string {
 function stackedLanguages(lang: Lang, projects: ProjectEntry[]): string {
     const pers = periodsIn(projects);
     const { keys, bucket } = languageBuckets(projects);
-    const data = pers.map((y) => keys.map((l) => projects.filter((p) => p.year === y && bucket(p) === l).length));
-    const max = Math.max(...data.map((r) => r.reduce((a, b) => a + b, 0)));
+    // Per period, each key with its count
+    const data = pers.map((y) => ({
+        y,
+        row: keys.map((l) => [l, projects.filter((p) => p.year === y && bucket(p) === l).length] as const)
+    }));
+    const max = Math.max(...data.map(({ row }) => row.reduce((a, [, n]) => a + n, 0)));
     const W = 300,
         H = 220,
         col = (W - 60) / pers.length,
@@ -259,24 +269,23 @@ function stackedLanguages(lang: Lang, projects: ProjectEntry[]): string {
         base = H - 28;
     const name = (k: string) => languageName(lang, k);
     const bars = data
-        .map((row, i) => {
+        .map(({ y, row }, i) => {
             let acc = 0;
             const bx = 30 + i * col + (col - bw) / 2;
             return `<g class="bar">${row
-                .map((n, k) => {
+                .map(([l, n], k) => {
                     if (!n) return '';
                     const h = (n / max) * (H - 60),
                         y0 = base - acc - h;
                     acc += h;
-                    return `<rect class="c${k}" x="${f1(bx)}" y="${f1(y0)}" width="${f1(bw)}" height="${f1(h - 2)}" rx="3"><title>${period(lang, pers[i])}: ${n} · ${name(keys[k])}</title></rect>`;
+                    return `<rect class="c${k}" x="${f1(bx)}" y="${f1(y0)}" width="${f1(bw)}" height="${f1(h - 2)}" rx="3"><title>${period(lang, y)}: ${n} · ${name(l)}</title></rect>`;
                 })
-                .join('')}${columnLabel(period(lang, pers[i]), bx + bw / 2, H)}</g>`;
+                .join('')}${columnLabel(period(lang, y), bx + bw / 2, H)}</g>`;
         })
         .join('');
-    const summary = pers
+    const summary = data
         .map(
-            (y, i) =>
-                `${period(lang, y)}: ${keys.flatMap((k, j) => (data[i][j] ? [`${name(k)} ${data[i][j]}`] : [])).join(', ')}`
+            ({ y, row }) => `${period(lang, y)}: ${row.flatMap(([l, n]) => (n ? [`${name(l)} ${n}`] : [])).join(', ')}`
         )
         .join('; ');
     return `<svg class="columns" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(lang, 'numbers.languagesTitle')}. ${summary}">${bars}</svg>
@@ -331,31 +340,31 @@ function heatmap(lang: Lang, projects: ProjectEntry[]): string {
     const pers = periodsIn(projects);
     const { keys } = domainAxes(projects);
     const inCell = (d: string, y: string) => projects.filter((p) => p.category === d && p.year === y).length;
-    const grid = keys.map((d) => pers.map((y) => inCell(d, y)));
-    const max = Math.max(...grid.flat(), 1);
+    // Per domain, each period with its count
+    const grid = keys.map((d) => ({ d, row: pers.map((y) => [y, inCell(d, y)] as const) }));
+    const max = Math.max(...grid.flatMap(({ row }) => row.map(([, n]) => n)), 1);
     const W = 300,
         H = 220,
         left = 100,
         cw = (W - left - 4) / pers.length,
         ch = Math.min(30, (H - 44) / keys.length);
-    const cells = keys
-        .map((d, r) => {
+    const cells = grid
+        .map(({ d, row }, r) => {
             const y0 = 6 + r * ch;
-            const row = pers
-                .map((y, c) => {
-                    const n = grid[r][c];
+            const rects = row
+                .map(([y, n], c) => {
                     const x0 = left + c * cw;
                     return `<rect class="cell${n ? '' : ' empty'}" x="${f1(x0 + 2)}" y="${f1(y0 + 2)}" width="${f1(cw - 4)}" height="${f1(ch - 4)}" rx="4"${n ? ` fill-opacity="${(0.18 + 0.42 * (n / max)).toFixed(2)}"` : ''}><title>${domainShort(lang, d)} · ${period(lang, y)}: ${n}</title></rect>${n ? `<text class="n" x="${f1(x0 + cw / 2)}" y="${f1(y0 + ch / 2 + 3.5)}">${n}</text>` : ''}`;
                 })
                 .join('');
-            return `<g class="heat-row"><text class="row" x="${left - 8}" y="${f1(y0 + ch / 2 + 3.5)}" text-anchor="end">${domainShort(lang, d)}</text>${row}</g>`;
+            return `<g class="heat-row"><text class="row" x="${left - 8}" y="${f1(y0 + ch / 2 + 3.5)}" text-anchor="end">${domainShort(lang, d)}</text>${rects}</g>`;
         })
         .join('');
     const cols = pers.map((y, c) => columnLabel(period(lang, y), left + c * cw + cw / 2, H)).join('');
-    const summary = keys
+    const summary = grid
         .map(
-            (d, r) =>
-                `${domainShort(lang, d)}: ${pers.flatMap((y, c) => (grid[r][c] ? [`${period(lang, y)} ${grid[r][c]}`] : [])).join(', ')}`
+            ({ d, row }) =>
+                `${domainShort(lang, d)}: ${row.flatMap(([y, n]) => (n ? [`${period(lang, y)} ${n}`] : [])).join(', ')}`
         )
         .join('; ');
     return `<svg class="heat" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(lang, 'numbers.heatTitle')}. ${summary}">${cells}${cols}</svg>`;
@@ -374,8 +383,7 @@ const chartCard = (k: string, v: string, body: string) =>
 export function numbers(lang: Lang, projects: ProjectEntry[], now: number): string {
     const domains = domainAxes(projects).keys.length,
         recent = learnedSince(projects, now).length,
-        series = skillSeries(projects, now),
-        total = series[series.length - 1].v;
+        total = lastValue(skillSeries(projects, now));
     const n = (key: string, value: number) => t(lang, `numbers.${key}`, { n: count(value) });
     const cards = [
         chartCard(t(lang, 'numbers.coverage'), n('domains', domains), radar(lang, projects)),

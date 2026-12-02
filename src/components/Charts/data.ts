@@ -7,7 +7,7 @@ import { CHECKPOINTS, EXPERIENCES, type Checkpoint } from '../../data/profile.ts
 import { yearOf } from '../../core/time.ts';
 import { DOMAINS, PERIODS, type Period, type ProjectEntry } from '../../data/projects.ts';
 import { skillNames, skillsOf } from '../../data/skills.ts';
-import { valueAt } from './series.ts';
+import { lastValue, valueAt } from './series.ts';
 
 /** How the data spells a normalised skill ('typescript' -> 'TypeScript'): projects, jobs and checkpoints alike. */
 export function spelling(projects: ProjectEntry[]): (skill: string) => string {
@@ -53,15 +53,19 @@ export interface Point {
     m: Milestone | null;
 }
 
+/** A series always has its start point, whatever the data. */
+export type Series = [Point, ...Point[]];
+
 /** Cumulative distinct skills, from two months before the first milestone to `now`. */
-export function skillSeries(projects: ProjectEntry[], now: number): Point[] {
+export function skillSeries(projects: ProjectEntry[], now: number): Series {
     const steps = milestones(projects).filter((m) => m.t <= now);
     const known = new Set<string>();
-    const points: Point[] = [{ t: (steps[0]?.t ?? now) - 2 / 12, v: 0, m: null }];
+    const points: Series = [{ t: (steps[0]?.t ?? now) - 2 / 12, v: 0, m: null }];
     for (const m of steps) {
         m.adds.forEach((s) => known.add(s));
-        // Several steps in the same month make one point (the last one names it), so the curve never jumps
-        if (points[points.length - 1].t === m.t) points.pop();
+        // Several steps in the same month make one point (the last one names it), so the curve never jumps.
+        // Never the start point: it is two months before any step.
+        if (points.at(-1)?.t === m.t) points.pop();
         points.push({ t: m.t, v: known.size, m });
     }
     points.push({ t: now, v: known.size, m: null });
@@ -84,13 +88,13 @@ export const RANGES: Range[] = [
 ];
 
 /** Where a range starts. */
-export const rangeStart = (range: Range, points: Point[], now: number) =>
+export const rangeStart = (range: Range, points: Series, now: number) =>
     range.months === null ? points[0].t : now - range.months / 12;
 
 /** How the toolbox changed from `t0` to the end: skills gained, and the percentage when there was something to start from. */
 export function changeSince(points: Point[], t0: number): { delta: number; pct: number | null } {
     const base = valueAt(points, t0 + 1e-9); // a step in the very month the range starts is already in the base
-    const delta = points[points.length - 1].v - base;
+    const delta = lastValue(points) - base;
     return { delta, pct: base > 0 ? Math.round((delta / base) * 100) : null };
 }
 
@@ -198,7 +202,8 @@ export function topSkills(projects: ProjectEntry[], n = 7): [string, number][] {
     const freq = new Map<string, number>();
     for (const p of projects) for (const s of new Set(skillsOf(p.tags))) freq.set(s, (freq.get(s) ?? 0) + 1);
     const ranked = [...freq].toSorted((a, b) => b[1] - a[1]);
-    return ranked.filter(([, uses], i) => i < n || uses === ranked[n - 1][1]);
+    const cutoff = ranked[n - 1]?.[1]; // the n-th skill's uses, when there are that many
+    return ranked.filter(([, uses], i) => i < n || uses === cutoff);
 }
 
 /** New skills per period: skills seen for the first time in that period's projects. */
