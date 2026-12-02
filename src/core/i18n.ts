@@ -1,7 +1,5 @@
 import { fill, lookupIn, STRINGS_ID, type Lang, type Slots } from './lang';
 
-export type { Lang };
-
 /** The strings embedded in the page, or nothing (a page that needs none, a test). */
 function embedded(): unknown {
     const json = document.getElementById(STRINGS_ID)?.textContent;

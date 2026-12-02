@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { NOT_FOUND, outputFile, PAGES, renderPage, sitemap, type PageSpec } from '../../vite-plugins/pages';
 import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
 import { PROJECTS } from '@/data/projects';
+import { neighbours } from '@/components/NeuralMap/graph';
 import { OWNER, SITE } from '@/core/site';
 import { LANGS, localizedPath, lookup, type Lang } from '@/core/translate';
+import { stripTags, typesetTree } from '@/core/text';
 import { QR_CODE } from './cv/blocks';
+import { sharedSkills } from './project/render';
 
 const sources = import.meta.glob<string>('../../*.html', { query: '?raw', import: 'default', eager: true });
 const publicFiles = new Set(
@@ -31,8 +34,17 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             const expected = doc.createElement('div'); // serialize the dictionary text the same way (& -> &amp;)
             for (const el of doc.querySelectorAll('[data-i18n]')) {
                 expected.innerHTML = lookup(lang, el.getAttribute('data-i18n')!);
+                typesetTree(expected, lang);
                 expect(el.innerHTML, el.getAttribute('data-i18n')!).toBe(expected.innerHTML);
             }
+        });
+
+        it('keeps signs and numbers with the word before them (French spacing, 191 ± 41)', () => {
+            const body = doc.body.cloneNode(true) as HTMLElement;
+            body.querySelectorAll('script, style').forEach((el) => el.remove());
+            const text = stripTags(body.innerHTML); // the ranges in <template>s too, without attributes
+            expect(text).not.toMatch(/ ± /);
+            if (lang === 'fr') expect(text).not.toMatch(/ [;:!?%»]|« |\d \d{3}\b/);
         });
 
         it('leaves no {slot} unfilled in what visitors read', () => {
@@ -123,6 +135,10 @@ describe('project pages', () => {
             const github = doc.getElementById('project-github');
             if (project.github) expect(github!.getAttribute('href')).toBe(project.github);
             else expect(github).toBeNull();
+            // Skill names stay English on a French page, like the tags: the skills shared with each neighbour
+            const shared = neighbours(project, PROJECTS).map(({ q }) => sharedSkills(project, q).join(', '));
+            const marked = [...doc.querySelectorAll('#project-related .related-why [lang="en"]')];
+            expect(marked.map((el) => el.textContent)).toEqual(shared.filter(Boolean));
         });
 
         it.each(LANGS)('links to its three nearest projects in %s, never to itself', (lang) => {
@@ -193,4 +209,12 @@ describe('the CV page', () => {
             expect(publicFiles).toContain(QR_CODE[lang]);
         }
     );
+});
+
+describe('templates', () => {
+    it.each(Object.keys(sources))('%s leaves [data-i18n] elements empty: the build writes their text', (file) => {
+        const doc = new DOMParser().parseFromString(sources[file], 'text/html');
+        const filled = [...doc.querySelectorAll('[data-i18n]')].filter((el) => el.innerHTML !== '');
+        expect(filled.map((el) => el.getAttribute('data-i18n'))).toEqual([]);
+    });
 });

@@ -9,8 +9,6 @@ import { DOMAINS, PERIODS, type Period, type ProjectEntry } from '../../data/pro
 import { skillNames, skillsOf } from '../../data/skills.ts';
 import { valueAt } from './series.ts';
 
-export { valueAt, yDomain } from './series.ts';
-
 /** How the data spells a normalised skill ('typescript' -> 'TypeScript'): projects, jobs and checkpoints alike. */
 export function spelling(projects: ProjectEntry[]): (skill: string) => string {
     const names = skillNames([

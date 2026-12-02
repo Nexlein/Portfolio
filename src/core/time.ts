@@ -13,9 +13,11 @@ export const thisMonth = (now = new Date()) => now.getUTCFullYear() + now.getUTC
 /** The month nearest a time, just past its start: steps of that month count as done. */
 export const nearestMonth = (time: number) => Math.round(time * 12) / 12 + 1e-9;
 
-/** "Jan 2026" from a fractional year, with the month names of a language. */
-export const monthLabel = (time: number, months: readonly string[]) =>
-    `${months[Math.min(11, Math.round((time % 1) * 12))]} ${Math.floor(time + 1e-6)}`;
+/** "Jan 2026" from a fractional year, with the month names of a language: the nearest month, and its year. */
+export const monthLabel = (time: number, months: readonly string[]) => {
+    const k = Math.round(time * 12);
+    return `${months[k % 12]} ${Math.floor(k / 12)}`;
+};
 
 export const MONTHS: Record<Lang, string[]> = {
     en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],

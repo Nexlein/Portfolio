@@ -27,14 +27,12 @@ import {
     spelling,
     timeTicks,
     topSkills,
-    valueAt,
-    yDomain,
     yTicks,
     type Point,
     type Range,
     type Tick
 } from './data.ts';
-import { PATH, pathSamples, type PathData } from './series.ts';
+import { PATH, pathSamples, valueAt, yDomain, type PathData } from './series.ts';
 
 const t = scoped('home');
 
@@ -315,7 +313,7 @@ function topSkillBars(projects: ProjectEntry[]): string {
 ${best
     .map(
         ([s, n], i) =>
-            `<g class="bar-row"><text class="name" x="0" y="${i * row + 15}">${short(name(s))}<title>${name(s)}</title></text><rect class="track" x="128" y="${i * row + 8}" width="140" height="6" rx="3" /><rect class="fill" x="128" y="${i * row + 8}" width="${f1((140 * n) / max)}" height="6" rx="3" /><text class="value" x="${W}" y="${i * row + 15}" text-anchor="end">${n}</text></g>`
+            `<g class="bar-row"><text class="name" lang="en" x="0" y="${i * row + 15}">${short(name(s))}<title>${name(s)}</title></text><rect class="track" x="128" y="${i * row + 8}" width="140" height="6" rx="3" /><rect class="fill" x="128" y="${i * row + 8}" width="${f1((140 * n) / max)}" height="6" rx="3" /><text class="value" x="${W}" y="${i * row + 15}" text-anchor="end">${n}</text></g>`
     )
     .join('')}</svg>`;
 }

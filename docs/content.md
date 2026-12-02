@@ -29,7 +29,7 @@ Facts live once, in `src/data/`, with English and French side by side (`{ en, fr
 - One spelling per skill across projects (`src/data/projects.test.ts`).
 - A `/` splits a tag into skills (`C/C++` is two), except the names in `WHOLE` (`CI/CD`). `ALIASES` maps other names (`RL`).
 - A CV skill label with `/` or `(` needs an entry in `SKILL_ENTITIES` (`src/core/structured-data.ts`), so search engines get real names.
-- French non-breaking spaces (before `; : ! ? %`, inside numbers) are added by the CV only (`typeset` in `src/pages/cv/blocks.ts`).
+- Write plain spaces. The build adds the non-breaking ones to the text of every page (`typeset` in `src/core/text.ts`, run by `renderPage`): in French before `; : ! ? % »`, after `«` and inside numbers (`1 406`), and around `±` in every language. Attributes and the text scripts write at runtime do not get them.
 
 ## Recipes
 
@@ -70,7 +70,7 @@ The path chart's ranges are `RANGES` in `src/components/Charts/data.ts`. Steps a
 ### Update the profile or the CV
 
 1. Edit `src/data/profile.ts`; city, school, email and links are `OWNER` in `src/core/site.ts`; interface words are in the dictionaries.
-2. `npm run media:brand` if availability, city, school or role changed: it redraws `public/og-image.png`, `og-image-fr.png`, `favicon.png` and `apple-touch-icon.png` from `NOW`, `OWNER` and the dictionaries. These files are committed outputs, not rebuilt on deploy.
+2. `npm run media:brand` if availability, city, school or role changed: it redraws `public/og-image.png`, `og-image-fr.png`, `favicon.png` and `apple-touch-icon.png` from `NOW`, `OWNER`, `SITE` and the dictionaries. These files are committed outputs, not rebuilt on deploy.
 3. `npm run build`, then `npm run cv:pdf`: it fails if the CV no longer fits on one A4 page.
 
 ### Retire or rename a project

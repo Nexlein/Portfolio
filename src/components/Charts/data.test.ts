@@ -4,7 +4,7 @@ import { thisMonth, yearOf } from '@/core/time';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { skillsOf } from '@/data/skills';
 import { changeText, numbers, pathChart, pathSvg, phaseLabel } from './render';
-import { schoolYear } from './series';
+import { schoolYear, valueAt, yDomain } from './series';
 import {
     distinctSkills,
     EPITECH_START,
@@ -22,8 +22,6 @@ import {
     spelling,
     timeTicks,
     topSkills,
-    valueAt,
-    yDomain,
     yTicks
 } from './data';
 

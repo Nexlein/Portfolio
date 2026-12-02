@@ -26,11 +26,13 @@ export const scoped = (prefix: string) => (lang: Lang, key: string, slots?: Slot
 export const domainName = (lang: Lang, domain: string) => lookup(lang, `home.domains.${domain}`);
 
 /**
- * The strings the home page's scripts write at runtime (toasts, labels, the map's cards): the `home` part of one
- * language, embedded in the page as JSON so the browser never downloads both dictionaries.
+ * The strings the home page's scripts write at runtime (toasts, labels, the map's cards), in one language: only the
+ * parts they read, embedded in the page as JSON so the browser never downloads both dictionaries.
+ * src/i18n/dictionaries.test.ts checks that every key a script asks for is in here.
  */
-export function clientStrings(lang: Lang): { home: (typeof en)['home'] } {
-    return { home: dictionaries[lang].home };
+export function clientStrings(lang: Lang) {
+    const { hero, work, contact } = dictionaries[lang].home;
+    return { home: { hero, work, contact: { copied: contact.copied } } };
 }
 
 /** Fill every [data-i18n] element under `root` with its translation. */

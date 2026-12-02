@@ -102,7 +102,7 @@ export const en = {
             ai: 'AI',
             fullstack: 'Full-stack',
             systems: 'Systems',
-            graphical: 'Graphics &amp; games',
+            graphical: 'Graphics & games',
             devops: 'DevOps'
         },
         domainsShort: {
@@ -220,7 +220,7 @@ export const en = {
         sections: {
             experience: 'Experience',
             skills: 'Skills',
-            fullstack: 'Full-stack, infra &amp; C++ projects',
+            fullstack: 'Full-stack, infra & C++ projects',
             ai: 'AI projects',
             education: 'Education',
             certs: 'Certifications'
