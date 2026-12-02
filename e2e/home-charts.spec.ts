@@ -13,7 +13,12 @@ test.describe('charts', () => {
         const hit = chart.locator('.hit');
         const box = (await hit.boundingBox())!;
         await hit.hover({ position: { x: box.width * 0.6, y: box.height / 2 }, force: true });
-        await expect(chart.locator('.path-tip')).toBeVisible();
+        const tip = chart.locator('.path-tip');
+        await expect(tip).toBeVisible();
+        // Three plain-text parts: month and school year, the skill count, the last milestone
+        await expect(tip.locator(':scope > *')).toHaveCount(3);
+        await expect(tip.locator('.mono')).toHaveText(/\d{4}/);
+        await expect(tip.locator('strong')).toHaveText(/\d/);
         // Back and forth: each range keeps its plot, and the one that comes back still answers the pointer
         await chart.locator('.path-range button[data-range="max"]').click();
         await chart.locator('.path-range button[data-range="1y"]').click();
