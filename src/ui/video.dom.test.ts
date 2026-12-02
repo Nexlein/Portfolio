@@ -69,6 +69,15 @@ describe('playVideosWhenVisible', () => {
         expect(observed).toHaveLength(0);
     });
 
+    it('stops autoplaying once reduced motion is asked for during the visit', () => {
+        const [a] = renderVideos(1);
+        playVideosWhenVisible(document.body);
+        mockReducedMotion(true);
+        callback([{ target: a, isIntersecting: true }]);
+        expect(a.play).not.toHaveBeenCalled();
+        expect(a.pause).toHaveBeenCalledOnce();
+    });
+
     it('leaves a video the visitor paused alone when it comes back on screen', () => {
         const [a] = renderVideos(1);
         a.pause = vi.fn(() => a.dispatchEvent(new Event('pause')));
