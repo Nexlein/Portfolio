@@ -6,6 +6,7 @@
 import { en } from '../i18n/en.ts';
 import { fr } from '../i18n/fr.ts';
 import { fill, lookupIn, type Lang, type Slots } from './lang.ts';
+import { typeset } from './text.ts';
 
 export { DEFAULT_LANG, LANGS, langOfPath, localizedPath, type Lang, type Text } from './lang.ts';
 
@@ -32,7 +33,16 @@ export const domainName = (lang: Lang, domain: string) => lookup(lang, `home.dom
  */
 export function clientStrings(lang: Lang) {
     const { hero, work, contact } = dictionaries[lang].home;
-    return { home: { hero, work, contact: { copied: contact.copied } } };
+    return typesetStrings(lang, { home: { hero, work, contact: { copied: contact.copied } } });
+}
+
+/** `typeset` on every string of a tree: scripts write these after the build has spaced the page. */
+function typesetStrings<T>(lang: Lang, value: T): T {
+    if (typeof value === 'string') return typeset(lang, value) as T;
+    if (Array.isArray(value)) return value.map((v: unknown) => typesetStrings(lang, v)) as T;
+    if (value && typeof value === 'object')
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, typesetStrings(lang, v)])) as T;
+    return value;
 }
 
 /** Fill every [data-i18n] element under `root` with its translation. */
