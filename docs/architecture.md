@@ -82,6 +82,8 @@ The same script applies the stored theme (else Daylight for a light system prefe
 
 Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the parts scripts read (the `hero` and `work` parts of `home`, and `home.contact.copied`: `clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for is in those embedded strings, in both languages: write it as a literal, or add it to the test's list of built keys. It does not check which pages embed them (`strings`); a missing string shows as its key.
 
+Runtime data: the charts and the project map do not download the project data. The build embeds what their scripts need: the path chart's series as a `path-data` JSON block (`src/components/Charts/series.ts`), and the map's cards and "Now" in a `<template>` with the layout's inputs as an `nm-data` JSON block (`src/components/NeuralMap/render.ts`).
+
 ## Head tags and SEO
 
 `renderPage` (`vite-plugins/pages.ts`) writes every SEO tag; templates keep only what is not SEO.

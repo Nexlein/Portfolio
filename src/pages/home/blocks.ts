@@ -14,6 +14,7 @@ import { numbers, pathChart } from '../../components/Charts/render.ts';
 import { monthName, thisMonth, yearOf } from '../../core/time.ts';
 import { firstSentence } from '../../core/text.ts';
 import { MAP_MAX, pickShown } from '../../components/NeuralMap/graph.ts';
+import { mapBoard } from '../../components/NeuralMap/render.ts';
 
 const t = scoped('home');
 
@@ -54,6 +55,9 @@ export function projectList(lang: Lang): string {
 <span class="list-txt"><strong>${p.title}</strong><span>${oneLiner(p, lang)}</span></span><span class="list-chev" aria-hidden="true">›</span></a></li>`
     ).join('');
 }
+
+/** The map's cards and "Now", waiting for the map script (wide windows): see src/components/NeuralMap/render.ts. */
+export const mapBlock = (lang: Lang) => mapBoard(lang, PROJECTS);
 
 /** "Showing 24 of 40." — only when the map cannot hold everything. */
 export function mapMore(lang: Lang): string {

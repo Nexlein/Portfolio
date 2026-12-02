@@ -23,6 +23,7 @@ export const BLOCKS: Record<string, Block> = {
     'work-title': home.workTitle,
     'domain-query': home.domainQuery,
     'project-list': home.projectList,
+    map: home.mapBlock,
     'map-more': home.mapMore,
     'path-chart': home.pathBlock,
     experience: home.experience,
