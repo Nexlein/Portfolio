@@ -55,7 +55,6 @@ interface Card extends Body {
     el: HTMLAnchorElement;
     delay: number;
     act: number; // activation 0..1, shown as a glow
-    shown: number; // last activation written to the DOM
     timer: number; // pending hover-intent timeout (open or close) of this card
 }
 
@@ -212,7 +211,6 @@ ${shown.map(cardHtml).join('')}</div>`;
             vx: 0,
             vy: 0,
             act: 0,
-            shown: -1,
             timer: 0
         }));
 
@@ -464,13 +462,19 @@ ${shown.map(cardHtml).join('')}</div>`;
                 put(sy.pb, 'cy', f1(q.y));
             }
             if (!calm) signalStep(t);
+            else if (signals.length) {
+                // Reduced motion turned on mid-thought: nothing may stay frozen halfway along a synapse
+                for (const sg of signals) {
+                    sg.head.remove();
+                    sg.tail.remove();
+                    sg.syn.path.classList.remove('live');
+                }
+                signals = [];
+            }
             drawAttention();
             for (const c of cards) {
                 c.act *= decay;
-                if (Math.abs(c.act - c.shown) > 0.01) {
-                    c.shown = c.act;
-                    put(c.el, '--act', c.act.toFixed(2));
-                }
+                put(c.el, '--act', c.act.toFixed(2));
             }
         }
         requestAnimationFrame(frame);
@@ -508,12 +512,12 @@ ${shown.map(cardHtml).join('')}</div>`;
     };
     const close = (c: Card) => {
         c.hold = false;
+        // Already closed, e.g. by the neighbour it was left for: its links are now that neighbour's
+        if (opened !== c) return;
         c.el.classList.remove('open');
         mark(c, false);
-        if (opened === c) {
-            opened = null;
-            web.classList.remove('focus');
-        }
+        opened = null;
+        web.classList.remove('focus');
     };
     const open = (c: Card) => {
         if (opened && opened !== c) close(opened);

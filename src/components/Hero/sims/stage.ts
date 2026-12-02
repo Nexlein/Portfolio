@@ -9,6 +9,14 @@ import { prefersReducedMotion } from '@/ui/motion';
 let paused = false;
 const isStill = () => paused || prefersReducedMotion();
 
+/**
+ * Simulations step once a frame, at most about 60 times a second: a 144 Hz screen would run them 2.4 times as fast,
+ * for 2.4 times the work. A little under a 60 Hz frame, so a 60 Hz screen still steps on every one.
+ */
+const STEP_MS = 1000 / 64;
+/** How early a frame may come and still step: frame times jitter by a millisecond or two. */
+const EARLY_MS = 3;
+
 /** The wake of every live loop, so that resuming (or turning reduced motion off) restarts them. */
 const wakers = new Set<() => void>();
 
@@ -37,7 +45,10 @@ export interface Stage {
     onResize: (fn: () => void) => void;
     /** Remove every listener and observer this stage added (the canvas is being swapped out). */
     dispose: () => void;
-    /** Run `frame` every animation frame while on screen and the tab is shown; once only while `still`. */
+    /**
+     * Run `frame` every animation frame, at most about 60 times a second, while on screen and the tab is shown; once
+     * only while `still`.
+     */
     loop: (frame: (t: number) => void) => void;
     /** True while nothing animates (reduced motion, the pause button): a simulation shows its finished picture. */
     readonly still: boolean;
@@ -149,11 +160,17 @@ export function stage(canvas: HTMLCanvasElement): Stage {
         loop: (frame) => {
             drawOnce = () => frame(performance.now());
             let running = false; // a frame is queued
+            let due = -Infinity; // when the next step is due
             const tick = (t: number) => {
                 // Scrolled away, tab hidden, paused, reduced motion turned on or replaced by another simulation:
                 // stop asking for frames until `wake`
                 if (!canvas.isConnected || !seen || document.hidden || isStill()) return void (running = false);
-                frame(t);
+                if (t >= due - EARLY_MS) {
+                    // A step after the last one was due, so a 144 Hz screen steps on every 2nd or 3rd frame and keeps
+                    // the average; after a stall (or the first frame), a step from now
+                    due = (t - due < STEP_MS ? due : t) + STEP_MS;
+                    frame(t);
+                }
                 requestAnimationFrame(tick);
             };
             const restart = () => {

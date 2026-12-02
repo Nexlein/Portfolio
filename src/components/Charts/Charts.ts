@@ -77,7 +77,8 @@ export function initPathChart(): void {
         svg.addEventListener('pointerdown', track); // a tap moves nothing first
         // A finger leaves as soon as it lifts: the tooltip stays until the next tap elsewhere
         svg.addEventListener('pointerleave', (e) => e.pointerType === 'touch' || hide());
-        document.addEventListener('pointerdown', (e) => svg.contains(e.target as Node) || hide());
+        // A range's plot swapped out keeps this listener: only the one on the page may put the shared tooltip away
+        document.addEventListener('pointerdown', (e) => !svg.isConnected || svg.contains(e.target as Node) || hide());
     };
 
     host.querySelectorAll<HTMLButtonElement>('.path-range button').forEach((b) =>

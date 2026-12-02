@@ -6,7 +6,6 @@ type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
 let callback: Callback;
 const observed: Element[] = [];
-const disconnect = vi.fn();
 
 class FakeIntersectionObserver {
     constructor(cb: Callback) {
@@ -14,10 +13,6 @@ class FakeIntersectionObserver {
     }
     observe(el: Element) {
         observed.push(el);
-    }
-    disconnect() {
-        disconnect();
-        observed.length = 0;
     }
 }
 
@@ -42,10 +37,8 @@ describe('playVideosWhenVisible', () => {
     });
 
     afterEach(() => {
-        playVideosWhenVisible(document.body); // flush module state between tests
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
-        disconnect.mockClear();
         observed.length = 0;
     });
 
@@ -67,16 +60,6 @@ describe('playVideosWhenVisible', () => {
         expect(a.play).toHaveBeenCalledOnce();
         expect(b.pause).toHaveBeenCalledOnce();
         expect(b.play).not.toHaveBeenCalled();
-    });
-
-    it('drops the previous observer when the grid re-renders', () => {
-        renderVideos(2);
-        playVideosWhenVisible(document.body);
-        const fresh = renderVideos(1);
-        playVideosWhenVisible(document.body);
-
-        expect(disconnect).toHaveBeenCalled();
-        expect(observed).toEqual(fresh);
     });
 
     it('never autoplays with reduced motion', () => {

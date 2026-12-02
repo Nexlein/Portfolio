@@ -30,7 +30,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Charts
 - **Charts.css** (802) — Path chart and the numbers deck.
   - ← index.html
-- **Charts.ts** (306) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
+- **Charts.ts** (307) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
   - → core/lang, core/text, core/time, ui/motion, ui/reveal, ui/svg-scale, components/Charts/series
   - ← pages/home/home
@@ -80,7 +80,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Link, propagate, neural
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
-- **stage.ts** (175) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
+- **stage.ts** (192) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
   - exports: pauseSims, Point, Stage, stage
   - → ui/motion
   - ← components/Hero/Hero, components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/index, components/Hero/sims/neural, components/Hero/sims/value-iteration
@@ -88,7 +88,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: valueIteration
   - → core/seeded, components/Hero/sims/stage
   - ← components/Hero/sims/index
-- tests: neural.test.ts, value-iteration.test.ts
+- tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
 - **Nav.css** (240) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
@@ -109,7 +109,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (442) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (610) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (614) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/lang, core/text, data/profile, data/projects, ui/icons, ui/motion, ui/video, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
@@ -258,7 +258,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Icons, domainIcon
   - → data/projects
   - ← components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/render
-- **motion.ts** (10) — True when the visitor asked for less motion: nothing moves by itself, and pictures are drawn once.
+- **motion.ts** (13) — True when the visitor asked for less motion: nothing moves by itself, and pictures are drawn once.
   - exports: prefersReducedMotion, reflow
   - ← components/Charts/Charts, components/Hero/Hero, components/Hero/sims/stage, components/NeuralMap/NeuralMap, pages/home/home, pages/project/gallery, ui/glide, ui/reveal, ui/video
 - **reveal.ts** (38) — Reveals: blocks marked .reveal fade and slide in, their count-ups run and charts draw in, once each comes into view.
@@ -268,7 +268,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **svg-scale.ts** (12) — SVG text scales with its drawing: a chart drawn 1080 wide and shown 300px wide has labels 3.6 times smaller.
   - exports: trackScale
   - ← components/Charts/Charts
-- **video.ts** (115) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
+- **video.ts** (109) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
   - exports: videoType, videoPoster, THUMB_WIDTHS, thumbOf, stillImage, still, stillAttrs, playVideosWhenVisible
   - → data/projects, ui/motion
   - ← scripts/media, components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/project, pages/project/render
