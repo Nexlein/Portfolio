@@ -122,17 +122,17 @@ Renovate opens it as one PR. By hand:
 
 ### Move to a custom domain
 
-| File or place                                         | Change                                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `src/core/site.ts`                                    | `SITE`                                                                                     |
-| `public/robots.txt`                                   | sitemap URL                                                                                |
-| `.github/workflows/uptime.yml`                        | `SITE`                                                                                     |
-| `.github/workflows/ci.yml`                            | the `cv` release notes (stable links)                                                      |
-| `scripts/brand-images.ts`, then `npm run media:brand` | URL on the social images                                                                   |
-| `public/qrcode.svg`, `public/qrcode-fr.svg`           | redo ([content.md](content.md#media))                                                      |
-| `src/core/structured-data.test.ts`                    | expected URLs                                                                              |
-| Vercel (Project → Settings → Domains)                 | add the domain; redirect `nexlein.vercel.app` to it                                        |
-| `README.md`, `CLAUDE.md`                              | live links                                                                                 |
-| GitHub About                                          | website                                                                                    |
-| The `cv` release notes                                | `gh release edit cv --notes ...`: `ci.yml` sets them only when it creates the release      |
-| Google Search Console                                 | new property; `public/googlebdd9a71b4a94f2b4.html` stays byte for byte (`.prettierignore`) |
+| File or place                               | Change                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/core/site.ts`                          | `SITE`                                                                                     |
+| `public/robots.txt`                         | sitemap URL                                                                                |
+| `.github/workflows/uptime.yml`              | `SITE`                                                                                     |
+| `.github/workflows/ci.yml`                  | the `cv` release notes (stable links)                                                      |
+| `npm run media:brand`                       | redraw the social images: they print the host of `SITE`                                    |
+| `public/qrcode.svg`, `public/qrcode-fr.svg` | redo ([content.md](content.md#media))                                                      |
+| `src/core/structured-data.test.ts`          | expected URLs                                                                              |
+| Vercel (Project → Settings → Domains)       | add the domain; redirect `nexlein.vercel.app` to it                                        |
+| `README.md`, `CLAUDE.md`                    | live links                                                                                 |
+| GitHub About                                | website                                                                                    |
+| The `cv` release notes                      | `gh release edit cv --notes ...`: `ci.yml` sets them only when it creates the release      |
+| Google Search Console                       | new property; `public/googlebdd9a71b4a94f2b4.html` stays byte for byte (`.prettierignore`) |

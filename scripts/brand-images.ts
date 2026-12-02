@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from '@playwright/test';
 import { NOW } from '../src/data/profile.ts';
-import { OWNER } from '../src/core/site.ts';
+import { OWNER, SITE } from '../src/core/site.ts';
 import { lookup, type Lang } from '../src/core/translate.ts';
 
 const require = createRequire(import.meta.url);
@@ -35,7 +35,7 @@ h1 { font-size: 104px; line-height: 0.98; font-weight: 700; letter-spacing: -0.0
 </style></head><body>
 <div class="glow"></div><div class="dots"></div><div class="bar"></div>
 <div class="frame">
-  <div class="mono top"><span><b>●</b>&nbsp; nexlein.vercel.app</span><span>${OWNER.city} · ${OWNER.school}</span></div>
+  <div class="mono top"><span><b>●</b>&nbsp; ${new URL(SITE).host}</span><span>${OWNER.city} · ${OWNER.school}</span></div>
   <div><h1>Nielsen<br>COMBE--BRACCIALE</h1><p class="role">${lookup(lang, 'cv.hero.role')}</p></div>
   <div><span class="pill"><i></i>${NOW.availability[lang]}</span></div>
 </div>
