@@ -12,9 +12,9 @@
 
 ## Decision
 
-- Minor, patch, pin and digest updates and the lockfile refresh merge themselves into `dev` once every check on the PR is green (`automerge` in `renovate.json`).
+- Minor, patch, pin and digest updates merge themselves into `dev` once every check on the PR is green (`automerge` in `renovate.json`). They wait 3 days after a release first (`security:minimumReleaseAgeNpm`, and the mise tools rule).
 - Renovate merges on its own next run (`platformAutomerge: false`), after reading the checks, not through GitHub's auto-merge.
-- Majors (npm, GitHub Actions, the Node group) wait for a review.
+- Majors (npm, GitHub Actions, the Node group) and the weekly lockfile refresh wait for a review. The refresh can pull a transitive release published the same day: Renovate cannot apply a release age to it ([docs](https://docs.renovatebot.com/key-concepts/minimum-release-age/)).
 
 ## Consequences
 

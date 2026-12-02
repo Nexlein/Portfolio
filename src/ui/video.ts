@@ -56,9 +56,10 @@ function stop(video: HTMLVideoElement): void {
     video.pause();
 }
 
-/** Autoplay can be refused (e.g. data saver): the poster stays. */
+/** Autoplay can be refused (e.g. data saver): the poster stays. Reduced motion asked for during the visit stops it. */
 function start(video: HTMLVideoElement): void {
-    if (!heldByVisitor.has(video)) video.play().catch(() => {});
+    if (prefersReducedMotion()) stop(video);
+    else if (!heldByVisitor.has(video)) video.play().catch(() => {});
 }
 
 function watchVisitor(video: HTMLVideoElement): void {

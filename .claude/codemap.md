@@ -58,7 +58,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Hero
 - **Hero.css** (239) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
-- **Hero.ts** (133) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
+- **Hero.ts** (143) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
   - → core/i18n, ui/motion, components/Hero/sims/index, components/Hero/sims/stage
   - ← pages/home/home
@@ -151,14 +151,14 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **text.ts** (61) — A text without its HTML tags.
   - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
   - → core/lang
-  - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, pages/home/blocks, pages/project/render, vite-plugins/pages
+  - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
 - **time.ts** (27) — Dates as fractional years, the unit of the charts and of every month the pages print.
   - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
   - → core/lang
   - ← components/Charts/Charts, components/Charts/data, components/Charts/render, pages/home/blocks, pages/project/render
-- **translate.ts** (44) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
+- **translate.ts** (54) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
   - exports: lookup, scoped, domainName, clientStrings, translateTree
-  - → i18n/en, i18n/fr, core/lang
+  - → i18n/en, i18n/fr, core/lang, core/text
   - ← scripts/brand-images, components/Charts/render, components/Footer/render, components/Nav/render, components/NeuralMap/render, core/structured-data, data/profile, data/projects, pages/content/render, pages/cv/blocks, pages/home/blocks, pages/project/render, vite-plugins/pages
 - tests: analytics.test.ts, i18n.test.ts, structured-data.test.ts, text.test.ts, time.test.ts, translate.test.ts
 
@@ -273,7 +273,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **svg-scale.ts** (11) — SVG text scales with its drawing: a chart drawn 1080 wide and shown 300px wide has labels 3.6 times smaller.
   - exports: trackScale
   - ← components/Charts/Charts
-- **video.ts** (108) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
+- **video.ts** (109) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
   - exports: videoType, videoPoster, THUMB_WIDTHS, thumbOf, stillImage, still, stillAttrs, playVideosWhenVisible
   - → data/projects, ui/motion
   - ← scripts/media, components/NeuralMap/render, pages/home/blocks, pages/project/project, pages/project/render

@@ -2,8 +2,9 @@ import { test, expect } from './fixtures';
 import { PROJECTS } from '../src/data/projects';
 import { en } from '../src/i18n/en';
 import { numbers } from '../src/components/Charts/render';
+import { thisMonth } from '../src/core/time';
 
-const CHARTS = numbers('en', PROJECTS, Date.now()).match(/class="chart-card /g)!.length; // the cards the build renders
+const CHARTS = numbers('en', PROJECTS, thisMonth()).match(/class="chart-card /g)!.length; // the cards the build renders
 const METHOD_ITEMS = Object.values(en.home.method).filter((v) => typeof v === 'object').length;
 
 test.describe('without JavaScript', () => {

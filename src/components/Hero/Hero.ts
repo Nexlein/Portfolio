@@ -75,8 +75,18 @@ export function initHero(): void {
     window.addEventListener(
         'scroll',
         () => {
-            // Asked for when the page loaded or during the visit: reduced motion holds the words and the field still
-            if (ticking || prefersReducedMotion()) return;
+            if (ticking) return;
+            // Asked for when the page loaded or during the visit: reduced motion puts the words and the field back at
+            // rest, and holds them there
+            if (prefersReducedMotion()) {
+                if (progress) {
+                    progress = 0;
+                    field.style.transform = '';
+                    copy.style.transform = '';
+                    copy.style.opacity = '';
+                }
+                return;
+            }
             ticking = true;
             requestAnimationFrame(() => {
                 const p = Math.min(1, scrollY / height);

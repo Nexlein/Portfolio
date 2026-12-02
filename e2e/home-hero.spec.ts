@@ -112,13 +112,12 @@ test.describe('hero', () => {
         await expect.poll(() => painted(page)).toBe(true);
     });
 
-    test('reduced motion turned on during the visit stops the words lifting away on scroll', async ({ page }) => {
+    test('reduced motion turned on during the visit puts the words back and holds them on scroll', async ({ page }) => {
         await page.goto('/');
         await showSim(page, 'flocking');
-        const lift = () => page.locator('.hero-copy').evaluate((el) => el.style.transform);
+        const lift = () => page.locator('.hero-copy').evaluate((el) => el.style.transform + el.style.opacity);
         await page.evaluate(() => scrollTo(0, 100));
         await expect.poll(lift).not.toBe('');
-        const before = await lift();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         // The hero's scroll handler draws on the next frame: wait for the scroll, then two frames
         await page.evaluate(
@@ -130,7 +129,7 @@ test.describe('hero', () => {
                     scrollTo(0, 250);
                 })
         );
-        expect(await lift()).toBe(before);
+        expect(await lift()).toBe(''); // no lift and no fade: the title reads as on load
     });
 
     test('a resize that changes nothing leaves the canvas alone', async ({ page }) => {

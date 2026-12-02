@@ -10,6 +10,12 @@ import { stripTags, typesetTree } from '@/core/text';
 import { QR_CODE } from './cv/blocks';
 import { sharedSkills } from './project/render';
 
+/** Every element matching `selector`, in the document and in its templates' content (the map board), which it hides. */
+const queryAll = (doc: Document, selector: string) => [
+    ...doc.querySelectorAll(selector),
+    ...[...doc.querySelectorAll('template')].flatMap((t) => Array.from(t.content.querySelectorAll(selector)))
+];
+
 const sources = import.meta.glob<string>('../../*.html', { query: '?raw', import: 'default', eager: true });
 const publicFiles = new Set(
     Object.keys(import.meta.glob('../../public/**/*')).map((p) => p.replace('../../public', ''))
@@ -108,21 +114,15 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             expect(scripts.map((s) => s.textContent)).toEqual([HEAD_SCRIPT]);
         });
 
-        it('keeps the strict CSP: no inline style, no event handler, no inline script but the head script and data', () => {
-            expect([...doc.querySelectorAll('[style]')].map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
-            const handlers = [...doc.querySelectorAll('*')].flatMap((el) =>
+        it('keeps the strict CSP: no inline style and no event handler, in templates too', () => {
+            expect(queryAll(doc, '[style]').map((el) => el.outerHTML.slice(0, 80))).toEqual([]);
+            const handlers = queryAll(doc, '*').flatMap((el) =>
                 el
                     .getAttributeNames()
                     .filter((n) => n.startsWith('on'))
                     .map((n) => `${el.localName}[${n}]`)
             );
             expect(handlers).toEqual([]);
-            const scripts = [
-                ...doc.querySelectorAll(
-                    'script:not([src]):not([type="application/json"]):not([type="application/ld+json"])'
-                )
-            ];
-            expect(scripts.map((s) => s.textContent)).toEqual([HEAD_SCRIPT]);
         });
 
         if (page.jsonLd)
