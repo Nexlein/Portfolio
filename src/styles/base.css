@@ -250,7 +250,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
     .reveal,
     .line > span {
-        translate: none;
         transition: opacity 200ms ease;
     }
 }
@@ -340,10 +339,11 @@ button {
     }
 }
 
-/* Small mono caps label: the path chart's title, the project page's spec names */
+/* Small mono caps label: the path chart's title, the project page's spec names, the CV bar's text */
 .path-symbol,
 .specs dt,
-.story dt {
+.story dt,
+.cv-bar .mono {
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 12px;
@@ -403,6 +403,37 @@ button {
     .feature-media img,
     .related-media img {
         transition: none;
+    }
+}
+
+/* The accent dot (what I do now), and the two-line text block of a project tile: sizes stay with each */
+.avail-dot,
+.nm-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+}
+
+.list-txt,
+.nm-txt {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* The thin amber line that fills while a story or a deck turns by itself (the rest stays with each) */
+.exp-progress,
+.numbers-index button::after {
+    height: 2px;
+    background: var(--signal);
+    scale: 0 1;
+    transform-origin: left;
+}
+
+@keyframes progress-fill {
+    to {
+        scale: 1 1;
     }
 }
 

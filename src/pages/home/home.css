@@ -3,8 +3,6 @@
 /* ── Start here: three compact cards above the map filter ── */
 .features-label {
     margin: 36px 0 12px;
-    color: var(--muted);
-    font-size: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
@@ -107,12 +105,6 @@
     border-radius: 10px;
 }
 
-.list-txt {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-}
-
 .list-txt strong {
     overflow-wrap: anywhere;
 }
@@ -134,7 +126,7 @@
 /* The view (set by script): the map and the list swap; without JS only the list is there */
 .work[data-view='map'] .map-host {
     display: block;
-    min-height: max(760px, 94vh); /* the map's own height: nothing jumps when it is drawn */
+    min-height: var(--map-h); /* the map's own height: nothing jumps when it is drawn */
 }
 
 .work[data-view='map'] .list-block {
@@ -276,20 +268,10 @@
 .exp-progress {
     position: absolute;
     inset: auto 0 0;
-    height: 2px;
-    background: var(--signal);
-    scale: 0 1;
-    transform-origin: left;
 }
 
 .exp-card.playing .exp-progress {
-    animation: exp-fill var(--step) linear both;
-}
-
-@keyframes exp-fill {
-    to {
-        scale: 1 1;
-    }
+    animation: progress-fill var(--step) linear both;
 }
 
 @media (prefers-reduced-motion: reduce) {
