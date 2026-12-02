@@ -258,7 +258,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Icons, domainIcon
   - → data/projects
   - ← components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/render
-- **motion.ts** (14) — Built on first use, then kept (its `matches` follows the setting): Node-run modules import this file too.
+- **motion.ts** (13) — True when the visitor asked for less motion: nothing moves by itself, and pictures are drawn once.
   - exports: prefersReducedMotion, reflow
   - ← components/Charts/Charts, components/Hero/Hero, components/Hero/sims/stage, components/NeuralMap/NeuralMap, pages/home/home, pages/project/gallery, ui/glide, ui/reveal, ui/video
 - **reveal.ts** (38) — Reveals: blocks marked .reveal fade and slide in, their count-ups run and charts draw in, once each comes into view.

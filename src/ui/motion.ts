@@ -1,10 +1,9 @@
-/** Built on first use, then kept (its `matches` follows the setting): Node-run modules import this file too. */
-let reduce: MediaQueryList | undefined;
-
-/** True when the visitor asked for less motion: nothing moves by itself, and pictures are drawn once. */
+/**
+ * True when the visitor asked for less motion: nothing moves by itself, and pictures are drawn once. A fresh query on
+ * each call: a kept MediaQueryList stayed stale in WebKit when the setting changed during the visit.
+ */
 export function prefersReducedMotion(): boolean {
-    reduce ??= window.matchMedia('(prefers-reduced-motion: reduce)');
-    return reduce.matches;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** Makes the browser apply pending styles now, so a class removed and added again restarts its animation or transition. */
