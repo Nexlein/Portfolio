@@ -41,6 +41,11 @@ One heading per symptom: cause, then fix.
 - Cause: port 4173 or 4174 is taken (`npm run preview`, `npm run cv:pdf`). `CI=1` also turns on `forbidOnly` and the CI reporter.
 - Fix: stop the other server. Prefer letting CI run Firefox and WebKit.
 
+### Browser tests stop with "Found another Vite preview process for this project"
+
+- Cause: Vite (8.4 and later) allows one `vite preview` per project. Playwright starts two in CI; the second, for WebKit, passes `--bypass-lock`. A preview you started yourself counts too.
+- Fix: stop the other `vite preview`, or keep yours on port 4173: Playwright reuses it locally.
+
 ### A Firefox or WebKit failure you cannot reproduce
 
 - Cause: those engines run in CI only ([ADR 0010](adr/0010-test-policy.md)).
