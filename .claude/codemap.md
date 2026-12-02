@@ -167,7 +167,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Experience, Education, SkillGroup, CvProjectGroup, EXPERIENCES, EDUCATION, Checkpoint, CHECKPOINTS, NOW, LOCATION, SKILLS, CV_PROJECTS
   - → core/translate
   - ← scripts/brand-images, components/Charts/data, components/Charts/render, components/NeuralMap/render, core/structured-data, pages/cv/blocks, pages/home/blocks
-- **projects.ts** (674) — Single source of truth for all portfolio projects.
+- **projects.ts** (680) — Single source of truth for all portfolio projects.
   - exports: DOMAINS, PERIODS, Period, ProjectMedia, ProjectEntry, projectImage, projectPath, PROJECTS
   - → core/translate
   - ← scripts/media, components/Charts/data, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/graph, components/NeuralMap/render, core/structured-data, pages/cv/blocks, pages/home/blocks, pages/project/render, ui/icons, ui/video, vite-plugins/pages
