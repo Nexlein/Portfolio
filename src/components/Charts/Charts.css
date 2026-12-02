@@ -353,21 +353,11 @@
     content: '';
     position: absolute;
     inset: auto 14px 4px;
-    height: 2px;
     border-radius: 1px;
-    background: var(--signal);
-    scale: 0 1;
-    transform-origin: left;
 }
 
 .numbers.playing .numbers-index button[aria-current]::after {
-    animation: deck-fill var(--step) linear both;
-}
-
-@keyframes deck-fill {
-    to {
-        scale: 1 1;
-    }
+    animation: progress-fill var(--step) linear both;
 }
 
 .numbers.deck .numbers-stage {
