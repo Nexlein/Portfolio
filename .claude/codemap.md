@@ -148,7 +148,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, pages/home/blocks, pages/project/render, vite-plugins/pages
-- **time.ts** (26) — Dates as fractional years, the unit of the charts and of every month the pages print.
+- **time.ts** (28) — Dates as fractional years, the unit of the charts and of every month the pages print.
   - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
   - → core/lang
   - ← components/Charts/Charts, components/Charts/data, components/Charts/render, pages/home/blocks, pages/project/render
