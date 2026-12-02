@@ -34,11 +34,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: initPathChart, initPathStory, initNumbers
   - → core/lang, core/text, core/time, ui/motion, ui/reveal, ui/svg-scale, components/Charts/series
   - ← pages/home/home
-- **data.ts** (214) — Numbers behind the charts, computed from the data only (projects.ts, profile.ts): nothing is typed in by hand.
+- **data.ts** (212) — Numbers behind the charts, computed from the data only (projects.ts, profile.ts): nothing is typed in by hand.
   - exports: spelling, Point, skillSeries, Range, RANGES, rangeStart, changeSince, EPITECH_START, Phase, phasesIn, Tick, timeTicks, yTicks, learnedSince, periodsIn, INFRA, OTHER, languageOf, languageBuckets, domainAxes, topSkills, newSkillsPerPeriod, distinctSkills
   - → data/profile, core/time, data/projects, data/skills, components/Charts/series
-  - ← components/Charts/render
-- **render.ts** (404) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
+  - ← components/Charts/render, pages/home/blocks
+- **render.ts** (402) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
   - exports: phaseLabel, changeText, pathSvg, pathChart, numbers
   - → data/profile, data/projects, core/text, core/time, core/translate, components/Charts/data, components/Charts/series
   - ← pages/home/blocks
@@ -127,7 +127,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **analytics.ts** (18) — Vercel Web Analytics: cookie-free page views, enabled in the Vercel dashboard (Project → Analytics).
   - exports: ANALYTICS_SCRIPT, initAnalytics
   - ← pages/cv/cv, pages/home/home, pages/notfound/notfound, pages/project/project
-- **i18n.ts** (37) — The strings embedded in the page, or nothing (a page that needs none, a test).
+- **i18n.ts** (35) — The strings embedded in the page, or nothing (a page that needs none, a test).
   - exports: i18n
   - → core/lang
   - ← components/Hero/Hero, components/NeuralMap/NeuralMap, pages/home/home
@@ -159,7 +159,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: analytics.test.ts, i18n.test.ts, structured-data.test.ts, text.test.ts, time.test.ts, translate.test.ts
 
 ## src/data
-- **profile.ts** (317) — Everything the site says about its owner, written once in every language.
+- **profile.ts** (315) — Everything the site says about its owner, written once in every language.
   - exports: Experience, Education, SkillGroup, CvProjectGroup, EXPERIENCES, EDUCATION, Checkpoint, CHECKPOINTS, NOW, LOCATION, SKILLS, CV_PROJECTS
   - → core/translate
   - ← scripts/brand-images, components/Charts/data, components/Charts/render, components/NeuralMap/NeuralMap, core/structured-data, pages/cv/blocks, pages/home/blocks
@@ -207,9 +207,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: head-script.test.ts, headers.test.ts, node-safe.test.ts, pages.test.ts, seo.test.ts
 
 ## src/pages/home
-- **blocks.ts** (111) — Home page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names).
+- **blocks.ts** (110) — Home page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names).
   - exports: availability, featured, workTitle, domainQuery, projectList, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
-  - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/render, core/time, core/text, components/NeuralMap/graph
+  - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/data, components/Charts/render, core/time, core/text, components/NeuralMap/graph
   - ← pages/content/render
 - **home.css** (510) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
@@ -276,7 +276,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: boot.test.ts, glide.test.ts, video.dom.test.ts, video.test.ts
 
 ## vite-plugins
-- **pages.ts** (261) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
+- **pages.ts** (260) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
   - exports: PageSpec, PAGES, NOT_FOUND, outputFile, renderPage, sitemap, sitePages
   - → data/projects, core/site, core/text, core/structured-data, core/translate, core/lang, pages/content/render, pages/project/render
 - **shared-head.ts** (76) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).

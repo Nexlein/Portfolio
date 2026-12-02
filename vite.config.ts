@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sharedHead } from './vite-plugins/shared-head.ts';
-import { sitePages } from './vite-plugins/pages.ts';
+import { NOT_FOUND, PAGES, sitePages } from './vite-plugins/pages.ts';
 
 // Serve `vite preview` with the same security headers as production, so CSP issues show up locally and in e2e tests
 const vercel = JSON.parse(readFileSync(resolve(import.meta.dirname, 'vercel.json'), 'utf8'));
@@ -20,6 +20,9 @@ securityHeaders['Content-Security-Policy'] = securityHeaders['Content-Security-P
 // Playwright's WebKit stalls on the process swap a COOP page triggers: the navigation is answered but never commits, or
 // the page URL reads "" after a redirect. Its e2e server runs without COOP (playwright.config.ts); the other engines keep it
 if (process.env.PREVIEW_WITHOUT_COOP) delete securityHeaders['Cross-Origin-Opener-Policy'];
+
+// The build inputs: every template a page is rendered from (project.html, unpublished, serves every project page)
+const templates = [...new Set([...PAGES, NOT_FOUND].map((page) => page.template))];
 
 export default defineConfig({
     // Like Vercel, answer a missing file with 404, not with the home page (Vite's SPA fallback would hide broken links)
@@ -46,12 +49,9 @@ export default defineConfig({
     },
     build: {
         rolldownOptions: {
-            input: {
-                main: resolve(import.meta.dirname, 'index.html'),
-                cv: resolve(import.meta.dirname, 'cv.html'),
-                notfound: resolve(import.meta.dirname, '404.html'),
-                project: resolve(import.meta.dirname, 'project.html') // template for /projects/<id>.html
-            }
+            input: Object.fromEntries(
+                templates.map((file) => [file.replace(/\.html$/, ''), resolve(import.meta.dirname, file)])
+            )
         }
     }
 });
