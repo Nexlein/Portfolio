@@ -103,7 +103,7 @@ function initThemes(nav: HTMLElement): void {
     const setOpen = (open: boolean) => {
         wrap.classList.toggle('open', open);
         button.setAttribute('aria-expanded', String(open));
-        if (open) (items.find((b) => b.getAttribute('aria-checked') === 'true') ?? items[0]).focus();
+        if (open) (items.find((b) => b.getAttribute('aria-checked') === 'true') ?? items[0])?.focus(); // none in an empty menu
     };
 
     const apply = (theme: Theme) => {
