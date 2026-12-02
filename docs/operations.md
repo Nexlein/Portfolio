@@ -102,7 +102,8 @@ Renovate ([ADR 0013](adr/0013-renovate-instead-of-dependabot.md)):
 
 - Reads `renovate.json` from `main` only. A change to it takes effect after the next release.
 - One invalid rule stops it entirely. The `Renovate config` job runs on every PR (so `main` can require it) and validates the file when the PR changes it.
-- Opens PRs on Mondays, all day (Europe/Paris). The hosted app does not run at a fixed hour: a window of a few hours (the `schedule:weekly` preset, 0-4 h) was missed on 2026-11-30.
+- Opens PRs on Mondays, all day (Europe/Paris), when it runs. Mend runs a repo about once a day while its status is "onboarded" (no Renovate PR merged yet), every 4 hours once "activated" ([Mend docs](https://docs.renovatebot.com/mend-hosted/job-scheduling/)). A 0-4 h window (`schedule:weekly`) was missed on 2026-11-30. Status: Mend's page for the repo, or its org page.
+- To get a pending update now: tick its box in the Dependency Dashboard.
 - npm releases wait 3 days before a PR (`security:minimumReleaseAgeNpm`).
 - A Node major moves `mise.toml`, `engines` and `@types/node` in one PR, once the release line is LTS.
 - Status and pending updates: the Dependency Dashboard issue ([#137](https://github.com/Nexlein/Portfolio/issues/137)).
