@@ -152,7 +152,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
   - → core/lang
   - ← components/Charts/Charts, components/Charts/data, components/Charts/render, pages/home/blocks, pages/project/render
-- **translate.ts** (43) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
+- **translate.ts** (45) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
   - exports: lookup, scoped, domainName, clientStrings, translateTree
   - → i18n/en, i18n/fr, core/lang
   - ← scripts/brand-images, components/Charts/render, components/Footer/render, components/Nav/render, core/structured-data, data/profile, data/projects, pages/content/render, pages/cv/blocks, pages/home/blocks, pages/project/render, vite-plugins/pages

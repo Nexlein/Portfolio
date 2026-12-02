@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SIMS } from '@/components/Hero/sims';
 import { PERIODS } from '@/data/projects';
+import { lookupIn } from '@/core/lang';
+import { clientStrings, LANGS } from '@/core/translate';
 import { en } from './en';
 import { fr } from './fr';
 
@@ -44,7 +46,7 @@ describe('translation dictionaries', () => {
         for (const [key, text] of Object.entries(flat.en)) expect(slots(flat.fr[key]), key).toEqual(slots(text));
     });
 
-    it('has every key the browser asks for', () => {
+    it('embeds every key the browser asks for, in both languages', () => {
         const literal = Object.values(sources).flatMap((src) =>
             [...src.matchAll(/i18n\.t\(\s*'([^']+)'/g)].map((m) => m[1])
         );
@@ -54,9 +56,9 @@ describe('translation dictionaries', () => {
             ...SIMS.flatMap(({ id }) => [`home.hero.sims.${id}.name`, `home.hero.sims.${id}.hint`]),
             ...['title2', 'title2b', 'title2c'].map((k) => `home.hero.${k}`)
         ];
-        for (const key of [...literal, ...built]) {
-            expect(flat.en, key).toHaveProperty([key]);
-            expect(flat.fr, key).toHaveProperty([key]);
+        for (const lang of LANGS) {
+            const strings = clientStrings(lang); // what the page carries, not the whole dictionary
+            for (const key of [...literal, ...built]) expect(lookupIn(strings, key), `${lang}: ${key}`).not.toBe(key);
         }
     });
 

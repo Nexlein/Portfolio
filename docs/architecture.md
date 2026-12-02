@@ -80,7 +80,7 @@ flowchart TD
 
 The same script applies the stored theme (else Daylight for a light system preference, else Midnight) and adds `html.js`.
 
-Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the `home.*` keys (`clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for exists in both dictionaries: write it as a literal, or add it to the test's list of built keys. It does not check that the page embeds it (`home.*`, `strings`); a missing string shows as its key.
+Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the parts scripts read (the `hero` and `work` parts of `home`, and `home.contact.copied`: `clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for is in those embedded strings, in both languages: write it as a literal, or add it to the test's list of built keys. It does not check which pages embed them (`strings`); a missing string shows as its key.
 
 ## Head tags and SEO
 
@@ -161,7 +161,7 @@ Rules for HTML and scripts:
 | 6. Title and description (lengths checked by `src/pages/pages.test.ts`)                             | `meta.<key>.*` in `src/i18n/{en,fr}.ts`                              |
 | 7. Browser tests and Lighthouse                                                                     | page list in `e2e/pages.spec.ts`, URLs in `config/lighthouserc.json` |
 
-`src/pages/pages.test.ts` and `src/pages/content/render.test.ts` then check the tags, the sitemap and the blocks. A page whose script needs runtime strings outside `home.*` also needs `clientStrings` changed. A link to it in the top nav goes in `src/components/Nav/render.ts`.
+`src/pages/pages.test.ts` and `src/pages/content/render.test.ts` then check the tags, the sitemap and the blocks. A page whose script needs other runtime strings also needs them added to `clientStrings`. A link to it in the top nav goes in `src/components/Nav/render.ts`.
 
 ### Add a third-party origin
 
