@@ -439,7 +439,7 @@ describe('labels over the plot', () => {
             expect(labels.match(/class="phase-label/g)).toHaveLength(named); // every one, over the marks
             expect(labels.match(/class="tick/g)?.length).toBe(svg.match(/class="tick/g)?.length);
             expect(svg).toMatch(/<path class="line"[^>]* mask="url\(#path-gaps\)"/);
-            expect(/<mask id="path-gaps">(.*?)<\/mask>/s.exec(svg)?.[1]?.match(/class="phase-gap"/g)).toHaveLength(
+            expect(/<mask id="path-gaps">(.*?)<\/mask>/s.exec(svg)?.[1]?.match(/class="phase-gap/g)).toHaveLength(
                 named
             );
         }
@@ -450,10 +450,12 @@ describe('checkpoint names on the plot', () => {
     it('never share a row when a name starting at the left edge runs into the next one', () => {
         for (const date of CHECKPOINTS.map((c) => yearOf(c.date) + 5 / 12)) {
             const rows = new Map<string, { left: number; right: number }[]>();
+            // The names wider screens show: a tablet's own are checked below
             for (const m of sixMonthsTo(date).matchAll(
-                /<text class="(start|end|)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
+                /<text class="((?:start|end|wider| )*)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
             )) {
-                const [, anchor, x, y = '', label = ''] = m; // the pattern requires every group
+                const [, classes = '', x, y = '', label = ''] = m; // the pattern requires every group
+                const anchor = classes.split(' ').find((c) => c === 'start' || c === 'end');
                 const width = (label.length * 3.3 + 8) * 2;
                 const left =
                     anchor === 'start' ? Number(x) : anchor === 'end' ? Number(x) - width : Number(x) - width / 2;
@@ -474,5 +476,47 @@ describe('checkpoint names on the plot', () => {
             new RegExp(`<text class="start"[^>]*>${latest.label.en}</text>`)
         );
         expect(pathSvg('en', points, points[0].t, now)).not.toContain('class="start"'); // nothing sticks out on Max
+    });
+
+    it('on a tablet, keep apart in rows of their own, inside the picture, and keep a name that fits its band', () => {
+        // 11 px tall there: 24 chart units at 601 px, a name's character at most 0.55 of that (render.ts)
+        const em = 24;
+        for (const lang of ['en', 'fr'] as const)
+            for (let now = 2025; now < 2028; now += 1 / 12) {
+                const points = skillSeries(PROJECTS, now);
+                for (const r of RANGES) {
+                    const svg = pathSvg(lang, points, rangeStart(r, points, now), now);
+                    const rows = new Map<string, [number, number][]>();
+                    for (const [, classes = '', at = '', y = '', label = ''] of svg.matchAll(
+                        /<text class="((?:start|end|tablet| )*)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
+                    )) {
+                        const x = Number(at),
+                            w = label.length * 0.55 * em;
+                        const left = classes.includes('start') ? x : classes.includes('end') ? x - w : x - w / 2;
+                        expect(['12', '42', '72'], label).toContain(y); // rows 30 units apart
+                        expect(left).toBeGreaterThanOrEqual(0);
+                        expect(left + w).toBeLessThanOrEqual(PATH.W);
+                        const row = rows.get(y) ?? [];
+                        for (const [l, rt] of row)
+                            expect(left >= rt + em / 2 || left + w + em / 2 <= l, label).toBe(true);
+                        row.push([left, left + w]);
+                        rows.set(y, row);
+                    }
+                    // A school year's name a tablet shows fits its band there (10 px: 0.64 of 22 units a character)
+                    const bands = [
+                        ...svg.matchAll(/<g class="phase(?: odd)?"><rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)
+                    ];
+                    for (const [, at = '', label = ''] of svg.matchAll(
+                        /<text class="phase-label(?: odd)?(?: tablet)?" x="([\d.]+)" y="[\d.]+">([^<]+)</g
+                    )) {
+                        const [, x0 = '', room = ''] =
+                            bands.find(
+                                ([, b = '', wd = '']) => Math.abs(Number(b) + Number(wd) / 2 - Number(at)) < 0.2
+                            ) ?? [];
+                        expect(x0, label).not.toBe(''); // its band
+                        expect(label.length * 0.64 * em * (10 / 11), label).toBeLessThan(Number(room));
+                    }
+                }
+            }
     });
 });

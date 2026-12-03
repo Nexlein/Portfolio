@@ -181,8 +181,9 @@ test.describe('charts', () => {
                     .map((t) => {
                         const css = getComputedStyle(t);
                         const box = t.getBBox();
+                        // Its gap: same place, drawn for the same screens (a tablet may have a name of its own)
                         const gap = [...el.querySelectorAll<SVGRectElement>('.phase-gap')].find(
-                            (g) => g.getAttribute('x') === t.getAttribute('x')
+                            (g) => g.getAttribute('x') === t.getAttribute('x') && getComputedStyle(g).display !== 'none'
                         );
                         // A mask's shapes have no box on screen: their own, moved by their CSS translate (a percentage)
                         const span = gap?.getBBox(),
@@ -206,6 +207,61 @@ test.describe('charts', () => {
                 if (width === 320) expect(l.halo, `${width} px ${l.text}`).toBe(true);
             }
         }
+    });
+
+    test('checkpoint names never touch and school-year names stay in their band, from 320 to 1280 px', async ({
+        page,
+        isMobile
+    }) => {
+        test.skip(isMobile, 'sets its own widths');
+        for (const width of [320, 601, 700, 768, 900, 901, 1280])
+            for (const path of ['/', '/fr/']) {
+                await page.setViewportSize({ width, height: 900 });
+                await page.goto(path);
+                await page.evaluate(() => document.fonts.ready.then(() => {})); // the names are measured in their font
+                const chart = page.locator('.path-chart');
+                await chart.scrollIntoViewIfNeeded();
+                for (const range of ['1m', '6m', '1y', 'max']) {
+                    const where = `${width} px ${path} ${range}`;
+                    await chart.locator(`.path-range [data-range="${range}"]`).click();
+                    const { names, card, years } = await chart.locator('.path-svg').evaluate((svg) => {
+                        // What is drawn: each part's box, and the checkpoint it belongs to
+                        const drawn = (selector: string) =>
+                            [...svg.querySelectorAll(selector)]
+                                .filter((el) => getComputedStyle(el).display !== 'none')
+                                .map((el) => {
+                                    const { left, right, top, bottom } = el.getBoundingClientRect();
+                                    const cp = el.closest<SVGElement>('.mark')?.dataset.cp;
+                                    return { text: el.textContent, cp, left, right, top, bottom };
+                                });
+                        const bands = drawn('.phase rect');
+                        return {
+                            names: drawn('.mark text'),
+                            card: svg.closest('.path-chart')!.getBoundingClientRect().toJSON() as DOMRect,
+                            // Each school year's name with the band under its middle
+                            years: drawn('.phase-label').map((name) => {
+                                const mid = (name.left + name.right) / 2;
+                                return { name, band: bands.find((b) => b.left <= mid && mid <= b.right)! };
+                            })
+                        };
+                    });
+                    names.forEach((a, i) =>
+                        names.slice(i + 1).forEach((b) => {
+                            const level = a.top < b.bottom && b.top < a.bottom; // on the same line
+                            const gap = Math.max(b.left - a.right, a.left - b.right);
+                            if (level) expect(gap, `${where}: ${a.text} | ${b.text}`).toBeGreaterThanOrEqual(4);
+                        })
+                    );
+                    for (const n of names) {
+                        expect(n.left, `${where}: ${n.text}`).toBeGreaterThanOrEqual(card.left);
+                        expect(n.right, `${where}: ${n.text}`).toBeLessThanOrEqual(card.right);
+                    }
+                    for (const { name, band } of years) {
+                        expect(name.left, `${where}: ${name.text}`).toBeGreaterThanOrEqual(band.left);
+                        expect(name.right, `${where}: ${name.text}`).toBeLessThanOrEqual(band.right);
+                    }
+                }
+            }
     });
 
     test('on the narrowest phone and tablet the month labels keep apart, and clear of the values, in every range', async ({

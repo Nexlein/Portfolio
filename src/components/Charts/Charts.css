@@ -736,10 +736,20 @@
     }
 }
 
-/* Labels this size need room: about six month labels stay (render.ts, fewerTicks). A phone keeps its own few below */
+/* Names laid out for a tablet only (render.ts): the ones for wider screens would not fit there */
+.path-svg .tablet {
+    display: none;
+}
+
+/* Labels this size need room (render.ts): about six month labels stay (fewerTicks), a school year keeps the name that
+   fits its band, and the checkpoint names take rows further apart. A phone keeps its own few below */
 @media (600px < width <= 900px) {
-    .path-svg .tick.wider {
+    .path-svg .wider {
         display: none;
+    }
+
+    .path-svg .tablet {
+        display: inline;
     }
 }
 
