@@ -122,6 +122,7 @@ export const en = {
             beforeEpitech: 'Before Epitech',
             range: 'Time range',
             ranges: { '1m': '1M', '6m': '6M', '1y': '1Y', max: 'Max' },
+            rangeNames: { '1m': '1 month', '6m': '6 months', '1y': '1 year', max: 'All time' },
             aria: 'Distinct skills over time: {n} today.',
             skills: '{n} skills',
             shipped: '{p} started',

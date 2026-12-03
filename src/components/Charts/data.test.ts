@@ -359,6 +359,21 @@ describe('the charts for a screen reader', () => {
         expect(languages).toMatch(/: \S+ \d/);
         expect(heat).toMatch(/: \S+.* \d/);
     });
+
+    it('give every range button its state and a spoken name from the build, Max pressed', () => {
+        for (const [lang, names] of [
+            ['en', ['1 month', '6 months', '1 year', 'All time']],
+            ['fr', ['1 mois', '6 mois', '1 an', 'Depuis le début']]
+        ] as const) {
+            const buttons = [
+                ...pathChart(lang, PROJECTS, TODAY).matchAll(/<button type="button" data-range="[^"]+"([^>]*)>/g)
+            ];
+            expect(buttons.map(([, attrs = '']) => /aria-label="([^"]+)"/.exec(attrs)?.[1])).toEqual(names);
+            expect(buttons.map(([, attrs = '']) => /aria-pressed="(true|false)"/.exec(attrs)?.[1])).toEqual(
+                RANGES.map((r) => String(r.id === 'max'))
+            );
+        }
+    });
 });
 
 describe('checkpoint names on the plot', () => {
