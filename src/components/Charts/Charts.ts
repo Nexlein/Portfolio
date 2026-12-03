@@ -129,6 +129,12 @@ export function initPathChart(): void {
             bind(svg, range.t0);
         })
     );
+    // Escape puts the tooltip and the crosshair away, like the map's preview (WCAG 1.4.13): the next move brings them back
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || tip.hidden) return;
+        plot.querySelector('.cross')?.setAttribute('visibility', 'hidden');
+        tip.hidden = true;
+    });
     const initial = data.ranges[pressed];
     if (initial) bind(views.get(pressed)!, initial.t0);
 }

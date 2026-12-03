@@ -28,6 +28,21 @@ test.describe('charts', () => {
         await expect(chart.locator('.path-tip')).toBeVisible();
     });
 
+    test('Escape puts the tooltip and the crosshair away', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'needs a mouse');
+        await page.goto('/');
+        const chart = page.locator('.path-chart');
+        await chart.scrollIntoViewIfNeeded();
+        await expect(chart).toHaveClass(/\bin\b/);
+        const hit = chart.locator('.hit');
+        const box = (await hit.boundingBox())!;
+        await hit.hover({ position: { x: box.width * 0.6, y: box.height / 2 }, force: true });
+        await expect(chart.locator('.path-tip')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(chart.locator('.path-tip')).toBeHidden();
+        await expect(chart.locator('.cross')).toHaveAttribute('visibility', 'hidden');
+    });
+
     test('a tap explains a point, and a tap elsewhere puts it away', async ({ page, isMobile }) => {
         test.skip(!isMobile, 'phones only');
         await page.goto('/');
