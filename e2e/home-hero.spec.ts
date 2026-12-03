@@ -191,6 +191,8 @@ test.describe('hero', () => {
     // they run with it bypassed (every other test still fails on any CSP violation)
     test.describe('contrast over the field', () => {
         test.use({ bypassCSP: true });
+        // 18 full-page shots and their pixels per test: WebKit in CI needs more than the default 30 s now and then
+        test.describe.configure({ timeout: 120_000 });
 
         for (const theme of ['midnight', 'daylight']) {
             test(`on a phone, the scrim keeps every word at 4.5:1 over the brightest field (${theme})`, async ({
