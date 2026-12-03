@@ -49,6 +49,21 @@ test.describe('project page', () => {
         await expect(page.locator('.gallery-dots button').last()).toHaveAttribute('aria-current', 'true');
     });
 
+    test('the header and the media show before the page script runs, the blocks below still wait', async ({ page }) => {
+        let release!: () => void;
+        const held = new Promise<void>((resolve) => (release = resolve));
+        await page.route(/\/assets\/project-[\w-]+\.js$/, async (route) => {
+            await held;
+            await route.continue();
+        });
+        await page.goto(`/projects/${gallery.id}.html`, { waitUntil: 'commit' });
+        await expect(page.locator('#project-specs')).toHaveCSS('opacity', '0'); // its reveal waits for the script
+        await expect(page.locator('.project-head')).toHaveCSS('opacity', '1'); // the LCP waits for nothing
+        await expect(page.locator('#project-media')).toHaveCSS('opacity', '1');
+        release();
+        await page.waitForLoadState('load');
+    });
+
     test('connected projects lead to other project pages', async ({ page }) => {
         await page.goto(`/projects/${video.id}.html`);
         const card = page.locator('#project-related a').first();
