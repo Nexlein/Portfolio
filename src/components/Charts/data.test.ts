@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHECKPOINTS, EXPERIENCES } from '@/data/profile';
+import { stripTags } from '@/core/text';
 import { monthName, thisMonth, yearOf } from '@/core/time';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { skillsOf } from '@/data/skills';
@@ -406,15 +407,20 @@ describe('the charts for a screen reader', () => {
         }
     });
 
-    it('give every range button its state and a spoken name from the build, Max pressed', () => {
+    it('give every range button its state from the build, Max pressed, and a name that starts with what it shows', () => {
         for (const [lang, names] of [
-            ['en', ['1 month', '6 months', '1 year', 'All time']],
-            ['fr', ['1 mois', '6 mois', '1 an', 'Depuis le début']]
+            ['en', ['1M (1 month)', '6M (6 months)', '1Y (1 year)', 'Max (All time)']],
+            ['fr', ['1M (1 mois)', '6M (6 mois)', '1A (1 an)', 'Max (Depuis le début)']]
         ] as const) {
             const buttons = [
-                ...pathChart(lang, PROJECTS, TODAY).matchAll(/<button type="button" data-range="[^"]+"([^>]*)>/g)
+                ...pathChart(lang, PROJECTS, TODAY).matchAll(
+                    /<button type="button" data-range="[^"]+"([^>]*)>(.*?)<\/button>/g
+                )
             ];
-            expect(buttons.map(([, attrs = '']) => /aria-label="([^"]+)"/.exec(attrs)?.[1])).toEqual(names);
+            // WCAG 2.5.3: no aria-label, so the name is the content: the visible text, then the words for it
+            expect(
+                buttons.map(([, attrs = '', content = '']) => (attrs.includes('aria-label') ? '' : stripTags(content)))
+            ).toEqual(names);
             expect(buttons.map(([, attrs = '']) => /aria-pressed="(true|false)"/.exec(attrs)?.[1])).toEqual(
                 RANGES.map((r) => String(r.id === 'max'))
             );

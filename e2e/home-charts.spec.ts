@@ -1,6 +1,8 @@
 import { test, expect } from './fixtures';
 import { monthName, yearOf } from '../src/core/time';
 import { CHECKPOINTS } from '../src/data/profile';
+import { en } from '../src/i18n/en';
+import { fr } from '../src/i18n/fr';
 
 test.describe('charts', () => {
     test('a point is explained on hover, and again after switching 1y to max and back', async ({ page, isMobile }) => {
@@ -26,6 +28,28 @@ test.describe('charts', () => {
         await expect(chart.locator('.path-svg')).toHaveCount(1);
         await chart.locator('.hit').hover({ position: { x: box.width * 0.3, y: box.height / 2 }, force: true });
         await expect(chart.locator('.path-tip')).toBeVisible();
+    });
+
+    test('each range button is named by what it shows, then by the words for it (WCAG 2.5.3)', async ({ page }) => {
+        for (const [path, dict] of [
+            ['/', en],
+            ['/fr/', fr]
+        ] as const) {
+            await page.goto(path);
+            for (const id of ['1m', '6m', '1y', 'max'] as const) {
+                const button = page.locator(`.path-range [data-range="${id}"]`);
+                const shown = dict.home.path.ranges[id];
+                await expect(button).toHaveAccessibleName(`${shown} (${dict.home.path.rangeNames[id]})`);
+                await expect(button).not.toHaveAttribute('aria-label');
+                // The words are for screen readers only: the button still shows its short text alone
+                expect(
+                    await button.evaluate((b) =>
+                        [...b.childNodes].map((n) => (n instanceof Element ? '' : n.textContent)).join('')
+                    )
+                ).toBe(shown);
+                expect(await button.locator('.sr-only').boundingBox()).toMatchObject({ width: 1, height: 1 });
+            }
+        }
     });
 
     test("a screen reader gets the path chart's values as a table", async ({ page }) => {

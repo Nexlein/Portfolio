@@ -50,7 +50,9 @@ test.describe('language', () => {
         await page.locator('.copy-email').click();
         await expect(page.locator('.toast')).toHaveText(new RegExp(`${fr.home.contact.copied}|@`));
         await page.locator('.path-range [data-range="1y"]').click();
-        await expect(page.locator('.path-range [data-range="1y"]')).toHaveText(fr.home.path.ranges['1y']);
+        await expect(page.locator('.path-range [data-range="1y"]')).toHaveAccessibleName(
+            `${fr.home.path.ranges['1y']} (${fr.home.path.rangeNames['1y']})`
+        );
         await expect(page.locator('.path-delta')).toContainText(fill(fr.home.path.over, { n: 12 }));
     });
 

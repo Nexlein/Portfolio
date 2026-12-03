@@ -240,7 +240,7 @@ export function pathChart(lang: Lang, projects: ProjectEntry[], now: number): st
   <div class="path-ticker">
     <div><p class="path-symbol">${t(lang, 'path.symbol')}</p>
       <p class="path-total"><span class="count" data-to="${total}">${total}</span><span class="path-delta${change.up ? '' : ' flat'}" aria-live="polite">${change.text}<span class="sr-only"> ${change.over}</span></span></p></div>
-    <div class="segmented path-range" role="group" aria-label="${t(lang, 'path.range')}">${RANGES.map((r) => `<button type="button" data-range="${r.id}" aria-pressed="${r === first}" aria-label="${t(lang, `path.rangeNames.${r.id}`)}">${t(lang, `path.ranges.${r.id}`)}</button>`).join('')}</div>
+    <div class="segmented path-range" role="group" aria-label="${t(lang, 'path.range')}">${RANGES.map((r) => `<button type="button" data-range="${r.id}" aria-pressed="${r === first}">${t(lang, `path.ranges.${r.id}`)}<span class="sr-only"> (${t(lang, `path.rangeNames.${r.id}`)})</span></button>`).join('')}</div>
   </div>
   <div class="path-plot">${pathSvg(lang, points, points[0].t, now)}<div class="path-tip" aria-hidden="true" hidden></div></div>
   ${pathTable(lang, points)}${later}<script type="application/json" class="path-data">${json}</script>
