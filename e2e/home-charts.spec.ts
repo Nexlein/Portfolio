@@ -292,6 +292,25 @@ test.describe('charts', () => {
         await expect(page.locator('.path-svg .mark.on')).toHaveAttribute('data-cp', 'climb2c');
     });
 
+    test('a screen reader hears the story and the deck turn when the visitor turns them, never by themselves', async ({
+        page
+    }) => {
+        await page.goto('/');
+        for (const [block, item, next, said] of [
+            ['.exp-card', '.exp.on', '.exp-next', /^\d+ \/ \d+, .+, .+/],
+            ['.numbers', '.chart-card[data-pos="0"] .card-k', '.numbers-next', /^\d+ \/ \d+, .+, .+/]
+        ] as const) {
+            const live = page.locator(`${block} > [aria-live="polite"]`);
+            await page.locator(block).scrollIntoViewIfNeeded();
+            await page.mouse.move(2, 2);
+            const first = await page.locator(item).evaluate((el) => el.outerHTML);
+            await expect(page.locator(item)).not.toHaveJSProperty('outerHTML', first, { timeout: 12000 }); // it turned
+            await expect(live).toHaveText('');
+            await page.locator(next).click();
+            await expect(live).toHaveText(said);
+        }
+    });
+
     test('the story turns by itself, and a range change keeps a valid selection', async ({ page }) => {
         await page.goto('/');
         await page.locator('.exp-card').scrollIntoViewIfNeeded();

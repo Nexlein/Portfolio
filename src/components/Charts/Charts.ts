@@ -139,6 +139,20 @@ export function initPathChart(): void {
     if (initial) bind(views.get(pressed)!, initial.t0);
 }
 
+/**
+ * A polite live region at the end of `host`, for what the visitor's own click changed: a screen reader says it once.
+ * Never for the autoplay's turns, which would talk over the rest of the page every few seconds.
+ */
+function announcer(host: HTMLElement): (text: string) => void {
+    const region = document.createElement('p');
+    region.className = 'sr-only';
+    region.setAttribute('aria-live', 'polite');
+    host.append(region);
+    return (text) => {
+        region.textContent = text;
+    };
+}
+
 /** True when `el` is inside something that matches `selector` (the parts that pause a timer while the pointer is on them). */
 const within = (el: EventTarget | null, selector: string) => !!(el as Element | null)?.closest?.(selector);
 const STORY_HOLD = '.path-plot, .path-range, .exp-card';
@@ -234,7 +248,9 @@ export function initPathStory(): void {
         threshold: 0.5,
         step: () => step(1)
     });
-    function select(id: string, force = false) {
+    const say = announcer(card);
+    /** `user`: a click or a tap asked for it, so a screen reader hears the new step (see announcer). */
+    function select(id: string, force = false, user = false) {
         const all = ids();
         card!.hidden = !all.length; // a range with no checkpoint (a quiet year) has nothing to tell
         const next = all.includes(id) ? id : (all[0] ?? '');
@@ -245,12 +261,18 @@ export function initPathStory(): void {
             n.classList.toggle('on', n.dataset.cp === current);
         });
         count.textContent = `${all.indexOf(current) + 1} / ${all.length}`;
+        if (user) {
+            const panel = card!.querySelector(`.exp[data-cp="${current}"]`);
+            say(
+                `${count.textContent}, ${panel?.querySelector('.exp-when')?.textContent}, ${panel?.querySelector('strong')?.textContent}`
+            );
+        }
         arm(true);
     }
-    function step(dir: number) {
+    function step(dir: number, user = false) {
         const all = ids();
         if (!all.length) return; // a quiet range: nothing to step through
-        select(all[(all.indexOf(current) + dir + all.length) % all.length]!);
+        select(all[(all.indexOf(current) + dir + all.length) % all.length]!, false, user);
     }
 
     section.addEventListener('pointerover', (e) => {
@@ -260,10 +282,10 @@ export function initPathStory(): void {
     });
     section.addEventListener('click', (e) => {
         const mark = (e.target as Element).closest<SVGElement>('.mark[data-cp]');
-        if (mark) select(mark.dataset.cp!);
+        if (mark) select(mark.dataset.cp!, false, true);
     });
-    nav.querySelector('.exp-prev')!.addEventListener('click', () => step(-1));
-    nav.querySelector('.exp-next')!.addEventListener('click', () => step(1));
+    nav.querySelector('.exp-prev')!.addEventListener('click', () => step(-1, true));
+    nav.querySelector('.exp-next')!.addEventListener('click', () => step(1, true));
     new MutationObserver(() => select(current, true)).observe(section.querySelector('.path-plot')!, {
         childList: true
     });
@@ -301,6 +323,11 @@ export function initNumbers(): void {
         })
     );
     const items = [...index.children] as HTMLButtonElement[];
+    // What a chart is called, read now: its count-up rewrites the number later
+    const names = cards.map(
+        (c) => `${c.querySelector('.card-k')!.textContent}, ${c.querySelector('.card-v')!.textContent}`
+    );
+    const say = announcer(root);
     let cur = -1;
     const arm = autoplay({
         host: root,
@@ -330,6 +357,7 @@ export function initNumbers(): void {
         items.forEach((b, i) =>
             i === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')
         );
+        if (user) say(`${cur + 1} / ${n}, ${names[cur]}`); // `user`: a click asked for it (see announcer)
         arm(true);
     }
     nav.querySelector('.numbers-prev')!.addEventListener('click', () => show(cur - 1, true));
