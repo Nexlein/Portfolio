@@ -188,6 +188,37 @@
     line-height: 24px;
 }
 
+/* Without JS the gallery cannot turn: every picture shows, one under the other, and the controls stay out */
+html:not(.js) .project-media:has(> .gallery) {
+    aspect-ratio: auto;
+}
+
+html:not(.js) .gallery {
+    position: static;
+}
+
+html:not(.js) .gallery-frame {
+    position: static;
+    display: grid;
+    gap: 2px;
+    aspect-ratio: auto;
+}
+
+html:not(.js) .gallery img {
+    position: static;
+    height: auto;
+    opacity: 1;
+}
+
+/* The later pictures carry `hidden` for the script to lift (gallery.ts): without it, nothing will */
+html:not(.js) .gallery img[hidden] {
+    display: block !important;
+}
+
+html:not(.js) :is(.gallery-btn, .gallery-dots, .gallery-count) {
+    display: none;
+}
+
 /* ── Spec strip: label over value, four columns ── */
 .specs {
     display: grid;

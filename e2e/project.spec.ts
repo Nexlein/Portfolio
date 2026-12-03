@@ -222,6 +222,24 @@ test.describe('project page', () => {
     });
 });
 
+test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('every gallery picture shows, one under the other, and no control that needs the script', async ({ page }) => {
+        await page.goto(`/projects/${gallery.id}.html`);
+        const images = page.locator('#project-media .gallery img');
+        await expect(images).toHaveCount(pictures);
+        for (const img of await images.all()) {
+            await expect(img).toBeVisible();
+            await expect(img).not.toHaveAttribute('aria-hidden', 'true');
+        }
+        const tops = await images.evaluateAll((all) => all.map((img) => img.getBoundingClientRect().top));
+        tops.slice(1).forEach((top, i) => expect(top).toBeGreaterThan(tops[i]!));
+        for (const control of await page.locator('.gallery-btn, .gallery-dots, .gallery-count, .nav-themes').all())
+            await expect(control).toBeHidden();
+    });
+});
+
 test.describe('from the home page', () => {
     test('project links open the page in the current language', async ({ page }) => {
         for (const [home, prefix] of [

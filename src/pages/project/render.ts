@@ -18,7 +18,10 @@ export function projectDescription(project: ProjectEntry, lang: Lang): string {
     return stripTags(project.description[lang]).replace(/\s+/g, ' ').trim();
 }
 
-/** The media frame: a lazy video (started on screen by playVideosWhenVisible), an image, or a gallery. */
+/**
+ * The media frame: a lazy video (started on screen by playVideosWhenVisible), an image, or a gallery. A gallery's
+ * later pictures wait hidden for the script (gallery.ts); without JS, project.css shows them all, one under the other.
+ */
 function mediaHtml(media: ProjectMedia, title: string, lang: Lang): string {
     switch (media.type) {
         case 'video':
@@ -30,7 +33,7 @@ function mediaHtml(media: ProjectMedia, title: string, lang: Lang): string {
             const images = media.images
                 .map(
                     (img, i) =>
-                        `<img src="${img.src}" alt="${attr(img.alt[lang])}" data-idx="${i}"${i ? ' loading="lazy" hidden aria-hidden="true"' : ' class="active"'} />`
+                        `<img src="${img.src}" alt="${attr(img.alt[lang])}" data-idx="${i}"${i ? ' loading="lazy" hidden' : ' class="active"'} />`
                 )
                 .join('');
             const dots = media.images

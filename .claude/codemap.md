@@ -91,7 +91,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (239) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
+- **Nav.css** (244) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
   - ← 404.html, cv.html, index.html, project.html
 - **Nav.ts** (163) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, and remembering...
   - exports: initNav
@@ -233,12 +233,12 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (447) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (478) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (26) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery
   - ← project.html
-- **render.ts** (117) — Fill the project page template (project.html) for one project, at build time.
+- **render.ts** (120) — Fill the project page template (project.html) for one project, at build time.
   - exports: projectDescription, sharedSkills, fillProjectPage
   - → data/projects, data/skills, core/text, core/translate, ui/icons, ui/video, core/time, components/NeuralMap/graph
   - ← vite-plugins/pages

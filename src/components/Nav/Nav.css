@@ -99,6 +99,11 @@
     position: relative;
 }
 
+/* Only the script opens the menu: without it the button would do nothing */
+html:not(.js) .nav-themes {
+    display: none;
+}
+
 .nav-theme-btn {
     display: grid;
     place-items: center;
