@@ -49,6 +49,15 @@ test.describe('project page', () => {
         await expect(page.locator('.gallery-dots button').last()).toHaveAttribute('aria-current', 'true');
     });
 
+    test('the video shows a focus ring the frame does not clip', async ({ page }) => {
+        await page.goto(`/projects/${video.id}.html`);
+        await page.locator('#project-github').focus();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#project-media video')).toBeFocused();
+        await expect(page.locator('#project-media')).toHaveCSS('outline-style', 'solid'); // drawn around the frame
+        await expect(page.locator('#project-media')).toHaveCSS('outline-width', '2px');
+    });
+
     test('the header and the media show before the page script runs, the blocks below still wait', async ({ page }) => {
         let release!: () => void;
         const held = new Promise<void>((resolve) => (release = resolve));
