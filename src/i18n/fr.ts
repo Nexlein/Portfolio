@@ -54,19 +54,19 @@ export const fr = {
             sims: {
                 valueIteration: {
                     name: 'Itération sur les valeurs',
-                    hint: 'Itération sur les valeurs en direct. Votre curseur est la récompense. Cliquez pour poser un mur.'
+                    hint: 'Itération sur les valeurs en direct. Votre pointeur est la récompense. Touchez ou cliquez pour poser un mur.'
                 },
                 flocking: {
                     name: 'Agents en essaim',
-                    hint: 'Essaim en direct. Les agents suivent votre curseur. Cliquez pour les disperser.'
+                    hint: 'Essaim en direct. Les agents suivent votre pointeur. Touchez ou cliquez pour les disperser.'
                 },
                 descent: {
                     name: 'Descente de gradient',
-                    hint: 'Descente de gradient en direct. Votre curseur est le minimum. Cliquez pour ajouter une colline.'
+                    hint: 'Descente de gradient en direct. Votre pointeur est le minimum. Touchez ou cliquez pour ajouter une colline.'
                 },
                 neural: {
                     name: 'Réseau de neurones',
-                    hint: 'Réseau de neurones en direct. Votre curseur active les neurones. Cliquez pour envoyer une impulsion.'
+                    hint: 'Réseau de neurones en direct. Votre pointeur active les neurones. Touchez ou cliquez pour envoyer une impulsion.'
                 }
             }
         },

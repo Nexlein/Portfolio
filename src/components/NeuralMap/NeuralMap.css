@@ -1,4 +1,14 @@
 /* The project map (see NeuralMap.ts). Positions come from JS as --x/--y; activation as --act. */
+
+/* A card's activation changes every frame while it glows. Its glow ring (::before) inherits it; the card's children
+   are given their own (.nm-card > *), so a change restyles the card and its ring, not everything inside it. Not
+   `inherits: false` with `--act: inherit` on the ring: WebKit then gives the ring the initial value, and no glow */
+@property --act {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
 .nm {
     position: relative;
     height: var(--map-h);
@@ -102,8 +112,9 @@
     stroke-opacity: 0.06;
 }
 
+/* The layers' labels are text: they keep their contrast while their ellipses fade */
 .nm.booted.focus :is(.nm-port:not(.hot), .nm-wire, .nm-neuron),
-.nm.booted.focus :is(.nm-layer, .nm-layer-label) {
+.nm.booted.focus .nm-layer {
     opacity: 0.3;
 }
 
@@ -162,13 +173,24 @@
     font-size: 0.88rem;
 }
 
-.nm.focus .nm-now {
+.nm-now-eyebrow,
+.nm-now strong {
+    transition: color 200ms;
+}
+
+/* Focus: "Now" steps back with its text muted, which still reads (fading the block did not), and its dot faded */
+.nm.focus :is(.nm-now-eyebrow, .nm-now strong) {
+    color: var(--muted);
+}
+
+.nm.focus .nm-now .nm-live {
     opacity: 0.35;
 }
 
 /* ── Cards: a glass pill that unfolds in place ── */
 .nm-card {
     --dx: 0px;
+    --dy: 0px;
     --h0: 52px;
     --act: 0;
 
@@ -205,6 +227,10 @@
     pointer-events: none;
 }
 
+.nm-card > * {
+    --act: 0;
+}
+
 .nm-head {
     display: flex;
     align-items: center;
@@ -216,6 +242,7 @@
     width: 32px;
     height: 32px;
     border-radius: 9px;
+    transition: opacity 600ms ease-out; /* a card stepping back fades it (see .focus below) */
 }
 
 .domain-icon {
@@ -233,12 +260,23 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color 600ms ease-out; /* a card stepping back mutes it (see .focus below) */
 }
 
-.nm-txt .mono {
-    white-space: nowrap;
+/* Skills on a closed card: whole ones only. A tag that does not fit wraps to a second line, which is cut off, so the
+   card keeps its size (the layout counts on it); a first tag too long on its own would end in an ellipsis */
+.nm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    height: 1lh;
+    overflow: hidden;
+}
+
+.nm-tags > span {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: pre;
 }
 
 /* Height animates through a 0fr → 1fr grid row: no measuring, no jump */
@@ -303,13 +341,13 @@
     box-shadow:
         0 0 0 4px color-mix(in sRGB, var(--signal) 14%, transparent),
         0 30px 60px rgb(0 0 0 / calc(var(--depth) * 115%));
-    transform: translate(calc(-50% + var(--dx)), -26px);
+    transform: translate(calc(-50% + var(--dx)), calc(var(--dy) - 26px));
 }
 
 /* Near the bottom, unfold upward: the title row stays under the cursor, and the bottom edge stays where the closed
-   card's was (--h0, its closed height) */
+   card's was (--h0, its closed height). --dx and --dy slide it back inside the map where it would spill (NeuralMap.ts) */
 .nm-card.open[data-dir='up'] {
-    transform: translate(calc(-50% + var(--dx)), calc(var(--h0) - 26px - 100%));
+    transform: translate(calc(-50% + var(--dx)), calc(var(--h0) - 26px - 100% + var(--dy)));
 }
 
 .nm-card.open[data-dir='up'] .nm-head {
@@ -350,16 +388,37 @@
     transition:
         width 340ms var(--ease-out),
         border-color 200ms,
+        background-color 600ms ease-out,
         box-shadow 300ms var(--ease-out),
         opacity 600ms ease-out,
         scale 700ms var(--ease-out);
 }
 
+/* Measuring a card unfolded (unfoldedHeights in NeuralMap.ts): it opens and folds back at once, unseen */
+.nm .nm-card.nm-sizing,
+.nm .nm-card.nm-sizing * {
+    transition: none;
+}
+
 /* Focus: the cards away from the one in focus step back. A domain is asked for (see query): its projects stay lit,
-   the others dim until the filter is cleared */
+   the others dim until the filter is cleared. Only the graphics fade (glass, border, icon, glow); the title turns
+   muted, and the text keeps its contrast where fading the whole card did not */
 .nm.focus .nm-card:not(.open, .near),
 .nm.filtered .nm-card.dim:not(.open, .near) {
+    border-color: color-mix(in oklab, var(--ink) 6%, transparent);
+    background: color-mix(in sRGB, var(--surface) 54%, transparent);
+}
+
+:is(.nm.focus .nm-card:not(.open, .near), .nm.filtered .nm-card.dim:not(.open, .near))::before {
+    opacity: calc(var(--act) * 0.6);
+}
+
+:is(.nm.focus .nm-card:not(.open, .near), .nm.filtered .nm-card.dim:not(.open, .near)) .nm-ico {
     opacity: 0.6;
+}
+
+:is(.nm.focus .nm-card:not(.open, .near), .nm.filtered .nm-card.dim:not(.open, .near)) .nm-txt strong {
+    color: var(--muted);
 }
 
 .nm-card.near {
@@ -435,7 +494,11 @@
     .nm-card,
     .nm:not(.booting) .nm-card,
     .nm-more,
-    .nm-inner > * {
+    .nm-inner > *,
+    .nm-txt strong,
+    .nm-ico,
+    .nm-now-eyebrow,
+    .nm-now strong {
         transition: none;
     }
 }

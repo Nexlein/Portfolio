@@ -29,7 +29,10 @@
                     <p class="eyebrow" data-i18n="home.hero.role"></p>
                     <h1 class="display">
                         <span class="line"><span data-i18n="home.hero.title1"></span></span>
-                        <span class="line"><span class="recede" data-i18n="home.hero.title2"></span></span>
+                        <span class="line"
+                            ><span class="recede" data-i18n="home.hero.title2"></span
+                            ><span class="title-room" aria-hidden="true" data-render="hero-title-room"></span
+                        ></span>
                     </h1>
                     <p class="lede" data-i18n="home.hero.lede"></p>
                     <div class="actions">
@@ -39,7 +42,7 @@
                         >
                     </div>
                 </div>
-                <p class="hero-hint" aria-live="polite"></p>
+                <p class="hero-hint"></p>
                 <a class="scroll-cue" href="#method"
                     ><span aria-hidden="true">⌄</span><span class="sr-only" data-i18n="home.hero.scroll"></span
                 ></a>
@@ -68,8 +71,8 @@
                     </p>
                     <p class="features-label mono" data-i18n="home.featured.label"></p>
                     <div class="features" data-render="featured"></div>
-                    <span class="sr-only" id="ask-label" data-i18n="home.work.ask"></span>
                     <div class="work-tools desk-only">
+                        <span class="sr-only" id="ask-label" data-i18n="home.work.ask"></span>
                         <div
                             class="segmented query"
                             role="group"

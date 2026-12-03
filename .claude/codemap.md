@@ -8,7 +8,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/notfound/notfound.css, pages/notfound/notfound
 - **cv.html** (79) — Template for /cv.html and /fr/cv.html: the CV, also printed to PDF (npm run cv:pdf).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/cv/cv.css, pages/cv/cv
-- **index.html** (128) — Template for / and /fr/: the home page.
+- **index.html** (131) — Template for / and /fr/: the home page.
   - → styles/base.css, components/Nav/Nav.css, components/Hero/Hero.css, components/NeuralMap/NeuralMap.css, components/Charts/Charts.css, components/Footer/Footer.css, pages/home/home.css, pages/home/home
 - **project.html** (55) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/project/project.css, pages/project/project
@@ -56,9 +56,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (239) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (360) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
-- **Hero.ts** (145) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
+- **Hero.ts** (147) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
   - → core/i18n, ui/motion, components/Hero/sims/index, components/Hero/sims/stage
   - ← pages/home/home
@@ -84,7 +84,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: pauseSims, Point, Stage, stage
   - → ui/motion
   - ← components/Hero/Hero, components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/index, components/Hero/sims/neural, components/Hero/sims/value-iteration
-- **value-iteration.ts** (168) — Value iteration on a grid: every cell's arrow points along the best path to the reward (the cursor).
+- **value-iteration.ts** (243) — Value iteration on a grid: every cell's arrow points along the best path to the reward (the cursor).
   - exports: valueIteration
   - → core/seeded, components/Hero/sims/stage
   - ← components/Hero/sims/index
@@ -107,17 +107,17 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: themes.test.ts
 
 ## src/components/NeuralMap
-- **NeuralMap.css** (441) — The project map (see NeuralMap.ts).
+- **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (589) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (726) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
-- **graph.ts** (203) — The maths behind the project map, without any DOM: which projects are similar, where each one sits, and which ones are shown when there a...
-  - exports: ORBIT, MAP_MAX, CARD, NOW_BOX, MapNode, skillSet, similarity, neighbours, mds, Star, layout, fitFor, pickShown
+- **graph.ts** (237) — The maths behind the project map, without any DOM: which projects are similar, where each one sits, and which ones are shown when there a...
+  - exports: ORBIT, MAP_MAX, CARD, NOW_BOX, MapNode, skillSet, similarity, neighbours, mds, Star, layout, finish, fitFor, pickShown
   - → data/projects, data/skills
   - ← components/NeuralMap/NeuralMap, components/NeuralMap/render, components/NeuralMap/scene, pages/home/blocks, pages/project/render
-- **render.ts** (44) — The project map's board, rendered at build time in every language: the cards and "Now" wait in a <template> until the map is drawn (wide ...
+- **render.ts** (49) — The project map's board, rendered at build time in every language: the cards and "Now" wait in a <template> until the map is drawn (wide ...
   - exports: mapBoard
   - → data/profile, data/projects, core/translate, core/text, ui/icons, ui/video, components/NeuralMap/graph
   - ← pages/home/blocks
@@ -190,7 +190,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: dictionaries.test.ts
 
 ## src/pages/content
-- **render.ts** (54) — Render the site's data into the pages at build time (home, CV, nav and footer everywhere).
+- **render.ts** (55) — Render the site's data into the pages at build time (home, CV, nav and footer everywhere).
   - exports: BLOCKS, renderContent
   - → core/translate, components/Nav/render, components/Footer/render, pages/home/blocks, pages/cv/blocks
   - ← vite-plugins/pages
@@ -211,13 +211,13 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: head-script.test.ts, headers.test.ts, node-safe.test.ts, pages.test.ts, seo.test.ts
 
 ## src/pages/home
-- **blocks.ts** (114) — Home page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names).
-  - exports: availability, featured, workTitle, domainQuery, projectList, mapBlock, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
+- **blocks.ts** (126) — Home page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names).
+  - exports: availability, featured, heroTitleRoom, workTitle, domainQuery, projectList, mapBlock, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
   - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/data, components/Charts/render, core/time, core/text, components/NeuralMap/graph, components/NeuralMap/render
   - ← pages/content/render
 - **home.css** (510) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
-- **home.ts** (263) — Home page.
+- **home.ts** (276) — Home page.
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap
   - ← index.html
 
@@ -248,7 +248,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **base.css** (460) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, project.html
-- **tokens.css** (82) — Design tokens.
+- **tokens.css** (85) — Design tokens.
   - ← styles/base.css
 
 ## src/ui

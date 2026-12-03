@@ -20,6 +20,14 @@ const MAP_MIN_WIDTH = 900;
 const LIST_PAGE = 6;
 const VIEW_KEY = 'work-view';
 
+/** Runs `fn` once the page has loaded and the browser is idle (or after a moment, where it cannot tell). */
+function whenIdle(fn: () => void): void {
+    const idle = () =>
+        'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1000);
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+}
+
 const savedView = () => {
     try {
         return localStorage.getItem(VIEW_KEY);
@@ -146,6 +154,11 @@ function initWork(): void {
             { rootMargin: '300px 0px' }
         );
         io.observe(section);
+        // Meanwhile it is prepared in idle time, a slice at a time (it holds still until it is in view): drawn all at
+        // once as it came into view, it blocked the page for over 0.2 s on a slow computer
+        whenIdle(() => {
+            if (wide.matches && savedView() !== 'list') mountMap().catch(() => (mounting = undefined));
+        });
     };
     wide.addEventListener('change', sync);
     switcher.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
