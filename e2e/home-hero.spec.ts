@@ -331,7 +331,8 @@ async function weakestContrast(page: Page, nearLetters: boolean): Promise<number
     // Two frames first, so the restyled words are painted again before the shot
     const shot = async () => {
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-        return (await page.screenshot({ scale: 'css' })).toString('base64');
+        // caret: 'initial': hiding the caret injects a <style>, which the strict CSP refuses (WebKit reports it)
+        return (await page.screenshot({ scale: 'css', caret: 'initial' })).toString('base64');
     };
     const field = page.locator('canvas.hero-field');
     // Every wording of the changing line in turn: the widest fills its line, and its ends are where a halo gets cut
