@@ -61,7 +61,7 @@ export function initPathChart(): void {
             while (i < samples.length - 1 && samples[i]![0] < sx) i++; // i stays below the last index
             const before = samples[i - 1],
                 after = samples[i];
-            if (!before || !after) return hide(); // a series of one step draws no line
+            if (!before || !after) return hide(); // type guard only: pathSamples always gives 15 samples or more
             const [x0, y0] = before,
                 [x1, y1] = after;
             const py = x1 === x0 ? y1 : y0 + (y1 - y0) * Math.min(1, Math.max(0, (sx - x0) / (x1 - x0)));
