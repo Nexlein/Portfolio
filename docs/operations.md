@@ -47,15 +47,15 @@ Tags to keep (protected by a ruleset): `cv` (the CV release), `v1-classic` (the 
 
 ## GitHub settings
 
-| Setting                             | Value                                                                                                                                                          | Where (Settings →) |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `main` branch protection            | required checks: Format, typecheck, test, build · Lighthouse · Browser tests · CV PDF · Renovate config · Vercel. Admins included. No force push, no deletion. | Branches           |
-| Merge button                        | merge commits only                                                                                                                                             | General            |
-| Tag ruleset "Release tags stay put" | the tags to keep ([list](#branches-and-release)): no deletion, no update                                                                                       | Rules → Rulesets   |
-| Actions                             | actions must be pinned to a full commit SHA (an unpinned `uses:` fails); default token read-only                                                               | Actions → General  |
-| Code security                       | CodeQL default setup, Dependabot security updates, secret scanning with push protection, private vulnerability reporting                                       | Advanced Security  |
-| Social preview                      | `public/og-image.png`                                                                                                                                          | General            |
-| About                               | description = README intro = `package.json` description (one sentence in three places, kept by hand); website = `SITE`                                         | repo home page, ⚙  |
+| Setting                             | Value                                                                                                                                                                                        | Where (Settings →) |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `main` branch protection            | required checks: Format, typecheck, test, build · Lighthouse · Browser tests · CV PDF · Renovate config · Vercel. Admins included. No force push, no deletion.                               | Branches           |
+| Merge button                        | merge commits only                                                                                                                                                                           | General            |
+| Tag ruleset "Release tags stay put" | the tags to keep ([list](#branches-and-release)): no deletion, no update                                                                                                                     | Rules → Rulesets   |
+| Actions                             | actions must be pinned to a full commit SHA (an unpinned `uses:` fails); default token read-only                                                                                             | Actions → General  |
+| Code security                       | CodeQL (advanced setup: `.github/workflows/codeql.yml`; the default setup must stay off), Dependabot security updates, secret scanning with push protection, private vulnerability reporting | Advanced Security  |
+| Social preview                      | `public/og-image.png`                                                                                                                                                                        | General            |
+| About                               | description = README intro = `package.json` description (one sentence in three places, kept by hand); website = `SITE`                                                                       | repo home page, ⚙  |
 
 Required check names are job `name:` strings: see the warning in [checks.md](checks.md#ci).
 
@@ -84,7 +84,7 @@ Required check names are job `name:` strings: see the warning in [checks.md](che
 | ------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/uptime.yml`  | see its `cron`          | checks production: home and project page `zappy` (EN, FR), sitemap, both 404s, both CV links reach a PDF |
 | `.github/workflows/rebuild.yml` | see its `cron` (weekly) | calls the Vercel Deploy Hook, so dates computed at build time ("past 12 months") stay current            |
-| CodeQL                          | weekly                  | code scanning                                                                                            |
+| `.github/workflows/codeql.yml`  | see its `cron` (weekly) | code scanning: new queries also look at old code                                                         |
 
 - A failed scheduled run fails the workflow, and GitHub emails the owner.
 - Scheduled runs start late or get dropped under load ([GitHub docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)): expect hours of delay, not minutes.
