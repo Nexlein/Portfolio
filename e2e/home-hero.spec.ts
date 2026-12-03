@@ -272,23 +272,28 @@ test.describe('hero title', () => {
         await expect.poll(() => line.textContent(), { timeout: 12_000 }).not.toBe(first);
     });
 
-    test('changes wording without moving the text around it, on a narrow phone too', async ({ page }) => {
-        // At 320 px "Zero-downtime deploys." takes three lines where the first wording takes two
+    test('changes wording without moving the line or the text below, on a narrow phone too', async ({ page }) => {
+        // Every wording has its own width, and "Zero-downtime deploys." its own number of lines on a narrow phone
         await page.setViewportSize({ width: 320, height: 568 });
         await page.goto('/');
-        // Where the layout puts the lede, transforms (the intro's slide) left out
-        const lede = () =>
-            page.locator('.hero .lede').evaluate((el) => {
-                let top = 0;
-                for (let e: HTMLElement | null = el as HTMLElement; e; e = e.offsetParent as HTMLElement | null)
-                    top += e.offsetTop;
-                return top;
-            });
-        const before = await lede();
+        // Where the layout puts the line and the lede (transforms, like the intro's slide, left out)
+        const boxes = () =>
+            page.evaluate(() =>
+                ['.hero h1 [data-i18n="home.hero.title2"]', '.hero .lede'].map((selector) => {
+                    const el = document.querySelector<HTMLElement>(selector)!;
+                    let [x, y] = [0, 0];
+                    for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {
+                        x += e.offsetLeft;
+                        y += e.offsetTop;
+                    }
+                    return [x, y, el.offsetWidth, el.offsetHeight];
+                })
+            );
+        const before = await boxes();
         await expect(page.locator('.hero h1 [data-i18n="home.hero.title2"]')).toHaveText(en.home.hero.title2b, {
             timeout: 12_000
         });
-        expect(await lede()).toBe(before);
+        expect(await boxes()).toEqual(before);
     });
 
     test('screen readers keep the first wording while the line changes', async ({ page }) => {

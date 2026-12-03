@@ -219,6 +219,14 @@
     visibility: hidden;
 }
 
+/* Under 384 px the title scales with the screen (46px at 384), so even the longest wording keeps to two lines there
+   and the room kept for it adds no empty line */
+@media (width < 384px) {
+    .hero .display {
+        font-size: 12vw;
+    }
+}
+
 /* A small chevron hints that the page continues; it fades out once the visitor scrolls (see initCue) */
 .scroll-cue {
     position: absolute;
