@@ -15,6 +15,8 @@ test.describe('project map', () => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
         await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const label = await page.locator('#ask-label').textContent();
+        await expect(page.locator('.query')).toHaveAccessibleName(label!); // the label went with its group
         const chip = page.locator('.query button').first();
         const domain = await chip.getAttribute('data-domain');
         await chip.click();
@@ -381,5 +383,11 @@ test.describe('on phones', () => {
         await link.scrollIntoViewIfNeeded();
         await link.click();
         await expect(page).toHaveURL(/\/projects\/.+\.html$/);
+    });
+
+    test('the domain buttons are hidden, and so is their screen-reader label', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.locator('.query')).toBeHidden();
+        await expect(page.locator('#ask-label')).toBeHidden();
     });
 });
