@@ -47,6 +47,26 @@
     will-change: transform;
 }
 
+/* A soft scrim of the page colour behind the words and the hint: the field stays alive around them, and no frame of it
+   (an orange flock under orange text) takes any of them under 4.5:1. Below 82% the worst frames fall under that */
+.hero-copy::before,
+.hero-hint::before {
+    --scrim: color-mix(in sRGB, var(--bg) 82%, transparent);
+
+    content: '';
+    position: absolute;
+    inset: 0 var(--gutter);
+    z-index: -1;
+    border-radius: 32px;
+    background: var(--scrim);
+    box-shadow: 0 0 32px 24px var(--scrim);
+    pointer-events: none;
+}
+
+.hero-hint::before {
+    inset: 0;
+}
+
 /* The title's lines already slide in: the block around them does not also fade, so the words are never half-seen */
 .js .hero-copy.reveal:not(.in) {
     opacity: 1;
@@ -74,7 +94,8 @@
     left: 0;
     right: 0;
     z-index: 1;
-    margin: 0;
+    width: fit-content;
+    margin: 0 auto;
     color: var(--muted);
     font-size: 12px;
 }
@@ -232,6 +253,10 @@
 
     .hero-copy {
         padding-bottom: 64px;
+    }
+
+    .hero-copy::before {
+        bottom: 64px;
     }
 }
 

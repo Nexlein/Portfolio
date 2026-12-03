@@ -151,6 +151,75 @@ test.describe('hero', () => {
         expect(await marked()).toBe(true);
     });
 
+    for (const theme of ['midnight', 'daylight'])
+        test(`every word keeps 4.5:1 over the brightest stroke of any simulation (${theme})`, async ({ page }) => {
+            await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+            await page.goto('/');
+            const worst = await page.evaluate(() => {
+                // The colour behind a word, layer over layer, as the page composites it (sRGB, each at its alpha)
+                const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+                const paint = (layers: [string, number][]) => {
+                    probe.clearRect(0, 0, 1, 1);
+                    for (const [color, alpha] of layers) {
+                        probe.globalAlpha = alpha;
+                        probe.fillStyle = color;
+                        probe.fillRect(0, 0, 1, 1);
+                    }
+                    return Array.from(probe.getImageData(0, 0, 1, 1).data.slice(0, 3));
+                };
+                const weights = [0.2126, 0.7152, 0.0722]; // WCAG relative luminance
+                const luminance = (rgb: number[]) =>
+                    rgb
+                        .map((c) => c / 255)
+                        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+                        .reduce((sum, c, k) => sum + c * weights[k]!, 0);
+                const ratio = (a: number[], b: number[]) => {
+                    const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
+                    return (hi! + 0.05) / (lo! + 0.05);
+                };
+                const hero = document.querySelector<HTMLElement>('.hero')!,
+                    css = getComputedStyle(hero),
+                    bg = css.getPropertyValue('--bg');
+                // The field at its brightest: the most opaque simulation, a full stroke in any of its colours
+                const canvas = hero.querySelector('canvas')!;
+                const opacity = Math.max(
+                    ...['valueIteration', 'flocking', 'descent', 'neural'].map((id) => {
+                        canvas.dataset.sim = id;
+                        canvas.getAnimations().forEach((a) => a.finish());
+                        return parseFloat(getComputedStyle(canvas).opacity);
+                    })
+                );
+                const strokes = ['--signal', '--cold', '--line'].map((v) => css.getPropertyValue(v));
+                const words: [string, string][] = [
+                    ['.hero .eyebrow', '.hero-copy'],
+                    ['.hero .display .line:first-child > span', '.hero-copy'],
+                    ['.hero .display .recede', '.hero-copy'],
+                    ['.hero .lede', '.hero-copy'],
+                    ['.hero .actions .link', '.hero-copy'],
+                    ['.hero-hint', '.hero-hint']
+                ];
+                let least = Infinity;
+                for (const [word, behind] of words) {
+                    const ink = paint([[getComputedStyle(document.querySelector(word)!).color, 1]]),
+                        scrim = getComputedStyle(document.querySelector(behind)!, '::before').backgroundColor;
+                    for (const stroke of strokes)
+                        least = Math.min(
+                            least,
+                            ratio(
+                                ink,
+                                paint([
+                                    [bg, 1],
+                                    [stroke, opacity],
+                                    [scrim, 1]
+                                ])
+                            )
+                        );
+                }
+                return least;
+            });
+            expect(worst).toBeGreaterThanOrEqual(4.5);
+        });
+
     test('old project links (/?project=id) open the project page', async ({ page }) => {
         await page.goto('/?project=arcade');
         await expect(page).toHaveURL(/\/projects\/arcade\.html$/);
