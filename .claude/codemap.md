@@ -56,7 +56,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (303) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (360) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
 - **Hero.ts** (147) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero

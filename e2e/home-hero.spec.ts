@@ -187,74 +187,27 @@ test.describe('hero', () => {
         expect(on.fill).not.toBe(ground);
     });
 
-    for (const theme of ['midnight', 'daylight'])
-        test(`every word keeps 4.5:1 over the brightest stroke of any simulation (${theme})`, async ({ page }) => {
+    for (const theme of ['midnight', 'daylight']) {
+        test(`on a phone, the scrim keeps every word at 4.5:1 over the brightest field (${theme})`, async ({
+            page
+        }) => {
             await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+            await page.setViewportSize({ width: 375, height: 667 });
             await page.goto('/');
-            const worst = await page.evaluate(() => {
-                // The colour behind a word, layer over layer, as the page composites it (sRGB, each at its alpha)
-                const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-                const paint = (layers: [string, number][]) => {
-                    probe.clearRect(0, 0, 1, 1);
-                    for (const [color, alpha] of layers) {
-                        probe.globalAlpha = alpha;
-                        probe.fillStyle = color;
-                        probe.fillRect(0, 0, 1, 1);
-                    }
-                    return Array.from(probe.getImageData(0, 0, 1, 1).data.slice(0, 3));
-                };
-                const weights = [0.2126, 0.7152, 0.0722]; // WCAG relative luminance
-                const luminance = (rgb: number[]) =>
-                    rgb
-                        .map((c) => c / 255)
-                        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-                        .reduce((sum, c, k) => sum + c * weights[k]!, 0);
-                const ratio = (a: number[], b: number[]) => {
-                    const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
-                    return (hi! + 0.05) / (lo! + 0.05);
-                };
-                const hero = document.querySelector<HTMLElement>('.hero')!,
-                    css = getComputedStyle(hero),
-                    bg = css.getPropertyValue('--bg');
-                // The field at its brightest: the most opaque simulation, a full stroke in any of its colours
-                const canvas = hero.querySelector('canvas')!;
-                const opacity = Math.max(
-                    ...['valueIteration', 'flocking', 'descent', 'neural'].map((id) => {
-                        canvas.dataset.sim = id;
-                        canvas.getAnimations().forEach((a) => a.finish());
-                        return parseFloat(getComputedStyle(canvas).opacity);
-                    })
-                );
-                const strokes = ['--signal', '--cold', '--line'].map((v) => css.getPropertyValue(v));
-                const words: [string, string][] = [
-                    ['.hero .eyebrow', '.hero-copy'],
-                    ['.hero .display .line:first-child > span', '.hero-copy'],
-                    ['.hero .display .recede', '.hero-copy'],
-                    ['.hero .lede', '.hero-copy'],
-                    ['.hero .actions .link', '.hero-copy'],
-                    ['.hero-hint', '.hero-hint']
-                ];
-                let least = Infinity;
-                for (const [word, behind] of words) {
-                    const ink = paint([[getComputedStyle(document.querySelector(word)!).color, 1]]),
-                        scrim = getComputedStyle(document.querySelector(behind)!, '::before').backgroundColor;
-                    for (const stroke of strokes)
-                        least = Math.min(
-                            least,
-                            ratio(
-                                ink,
-                                paint([
-                                    [bg, 1],
-                                    [stroke, opacity],
-                                    [scrim, 1]
-                                ])
-                            )
-                        );
-                }
-                return least;
-            });
-            expect(worst).toBeGreaterThanOrEqual(4.5);
+            expect(await weakestContrast(page, false)).toBeGreaterThanOrEqual(4.5);
         });
+
+        test(`on a wide screen, the halo keeps every letter at 4.5:1 over the brightest field (${theme})`, async ({
+            page,
+            isMobile
+        }) => {
+            test.skip(isMobile, 'a phone keeps its size');
+            await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+            await page.setViewportSize({ width: 1440, height: 900 });
+            await page.goto('/');
+            expect(await weakestContrast(page, true)).toBeGreaterThanOrEqual(4.5);
+        });
+    }
 
     test('old project links (/?project=id) open the project page', async ({ page }) => {
         await page.goto('/?project=arcade');
@@ -326,6 +279,166 @@ const painted = (page: Page) =>
         for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) return true;
         return false;
     });
+
+/** The hero's words, each in its own colour; the pill-backed availability and the button have their own background. */
+const WORDS = [
+    '.hero .eyebrow',
+    '.hero .display .line:first-child > span',
+    '.hero .display .recede',
+    '.hero .lede',
+    '.hero .actions .link',
+    '.hero-hint'
+];
+
+/**
+ * The weakest contrast of the hero's words over the brightest field a simulation can paint: the field held still and
+ * filled with each of its stroke colours, at the most opaque simulation's opacity, under each wording of the title's
+ * changing line. A shot with the words transparent shows what lies behind them, whatever protects them included (a
+ * scrim, a halo). `nearLetters`: only the pixels within max(2px, 0.04em) of the title's letters and max(2px, 0.08em) of
+ * the others', found on a second shot without the field and the halo; otherwise every pixel of the words' line boxes.
+ */
+async function weakestContrast(page: Page, nearLetters: boolean): Promise<number> {
+    // The words at rest: the intro has slid them in (a slide between two shots would misplace the letters)
+    await expect(page.locator('.hero-copy')).toHaveClass(/\bin\b/);
+    await page.evaluate(() => document.getAnimations().forEach((a) => a instanceof CSSTransition && a.finish()));
+    await page.locator('.hero-pause').click();
+    const strokes = await page.evaluate(() => {
+        const hero = document.querySelector<HTMLElement>('.hero')!,
+            canvas = hero.querySelector('canvas')!;
+        const opacity = (id: string) => {
+            canvas.dataset.sim = id;
+            canvas.getAnimations().forEach((a) => a.finish());
+            return parseFloat(getComputedStyle(canvas).opacity);
+        };
+        const [brightest] = ['valueIteration', 'flocking', 'descent', 'neural']
+            .map((id) => [id, opacity(id)] as const)
+            .reduce((a, b) => (b[1] > a[1] ? b : a));
+        opacity(brightest);
+        return ['--signal', '--cold', '--line'].map((v) => getComputedStyle(hero).getPropertyValue(v));
+    });
+    const restyle = (rules: Record<string, string>) =>
+        page.evaluate(
+            ([words, set]) =>
+                document
+                    .querySelectorAll<HTMLElement>(words)
+                    .forEach((el) =>
+                        Object.entries(set).forEach(([name, value]) =>
+                            value ? el.style.setProperty(name, value, 'important') : el.style.removeProperty(name)
+                        )
+                    ),
+            [WORDS.join(','), rules] as const
+        );
+    // Two frames first, so the restyled words are painted again before the shot
+    const shot = async () => {
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        return (await page.screenshot({ scale: 'css' })).toString('base64');
+    };
+    const field = page.locator('canvas.hero-field');
+    // Every wording of the changing line in turn: the widest fills its line, and its ends are where a halo gets cut
+    const wordings = await page
+        .locator('.hero .title-room > span')
+        .evaluateAll((spans) => spans.map((span) => span.getAttribute('data-room') ?? span.textContent ?? ''));
+    let least = Infinity;
+    for (const [wording, stroke] of wordings.flatMap((w) => strokes.map((s) => [w, s] as const))) {
+        await page.locator('.hero .display .recede').evaluate((line, text) => (line.textContent = text), wording);
+        await field.evaluate((canvas: HTMLCanvasElement, color) => {
+            const ctx = canvas.getContext('2d')!;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }, stroke);
+        await restyle({ color: 'transparent' });
+        const behind = await shot();
+        await restyle({ color: '', 'text-shadow': 'none' });
+        await field.evaluate((canvas) => (canvas.style.visibility = 'hidden'));
+        const letters = await shot();
+        await field.evaluate((canvas) => (canvas.style.visibility = ''));
+        await restyle({ 'text-shadow': '' });
+        const weakest = await page.evaluate(
+            async ([shots, words, near]) => {
+                const [back, ink] = await Promise.all(
+                    shots.map(async (b64) => {
+                        const image = await createImageBitmap(
+                            new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' })
+                        );
+                        const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+                        ctx.drawImage(image, 0, 0);
+                        return ctx.getImageData(0, 0, image.width, image.height);
+                    })
+                );
+                const { width: W, height: H } = back!;
+                const probe = new OffscreenCanvas(1, 1).getContext('2d')!;
+                const rgb = (color: string) => {
+                    probe.fillStyle = color;
+                    probe.fillRect(0, 0, 1, 1);
+                    return Array.from(probe.getImageData(0, 0, 1, 1).data.slice(0, 3));
+                };
+                const weights = [0.2126, 0.7152, 0.0722]; // WCAG relative luminance
+                const luminance = (c: ArrayLike<number>, at = 0) =>
+                    weights.reduce((sum, w, k) => {
+                        const v = c[at + k]! / 255;
+                        return sum + w * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+                    }, 0);
+                const bg = rgb(getComputedStyle(document.querySelector('.hero')!).getPropertyValue('--bg'));
+                let lowest = Infinity;
+                for (const word of words) {
+                    const el = document.querySelector<HTMLElement>(word)!;
+                    const style = getComputedStyle(el),
+                        ink0 = rgb(style.color);
+                    const text = luminance(ink0),
+                        // a letter's pixel differs from the page colour by at least half as much as the text colour does
+                        half = ink0.reduce((sum, c, k) => sum + Math.abs(c - bg[k]!), 0) / 2,
+                        d = Math.max(
+                            2,
+                            Math.floor((word.includes('display') ? 0.04 : 0.08) * parseFloat(style.fontSize))
+                        );
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    for (const r of range.getClientRects()) {
+                        // The line box, and around it the band the letters' neighbourhood can reach
+                        const [left, top, right, bottom] = [r.left, r.top, r.right, r.bottom].map(Math.round) as [
+                            number,
+                            number,
+                            number,
+                            number
+                        ];
+                        const x0 = Math.max(0, left - d),
+                            y0 = Math.max(0, top - d),
+                            w = Math.min(W, right + d) - x0,
+                            h = Math.min(H, bottom + d) - y0;
+                        const seen = new Uint8Array(w * h);
+                        for (let y = Math.max(0, top); y < Math.min(H, bottom); y++)
+                            for (let x = Math.max(0, left); x < Math.min(W, right); x++) {
+                                const i = (y * W + x) * 4;
+                                if (!near) seen[(y - y0) * w + x - x0] = 1;
+                                else if (
+                                    Math.abs(ink!.data[i]! - bg[0]!) +
+                                        Math.abs(ink!.data[i + 1]! - bg[1]!) +
+                                        Math.abs(ink!.data[i + 2]! - bg[2]!) >
+                                    half
+                                )
+                                    for (let dy = -d; dy <= d; dy++)
+                                        for (let dx = -d; dx <= d; dx++) {
+                                            const [sx, sy] = [x + dx - x0, y + dy - y0];
+                                            if (dx * dx + dy * dy <= d * d && sx >= 0 && sy >= 0 && sx < w && sy < h)
+                                                seen[sy * w + sx] = 1;
+                                        }
+                            }
+                        seen.forEach((on, k) => {
+                            if (!on) return;
+                            const pixel = luminance(back!.data, ((y0 + Math.floor(k / w)) * W + x0 + (k % w)) * 4);
+                            lowest = Math.min(lowest, (Math.max(text, pixel) + 0.05) / (Math.min(text, pixel) + 0.05));
+                        });
+                    }
+                }
+                return lowest;
+            },
+            [[behind, letters], WORDS, nearLetters] as const
+        );
+        least = Math.min(least, weakest);
+    }
+    return least;
+}
 
 test.describe('hero with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });

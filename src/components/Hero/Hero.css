@@ -47,24 +47,78 @@
     will-change: transform;
 }
 
-/* A soft scrim of the page colour behind the words and the hint: the field stays alive around them, and no frame of it
-   (an orange flock under orange text) takes any of them under 4.5:1. Below 82% the worst frames fall under that */
-.hero-copy::before,
-.hero-hint::before {
-    --scrim: color-mix(in sRGB, var(--bg) 82%, transparent);
+/* The field never takes a word under 4.5:1, whatever crosses it (an orange flock under orange text). Phones: the words
+   fill the screen, so a soft scrim of the page colour sits behind them, above the pager's band; below 82% the worst
+   frames fall under 4.5:1 */
+@media (width <= 600px) {
+    .hero-copy::before {
+        --scrim: color-mix(in sRGB, var(--bg) 82%, transparent);
 
-    content: '';
-    position: absolute;
-    inset: 0 var(--gutter);
-    z-index: -1;
-    border-radius: 32px;
-    background: var(--scrim);
-    box-shadow: 0 0 32px 24px var(--scrim);
-    pointer-events: none;
+        content: '';
+        position: absolute;
+        inset: 0 var(--gutter) 64px;
+        z-index: -1;
+        border-radius: 32px;
+        background: var(--scrim);
+        box-shadow: 0 0 32px 24px var(--scrim);
+        pointer-events: none;
+    }
 }
 
-.hero-hint::before {
-    inset: 0;
+/* Wider screens: no panel but a halo of the page colour around the letters, so the field stays visible around and
+   between the lines. Copies of each letter, in place and shifted --halo in 16 directions and half as far in 8, lay a
+   solid band of that width around it; two glows soften its edge */
+@media (width > 600px) {
+    .hero .eyebrow,
+    .hero .display,
+    .hero .lede,
+    .hero .actions .link {
+        --halo: max(3px, 0.1em);
+        --glow: calc(var(--halo) * 2);
+
+        text-shadow:
+            0 0 var(--bg),
+            var(--halo) 0 var(--bg),
+            calc(var(--halo) * 0.924) calc(var(--halo) * 0.383) var(--bg),
+            calc(var(--halo) * 0.707) calc(var(--halo) * 0.707) var(--bg),
+            calc(var(--halo) * 0.383) calc(var(--halo) * 0.924) var(--bg),
+            0 var(--halo) var(--bg),
+            calc(var(--halo) * -0.383) calc(var(--halo) * 0.924) var(--bg),
+            calc(var(--halo) * -0.707) calc(var(--halo) * 0.707) var(--bg),
+            calc(var(--halo) * -0.924) calc(var(--halo) * 0.383) var(--bg),
+            calc(var(--halo) * -1) 0 var(--bg),
+            calc(var(--halo) * -0.924) calc(var(--halo) * -0.383) var(--bg),
+            calc(var(--halo) * -0.707) calc(var(--halo) * -0.707) var(--bg),
+            calc(var(--halo) * -0.383) calc(var(--halo) * -0.924) var(--bg),
+            0 calc(var(--halo) * -1) var(--bg),
+            calc(var(--halo) * 0.383) calc(var(--halo) * -0.924) var(--bg),
+            calc(var(--halo) * 0.707) calc(var(--halo) * -0.707) var(--bg),
+            calc(var(--halo) * 0.924) calc(var(--halo) * -0.383) var(--bg),
+            calc(var(--halo) * 0.5) 0 var(--bg),
+            calc(var(--halo) * 0.354) calc(var(--halo) * 0.354) var(--bg),
+            0 calc(var(--halo) * 0.5) var(--bg),
+            calc(var(--halo) * -0.354) calc(var(--halo) * 0.354) var(--bg),
+            calc(var(--halo) * -0.5) 0 var(--bg),
+            calc(var(--halo) * -0.354) calc(var(--halo) * -0.354) var(--bg),
+            0 calc(var(--halo) * -0.5) var(--bg),
+            calc(var(--halo) * 0.354) calc(var(--halo) * -0.354) var(--bg),
+            0 0 var(--glow) var(--bg),
+            0 0 calc(var(--glow) * 2) var(--bg);
+    }
+
+    /* The title's lines clip what they paint (they slide in from behind a mask), 0.047em under a descender: its halo
+       keeps to about that, so no edge of it shows */
+    .hero .display {
+        --halo: max(3px, 0.045em);
+        --glow: var(--halo);
+    }
+
+    /* Sideways the lines make room for it: the widest wording fills its line, and its first and last letters would
+       lose half their halo */
+    .hero .display .line {
+        margin-inline: -0.15em;
+        padding-inline: 0.15em;
+    }
 }
 
 /* The title's lines already slide in: the block around them does not also fade, so the words are never half-seen */
@@ -88,7 +142,10 @@
         transform 160ms var(--ease-out);
 }
 
+/* Its letters are too thin for a halo to cover what lies between them: a small scrim behind its one line instead */
 .hero-hint {
+    --scrim: color-mix(in sRGB, var(--bg) 82%, transparent);
+
     position: absolute;
     bottom: 40px;
     left: 0;
@@ -96,6 +153,10 @@
     z-index: 1;
     width: fit-content;
     margin: 0 auto;
+    padding-inline: 12px;
+    border-radius: 999px;
+    background: var(--scrim);
+    box-shadow: 0 0 8px 4px var(--scrim);
     color: var(--muted);
     font-size: 12px;
 }
@@ -283,10 +344,6 @@
 
     .hero-copy {
         padding-bottom: 64px;
-    }
-
-    .hero-copy::before {
-        bottom: 64px;
     }
 }
 
