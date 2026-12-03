@@ -229,11 +229,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← 404.html
 
 ## src/pages/project
-- **gallery.ts** (36) — Gallery on a project page: arrows, dots, arrow keys and a "2 / 4" counter.
+- **gallery.ts** (61) — How far a finger must travel sideways, in CSS pixels, before a swipe turns the gallery.
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (442) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (447) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (26) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery

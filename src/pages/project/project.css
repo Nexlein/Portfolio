@@ -80,6 +80,11 @@
     inset: 0;
 }
 
+/* A sideways swipe turns the gallery (gallery.ts); scrolling up or down and pinch zoom stay with the browser */
+.gallery-frame {
+    touch-action: pan-y pinch-zoom;
+}
+
 .gallery img {
     position: absolute;
     inset: 0;

@@ -74,6 +74,28 @@ test.describe('project page', () => {
         await expect(page.locator('.gallery-dots button').last()).toHaveAttribute('aria-current', 'true');
     });
 
+    test('a sideways swipe turns the gallery; scrolling, a short move or a mouse drag does not', async ({ page }) => {
+        await page.goto(`/projects/${gallery.id}.html`);
+        const frame = page.locator('#project-media .gallery-frame');
+        const active = page.locator('#project-media .gallery img.active');
+        await expect(frame).toHaveCSS('touch-action', /pan-y/); // the browser keeps vertical scrolling
+        const box = (await frame.boundingBox())!;
+        const swipe = async (dx: number, dy: number, pointerType = 'touch') => {
+            const at = { pointerId: 7, pointerType, isPrimary: true, bubbles: true };
+            const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+            await frame.dispatchEvent('pointerdown', { ...at, clientX: x, clientY: y });
+            await frame.dispatchEvent('pointerup', { ...at, clientX: x + dx, clientY: y + dy });
+        };
+        await swipe(-120, 12);
+        await expect(active).toHaveAttribute('data-idx', '1');
+        await swipe(120, -12);
+        await expect(active).toHaveAttribute('data-idx', '0');
+        await swipe(-60, 200); // a scroll
+        await swipe(-20, 0); // too short
+        await swipe(-120, 0, 'mouse');
+        await expect(active).toHaveAttribute('data-idx', '0');
+    });
+
     test('the gallery dots and counter read over a white picture', async ({ page, isMobile }) => {
         test.skip(isMobile, 'phones show the counter under the picture');
         await page.goto(`/projects/${gallery.id}.html`);
