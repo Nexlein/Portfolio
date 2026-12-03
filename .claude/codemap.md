@@ -95,7 +95,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Nav
 - **Nav.css** (239) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **Nav.ts** (163) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, and remembering...
+- **Nav.ts** (167) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, and remembering...
   - exports: initNav
   - → components/Nav/themes
   - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
@@ -103,10 +103,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: renderNav
   - → core/translate, components/Nav/themes
   - ← pages/content/render
-- **themes.ts** (9) — Themes offered in the nav picker.
-  - exports: THEMES, Theme
-  - ← components/Nav/Nav, components/Nav/render
-- tests: themes.test.ts
+- **themes.ts** (23) — Themes offered in the nav picker.
+  - exports: THEMES, Theme, THEME_COLORS, paintBar
+  - ← components/Nav/Nav, components/Nav/render, vite-plugins/shared-head
+- tests: bar.test.ts, themes.test.ts
 
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
@@ -296,5 +296,6 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **pages.ts** (261) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
   - exports: PageSpec, PAGES, NOT_FOUND, outputFile, renderPage, sitemap, sitePages
   - → data/projects, core/site, core/text, core/structured-data, core/translate, core/lang, pages/content/render, pages/project/render
-- **shared-head.ts** (76) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).
+- **shared-head.ts** (90) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).
   - exports: HEAD_SCRIPT, sharedHead
+  - → components/Nav/themes
