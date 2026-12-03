@@ -476,6 +476,24 @@ test.describe('project map', () => {
             .toBeGreaterThan(0.2);
     });
 
+    test("a card's glow follows its activation, which stays on the card (nothing inside it restyles)", async ({
+        page
+    }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // the loop writes nothing by itself
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const seen = await page.evaluate(() => {
+            const card = document.querySelector<HTMLElement>('.nm-card')!;
+            card.style.setProperty('--act', '0.8');
+            return {
+                ring: getComputedStyle(card, '::before').opacity,
+                inside: getComputedStyle(card.querySelector('.nm-head')!).getPropertyValue('--act').trim()
+            };
+        });
+        expect(seen).toEqual({ ring: '0.8', inside: '0' });
+    });
+
     test('reduced motion turned on mid-thought leaves no signal frozen on a synapse', async ({ page }) => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();

@@ -1,4 +1,13 @@
 /* The project map (see NeuralMap.ts). Positions come from JS as --x/--y; activation as --act. */
+
+/* A card's activation changes every frame while it glows: not inherited, it restyles the card and its glow ring
+   (::before takes it explicitly) instead of everything inside the card */
+@property --act {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
 .nm {
     position: relative;
     height: var(--map-h);
@@ -207,6 +216,8 @@
 /* (::before, because ::after is the similarity badge.) The glow of an active card is a fixed ring faded in with opacity: cheap to repaint, unlike a shadow whose
    size and colour change every frame. Blur is kept for the one open card only (a blur per card is costly). */
 .nm-card::before {
+    --act: inherit;
+
     content: '';
     position: absolute;
     inset: -1px;
