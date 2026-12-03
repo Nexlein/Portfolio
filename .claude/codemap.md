@@ -128,8 +128,8 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: bundle.test.ts, graph.test.ts, render.test.ts, scene.test.ts
 
 ## src/core
-- **analytics.ts** (18) — Vercel Web Analytics: cookie-free page views, enabled in the Vercel dashboard (Project → Analytics).
-  - exports: ANALYTICS_SCRIPT, initAnalytics
+- **analytics.ts** (43) — Vercel Web Analytics: cookie-free page views, enabled in the Vercel dashboard (Project → Analytics).
+  - exports: ANALYTICS_SCRIPT, OPT_OUT_KEY, analyticsOff, setAnalyticsOff, initAnalytics
   - ← pages/cv/cv, pages/home/home, pages/notfound/notfound, pages/project/project
 - **i18n.ts** (35) — The strings embedded in the page, or nothing (a page that needs none, a test).
   - exports: i18n
