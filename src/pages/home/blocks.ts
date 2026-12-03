@@ -12,7 +12,7 @@ import { stillAttrs } from '../../ui/video.ts';
 import { domainAxes } from '../../components/Charts/data.ts';
 import { numbers, pathChart } from '../../components/Charts/render.ts';
 import { monthName, thisMonth, yearOf } from '../../core/time.ts';
-import { firstSentence } from '../../core/text.ts';
+import { attr, firstSentence, typeset } from '../../core/text.ts';
 import { MAP_MAX, pickShown } from '../../components/NeuralMap/graph.ts';
 import { mapBoard } from '../../components/NeuralMap/render.ts';
 
@@ -37,10 +37,14 @@ export function featured(lang: Lang): string {
 
 /**
  * Every wording of the hero title's second line (it changes: rotateTitle in src/components/Hero/Hero.ts), stacked out
- * of sight, so the line keeps the room of the longest one at any width and the text below never moves.
+ * of sight, so the line keeps the room of the longest one at any width and the text below never moves. The wordings
+ * sit in attributes that CSS draws (`content: attr(data-room)`): they take room but are not text of the h1, so the
+ * heading's text, for crawlers and without CSS, stays the one wording shown. Spaced like the page (typeset).
  */
 export function heroTitleRoom(lang: Lang): string {
-    return ['title2', 'title2b', 'title2c'].map((k) => `<span>${t(lang, `hero.${k}`)}</span>`).join('');
+    return ['title2', 'title2b', 'title2c']
+        .map((k) => `<span data-room="${attr(typeset(lang, t(lang, `hero.${k}`)))}"></span>`)
+        .join('');
 }
 
 /** "17 projects. / One network." as two masked lines. */

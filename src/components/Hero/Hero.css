@@ -219,6 +219,11 @@
     visibility: hidden;
 }
 
+/* The wording itself, drawn from its attribute; "/ ''" keeps it out of what assistive tech reads */
+.hero .title-room > span::before {
+    content: attr(data-room) / '';
+}
+
 /* Under 384 px the title scales with the screen (46px at 384), so even the longest wording keeps to two lines there
    and the room kept for it adds no empty line */
 @media (width < 384px) {
