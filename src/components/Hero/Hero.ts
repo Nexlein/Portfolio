@@ -51,6 +51,8 @@ export function initHero(): void {
         stop = runSim(sim, canvas);
         field = canvas;
         dots.forEach((dot, k) => dot.setAttribute('aria-pressed', String(k === index)));
+        // Screen readers hear the hint when the visitor switches, not when the page loads: it turns live on a switch
+        if (swap) hint.setAttribute('aria-live', 'polite');
         hint.textContent = i18n.t(`home.hero.sims.${sim.id}.hint`);
     };
     initCue(hero);

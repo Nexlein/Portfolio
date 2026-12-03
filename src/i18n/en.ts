@@ -54,19 +54,19 @@ export const en = {
             sims: {
                 valueIteration: {
                     name: 'Value iteration',
-                    hint: 'Live value iteration. Your cursor is the reward. Click to place a wall.'
+                    hint: 'Live value iteration. Your pointer is the reward. Tap or click to place a wall.'
                 },
                 flocking: {
                     name: 'Flocking agents',
-                    hint: 'Live flocking agents. They chase your cursor. Click to scare them.'
+                    hint: 'Live flocking agents. They chase your pointer. Tap or click to scare them.'
                 },
                 descent: {
                     name: 'Gradient descent',
-                    hint: 'Live gradient descent. Your cursor is the minimum. Click to add a hill.'
+                    hint: 'Live gradient descent. Your pointer is the minimum. Tap or click to add a hill.'
                 },
                 neural: {
                     name: 'Neural network',
-                    hint: 'Live neural network. Your cursor fires neurons. Click to send a pulse.'
+                    hint: 'Live neural network. Your pointer fires neurons. Tap or click to send a pulse.'
                 }
             }
         },

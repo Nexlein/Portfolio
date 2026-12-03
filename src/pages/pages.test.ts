@@ -137,6 +137,18 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
     });
 });
 
+describe('home title', () => {
+    it.each(LANGS)(
+        'keeps only the wording shown as the h1 text in %s (the others take room from attributes)',
+        (lang) => {
+            const home = PAGES.find((p) => p.path === '/')!;
+            const text = render(home, lang).querySelector('h1')?.textContent ?? '';
+            expect(text).not.toContain(lookup(lang, 'home.hero.title2b'));
+            expect(text).not.toContain(lookup(lang, 'home.hero.title2c'));
+        }
+    );
+});
+
 describe('project pages', () => {
     it('exist for every project', () => {
         expect(PAGES.filter((p) => p.template === 'project.html').map((p) => p.path)).toEqual(
