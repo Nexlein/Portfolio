@@ -14,12 +14,15 @@ import { MAP_MAX, pickShown, type MapNode } from './graph.ts';
 
 const t = scoped('home');
 
+/** One element per tag, the separator in front of the next: the closed card shows only the tags that fit whole. */
+const tagsHtml = (tags: string[]) => tags.map((tag, i) => `<span>${i ? ' · ' : ''}${tag}</span>`).join('');
+
 /** A card link is named by its project's title alone; its sentence, period and skills describe it. */
 function cardHtml(p: ProjectEntry, lang: Lang): string {
     const id = `nm-${p.id}`;
     return `<a class="nm-card" href="${localizedPath(projectPath(p.id), lang)}" data-id="${p.id}" data-domain="${p.category}" aria-labelledby="${id}-title" aria-describedby="${id}-desc ${id}-meta">
 <span class="nm-head"><span class="nm-ico">${domainIcon(p.category)}</span>
-<span class="nm-txt"><strong id="${id}-title">${p.title}</strong><span class="mono">${p.tags.slice(0, 2).join(' · ')}</span></span></span>
+<span class="nm-txt"><strong id="${id}-title">${p.title}</strong><span class="mono nm-tags">${tagsHtml(p.tags.slice(0, 2))}</span></span></span>
 <span class="nm-more"><span class="nm-inner">
   <span class="nm-media"><img ${stillAttrs(p, '164px')} alt="" loading="lazy" /></span>
   <span class="nm-desc" id="${id}-desc">${firstSentence(p.description[lang])}</span>

@@ -107,7 +107,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: themes.test.ts
 
 ## src/components/NeuralMap
-- **NeuralMap.css** (441) — The project map (see NeuralMap.ts).
+- **NeuralMap.css** (451) — The project map (see NeuralMap.ts).
   - ← index.html
 - **NeuralMap.ts** (589) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
@@ -117,7 +117,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: ORBIT, MAP_MAX, CARD, NOW_BOX, MapNode, skillSet, similarity, neighbours, mds, Star, layout, fitFor, pickShown
   - → data/projects, data/skills
   - ← components/NeuralMap/NeuralMap, components/NeuralMap/render, components/NeuralMap/scene, pages/home/blocks, pages/project/render
-- **render.ts** (46) — The project map's board, rendered at build time in every language: the cards and "Now" wait in a <template> until the map is drawn (wide ...
+- **render.ts** (49) — The project map's board, rendered at build time in every language: the cards and "Now" wait in a <template> until the map is drawn (wide ...
   - exports: mapBoard
   - → data/profile, data/projects, core/translate, core/text, ui/icons, ui/video, components/NeuralMap/graph
   - ← pages/home/blocks

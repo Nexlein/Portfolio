@@ -241,6 +241,28 @@ test.describe('project map', () => {
         }
     });
 
+    test('a closed card shows its skill tags whole, never cut mid-word', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const lines = await page.locator('.nm-card .nm-txt .mono').evaluateAll((all) =>
+            all.map((line) => {
+                const box = line.getBoundingClientRect();
+                // The pieces of text on the visible line (the line itself when it holds plain text)
+                const parts = (line.children.length ? [...line.children] : [line]).filter(
+                    (part) => part.getBoundingClientRect().top < box.bottom - 1
+                );
+                const cut = parts.filter(
+                    (part) =>
+                        part.scrollWidth > part.clientWidth + 1 || part.getBoundingClientRect().right > box.right + 1
+                );
+                return { shown: parts.length, cut: cut.map((part) => part.textContent) };
+            })
+        );
+        expect(lines.flatMap((l) => l.cut)).toEqual([]);
+        expect(lines.every((l) => l.shown > 0)).toBe(true);
+    });
+
     test('after a resize in the list view, the map is laid out again for its new width', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto('/');

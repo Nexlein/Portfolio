@@ -235,10 +235,20 @@
     text-overflow: ellipsis;
 }
 
-.nm-txt .mono {
-    white-space: nowrap;
+/* Skills on a closed card: whole ones only. A tag that does not fit wraps to a second line, which is cut off, so the
+   card keeps its size (the layout counts on it); a first tag too long on its own would end in an ellipsis */
+.nm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    height: 1lh;
+    overflow: hidden;
+}
+
+.nm-tags > span {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: pre;
 }
 
 /* Height animates through a 0fr → 1fr grid row: no measuring, no jump */
