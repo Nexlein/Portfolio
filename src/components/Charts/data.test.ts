@@ -404,6 +404,24 @@ describe('the charts for a screen reader', () => {
     });
 });
 
+describe('labels over the plot', () => {
+    it('draws the months and the school years last, and cuts the curve where each school year is named', () => {
+        const points = skillSeries(PROJECTS, TODAY);
+        for (const lang of ['en', 'fr'] as const) {
+            const svg = pathSvg(lang, points, points[0].t, TODAY);
+            const [, labels = ''] = /<g class="labels">(.*?)<\/g><\/svg>$/s.exec(svg) ?? [];
+            const named = svg.match(/class="phase-label/g)?.length ?? 0;
+            expect(named).toBeGreaterThanOrEqual(3);
+            expect(labels.match(/class="phase-label/g)).toHaveLength(named); // every one, over the marks
+            expect(labels.match(/class="tick/g)?.length).toBe(svg.match(/class="tick/g)?.length);
+            expect(svg).toMatch(/<path class="line"[^>]* mask="url\(#path-gaps\)"/);
+            expect(/<mask id="path-gaps">(.*?)<\/mask>/s.exec(svg)?.[1]?.match(/class="phase-gap"/g)).toHaveLength(
+                named
+            );
+        }
+    });
+});
+
 describe('checkpoint names on the plot', () => {
     it('never share a row when a name starting at the left edge runs into the next one', () => {
         for (const date of CHECKPOINTS.map((c) => yearOf(c.date) + 5 / 12)) {

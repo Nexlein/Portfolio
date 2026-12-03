@@ -134,23 +134,25 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
     const phone = fewerTicks(axis, t0, now, PHONE_EM, 3.2),
         tablet = fewerTicks(axis, t0, now, TABLET_EM, 6.4);
     // The band of life along the bottom: before Epitech, then each school year (a label only where it fits)
-    const phases = phasesIn(t0, now)
-        .map((ph, i) => {
-            const x0 = x(ph.from),
-                x1 = x(ph.to),
-                mid = (x0 + x1) / 2,
-                room = x1 - x0;
-            const long = phaseLabel(lang, ph.year, ph.start),
-                short = phaseLabel(lang, ph.year, ph.start, true);
-            const text =
-                room > long.length * 7.5
-                    ? `<text class="phase-label" x="${f1(mid)}" y="${H - B - 6}">${long}</text>`
-                    : room > short.length * 7.5
-                      ? `<text class="phase-label" x="${f1(mid)}" y="${H - B - 6}">${short}</text>`
-                      : '';
-            return `<g class="phase${i % 2 ? ' odd' : ''}"><rect x="${f1(x0)}" y="${H - B - 18}" width="${f1(room)}" height="18" />${text}</g>`;
-        })
-        .join('');
+    const phases = phasesIn(t0, now).map((ph, i) => {
+        const x0 = x(ph.from),
+            x1 = x(ph.to),
+            room = x1 - x0,
+            odd = i % 2 ? ' odd' : '';
+        const long = phaseLabel(lang, ph.year, ph.start),
+            short = phaseLabel(lang, ph.year, ph.start, true);
+        const name = room > long.length * 7.5 ? long : room > short.length * 7.5 ? short : '';
+        const mid = f1((x0 + x1) / 2);
+        return {
+            band: `<g class="phase${odd}"><rect x="${f1(x0)}" y="${H - B - 18}" width="${f1(room)}" height="18" /></g>`,
+            // Where the curve stops across the band: the name's width in its own font size (0.64em a character with
+            // the letter spacing) and half a character on each side, centred by Charts.css
+            gap: name
+                ? `<rect class="phase-gap" x="${mid}" y="${H - B - 18}" width="${(name.length * 0.64 + 0.64).toFixed(2)}em" height="18" fill="black" />`
+                : '',
+            label: name ? `<text class="phase-label${odd}" x="${mid}" y="${H - B - 6}">${name}</text>` : ''
+        };
+    });
     // Checkpoint labels take the first free row; when none is free the checkpoint keeps a dot and a tooltip
     const rowsEnd = [-Infinity, -Infinity, -Infinity];
     const marks = CHECKPOINTS.filter((c) => yearOf(c.date) >= t0 - 1e-9 && yearOf(c.date) <= now)
@@ -170,15 +172,16 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
         })
         .join('');
     return `<svg class="path-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(lang, 'path.aria', { n: total })}">
-<defs><linearGradient id="path-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="stop-top" /><stop offset="1" class="stop-bottom" /></linearGradient></defs>
-<g class="grid">${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" /><text${ticks.length > 3 && i % 2 ? ' class="value-minor"' : ''} x="${W - R + 10}" y="${f1(y(v) + 4)}">${v}</text>`).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}"${lb.edge === 'last' ? ' dx="-0.5em"' : ''}>${lb.text}</text>`).join('')}</g>
+<defs><linearGradient id="path-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="stop-top" /><stop offset="1" class="stop-bottom" /></linearGradient><mask id="path-gaps"><rect width="${W}" height="${H}" fill="white" />${phases.map((ph) => ph.gap).join('')}</mask></defs>
+<g class="grid">${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" /><text${ticks.length > 3 && i % 2 ? ' class="value-minor"' : ''} x="${W - R + 10}" y="${f1(y(v) + 4)}">${v}</text>`).join('')}</g>
 <path class="area" d="${line}L${f1(x(now))} ${H - B}L${f1(x(t0))} ${H - B}Z" />
-<g class="phases">${phases}</g>
-<path class="line" pathLength="1" d="${line}" />
+<g class="phases">${phases.map((ph) => ph.band).join('')}</g>
+<path class="line" pathLength="1" d="${line}" mask="url(#path-gaps)" />
 <circle class="now" cx="${f1(x(now))}" cy="${f1(y(total))}" r="4.5" />
 <g class="cross" visibility="hidden"><line class="cross-x" y1="${T - 10}" y2="${H - B}" /><circle class="cross-dot" r="4.5" /></g>
 <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" />
-<g class="marks">${marks}</g></svg>`;
+<g class="marks">${marks}</g>
+<g class="labels">${phases.map((ph) => ph.label).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}"${lb.edge === 'last' ? ' dx="-0.5em"' : ''}>${lb.text}</text>`).join('')}</g></svg>`;
 }
 
 /** What a step is, in words: a checkpoint's name, "<project> started", or nothing (the start and end points). */

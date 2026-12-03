@@ -135,6 +135,46 @@ test.describe('charts', () => {
         expect(await tip.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
     });
 
+    test('the school years and the months stay clear of the curve and the checkpoints', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'sets its own widths');
+        for (const width of [1280, 768, 320]) {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('/');
+            await page.locator('.path-chart').scrollIntoViewIfNeeded();
+            const svg = page.locator('.path-svg');
+            const labels = await svg.evaluate((el) =>
+                [...el.querySelectorAll<SVGTextElement>('.phase-label, .tick')]
+                    .filter((t) => getComputedStyle(t).display !== 'none')
+                    .map((t) => {
+                        const css = getComputedStyle(t);
+                        const box = t.getBBox();
+                        const gap = [...el.querySelectorAll<SVGRectElement>('.phase-gap')].find(
+                            (g) => g.getAttribute('x') === t.getAttribute('x')
+                        );
+                        // A mask's shapes have no box on screen: their own, moved by their CSS translate (a percentage)
+                        const span = gap?.getBBox(),
+                            left = span
+                                ? span.x + (span.width * parseFloat(getComputedStyle(gap!).translate)) / 100
+                                : 0;
+                        return {
+                            text: t.textContent,
+                            phase: t.classList.contains('phase-label'),
+                            last: t.closest('g') === el.lastElementChild, // drawn over everything else
+                            halo: css.stroke !== 'none' && css.paintOrder.startsWith('stroke'),
+                            inGap: !!span && left <= box.x && box.x + box.width <= left + span.width
+                        };
+                    })
+            );
+            expect(labels.length).toBeGreaterThan(0);
+            for (const l of labels) {
+                expect(l.last, `${width} px ${l.text}`).toBe(true);
+                // A school year cuts the curve and keeps a halo; a month needs one only where it reaches into the plot
+                if (l.phase) expect([l.halo, l.inGap], `${width} px ${l.text}`).toEqual([true, true]);
+                if (width === 320) expect(l.halo, `${width} px ${l.text}`).toBe(true);
+            }
+        }
+    });
+
     test('on the narrowest phone and tablet the month labels keep apart, and clear of the values, in every range', async ({
         page,
         isMobile
@@ -154,7 +194,7 @@ test.describe('charts', () => {
             for (const range of ['1m', '6m', '1y', 'max']) {
                 const where = `${width} px ${path} ${range}`;
                 await chart.locator(`.path-range [data-range="${range}"]`).click();
-                const boxes = await chart.locator('.path-svg .grid text').evaluateAll((els) =>
+                const boxes = await chart.locator('.path-svg :is(.grid text, .tick)').evaluateAll((els) =>
                     els
                         .filter((el) => getComputedStyle(el).display !== 'none')
                         .map((el) => {
