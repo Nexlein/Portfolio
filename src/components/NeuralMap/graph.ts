@@ -27,8 +27,11 @@ export const skillSet = (p: MapNode) => new Set([...skillsOf(p.tags), `domain:${
 
 /** Jaccard similarity of two projects' skills, 0..1. */
 export function similarity(a: MapNode, b: MapNode): number {
-    const sa = skillSet(a),
-        sb = skillSet(b);
+    return jaccard(skillSet(a), skillSet(b));
+}
+
+/** Jaccard overlap of two sets of skills, 0..1. */
+function jaccard(sa: Set<string>, sb: Set<string>): number {
     const inter = [...sa].filter((t) => sb.has(t)).length;
     return inter / (sa.size + sb.size - inter);
 }
@@ -44,24 +47,31 @@ export function neighbours<P extends MapNode>(p: P, pool: P[]): { q: P; s: numbe
 
 /** Classical MDS: 2D coordinates whose distances approximate 1 - similarity. */
 export function mds(items: MapNode[]): [number, number][] {
+    return finish(mdsSteps(items));
+}
+
+/** `mds` a step at a time (see layoutSteps). */
+function* mdsSteps(items: MapNode[]): Generator<undefined, [number, number][]> {
     const n = items.length;
     // Every matrix below is n×n and every vector has n entries: an index taken from one stays inside the others
-    const d2 = items.map((a) => items.map((b) => (1 - similarity(a, b)) ** 2));
+    const sets = items.map(skillSet); // once per project, not once per pair
+    const d2 = sets.map((a) => sets.map((b) => (1 - jaccard(a, b)) ** 2));
     const rowMean = d2.map((r) => r.reduce((s, v) => s + v, 0) / n);
     const all = rowMean.reduce((s, v) => s + v, 0) / n;
     const B = d2.map((r, i) => r.map((v, j) => -0.5 * (v - rowMean[i]! - rowMean[j]! + all)));
-    const eig = (m: number[][]) => {
+    const eig = function* (m: number[][]) {
         let v = items.map((_, i) => Math.sin(i + 1));
         let val = 0;
         for (let it = 0; it < 200; it++) {
+            if (it % 25 === 0) yield;
             const w = m.map((r) => r.reduce((s, x, j) => s + x * v[j]!, 0));
             val = Math.hypot(...w) || 1;
             v = w.map((x) => x / val);
         }
         return { vec: v, val };
     };
-    const e1 = eig(B);
-    const e2 = eig(B.map((r, i) => r.map((x, j) => x - e1.val * e1.vec[i]! * e1.vec[j]!)));
+    const e1 = yield* eig(B);
+    const e2 = yield* eig(B.map((r, i) => r.map((x, j) => x - e1.val * e1.vec[i]! * e1.vec[j]!)));
     return items.map((_, i) => [e1.vec[i]! * Math.sqrt(e1.val), e2.vec[i]! * Math.sqrt(e2.val)]);
 }
 
@@ -77,17 +87,39 @@ export interface Star {
  * direction, periods sit on their orbit, then cards are nudged apart until none overlap.
  */
 export function layout(W: number, H: number, fit: { rx: number; ry: number }, items: MapNode[]): Star[] {
-    const coords = mds(items);
+    return finish(layoutSteps(W, H, fit, items));
+}
+
+/**
+ * `layout` a step at a time: it yields between rounds of nudging, so the map can spread the work over idle time
+ * (NeuralMap.ts), and returns the same places.
+ */
+export function* layoutSteps(
+    W: number,
+    H: number,
+    fit: { rx: number; ry: number },
+    items: MapNode[]
+): Generator<undefined, Star[]> {
+    const coords = yield* mdsSteps(items);
     // How much the similarity directions bend the even spread round the circle. Settling is a heuristic: when a crowded
     // board leaves cards overlapping or past the ellipse, a more even start usually settles cleanly, so try in turn
     let best: { stars: Star[]; cost: number } | undefined;
     for (const bend of BENDS) {
-        const stars = settle(W, H, fit, items, coords, bend);
+        yield;
+        const stars = yield* settle(W, H, fit, items, coords, bend);
         const cost = layoutCost(W, H, fit, stars);
         if (cost === 0) return stars;
         if (!best || cost < best.cost) best = { stars, cost };
     }
     return best!.stars;
+}
+
+/** Runs `steps` to the end at once, and returns what they return. */
+export function finish<T>(steps: Generator<unknown, T>): T {
+    for (;;) {
+        const step = steps.next();
+        if (step.done) return step.value;
+    }
 }
 
 const BENDS = [0.3, 0.2, 0.1, 0];
@@ -106,14 +138,14 @@ function layoutCost(W: number, H: number, fit: { rx: number; ry: number }, stars
     return cost;
 }
 
-function settle(
+function* settle(
     W: number,
     H: number,
     fit: { rx: number; ry: number },
     items: MapNode[],
     coords: [number, number][],
     bend: number
-): Star[] {
+): Generator<undefined, Star[]> {
     const cx = W / 2,
         cy = H / 2;
     // Spread directions round the full circle while keeping their order
@@ -162,6 +194,7 @@ function settle(
         else s.y += oy * Math.sign(dy || 1);
     };
     for (let pass = 0; pass < 240; pass++) {
+        yield;
         separate();
         for (const s of stars) {
             // Inside the ellipse, and clear of the "Now" block in the middle
@@ -178,6 +211,7 @@ function settle(
     const touching = () =>
         stars.some((a, i) => stars.slice(i + 1).some((b) => Math.abs(a.x - b.x) < w && Math.abs(a.y - b.y) < h));
     for (let pass = 0; pass < 400 && touching(); pass++) {
+        yield;
         separate();
         for (const s of stars) {
             s.x = Math.min(W - w / 2, Math.max(w / 2, s.x));

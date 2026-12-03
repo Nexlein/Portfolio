@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
-import { CARD, fitFor, layout, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
+import { CARD, fitFor, layout, layoutSteps, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
 
 /** The first real project. */
 const FIRST = PROJECTS[0]!;
@@ -100,6 +100,18 @@ describe('layout at every window width the map is shown at (900px and up; the bo
                 expect(s.y - CARD.h / 2).toBeGreaterThanOrEqual(-1);
                 expect(s.y + CARD.h / 2).toBeLessThanOrEqual(H + 1);
             }
+    });
+});
+
+describe('layout a step at a time', () => {
+    it('stops often along the way (the map spreads it over idle time) and ends with the same places', () => {
+        const fit = fitFor(1440, 846);
+        const steps = layoutSteps(1440, 846, fit, PROJECTS);
+        let stops = 0;
+        let step = steps.next();
+        for (; !step.done; step = steps.next()) stops++;
+        expect(stops).toBeGreaterThan(100);
+        expect(step.value).toEqual(layout(1440, 846, fit, PROJECTS));
     });
 });
 

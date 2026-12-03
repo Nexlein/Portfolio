@@ -251,6 +251,31 @@ test.describe('project map', () => {
         await expect.poll(where, { timeout: 4000 }).not.toBe(still);
     });
 
+    test('the map is prepared in idle time before it is in view, over several frames', async ({ page }) => {
+        // The frame count when the board lands, and when the drawing is done (its hidden neurons are in)
+        await page.addInitScript(() => {
+            const marks: { frames: number; board?: number; drawn?: number } = { frames: 0 };
+            Object.assign(window, { marks });
+            const tick = () => {
+                marks.frames++;
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            new MutationObserver(() => {
+                marks.board ??= document.querySelector('.map-host .nm') ? marks.frames : undefined;
+                marks.drawn ??= document.querySelector('.map-host .nm-neuron') ? marks.frames : undefined;
+            }).observe(document, { childList: true, subtree: true });
+        });
+        await page.goto('/'); // and no scrolling
+        const marks = () =>
+            page.evaluate(() => (window as unknown as { marks: { board?: number; drawn?: number } }).marks);
+        await expect.poll(async () => (await marks()).drawn, { timeout: 10_000 }).toBeDefined();
+        const { board, drawn } = await marks();
+        expect(drawn! - board!).toBeGreaterThanOrEqual(2); // no single task drew it all
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await expect(page.locator('.nm.booted')).toHaveCount(0); // it boots in once it is in view
+    });
+
     test('the map boots in with everything in place while the page is still scrolling', async ({ page }) => {
         await page.goto('/');
         // Scroll on toward the map, a little every frame, until it boots: its frames are held all along

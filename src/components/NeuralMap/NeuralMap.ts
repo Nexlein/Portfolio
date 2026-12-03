@@ -14,7 +14,7 @@ import { i18n } from '@/core/i18n';
 import { f1 } from '@/core/text';
 import { PERIODS } from '@/data/projects';
 import { prefersReducedMotion as reduced, reflow } from '@/ui/motion';
-import { CARD, fitFor, layout, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
+import { CARD, finish, fitFor, layoutSteps, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
     breeze,
     port,
@@ -57,6 +57,31 @@ const FRAME_MS = 30;
 
 /** How long the page stays still after a scroll before the map moves again (ms): longer than between wheel notches. */
 const SCROLL_REST_MS = 150;
+
+/** A step of the map's drawing: `'frame'` lets the browser draw what came before it ahead of the next step. */
+type Pause = 'frame' | undefined;
+
+/** Most the first drawing works at a stretch before it hands the main thread back (ms). */
+const SLICE_MS = 8;
+
+/**
+ * Runs `steps` a slice at a time: no task runs for long, so the page keeps scrolling and drawing its own frames while
+ * the map is drawn. Resolves once they are done.
+ */
+function unhurried(steps: Generator<Pause, void>): Promise<void> {
+    return new Promise((done) => {
+        const slice = () => {
+            const since = performance.now();
+            for (;;) {
+                const step = steps.next();
+                if (step.done) return done();
+                if (step.value === 'frame') return void requestAnimationFrame(() => setTimeout(slice));
+                if (performance.now() - since > SLICE_MS) return void setTimeout(slice);
+            }
+        };
+        slice();
+    });
+}
 
 const written = new WeakMap<Element, Record<string, string>>();
 /** Write an attribute, a --custom property or `translate` only when its value changed: most frames move nothing visible. */
@@ -126,11 +151,12 @@ export interface NeuralMap {
 }
 
 export function mountNeuralMap(host: HTMLElement): NeuralMap {
-    // The board waits in the page, rendered by the build in its language, with the layout's inputs (render.ts)
+    // The board waits in the page, rendered by the build in its language, with the layout's inputs (render.ts); it
+    // goes in with the first drawing
     const shown = JSON.parse(host.querySelector('.nm-data')!.textContent) as MapNode[];
-    host.replaceChildren(host.querySelector<HTMLTemplateElement>('.nm-board')!.content);
+    const board = host.querySelector<HTMLTemplateElement>('.nm-board')!.content;
 
-    const web = host.querySelector<HTMLElement>('.nm')!;
+    const web = board.querySelector<HTMLElement>('.nm')!;
     const group = (c: string) => web.querySelector(`.nm-${c}`)!;
     const layersG = group('layers'),
         wiresG = group('wires'),
@@ -148,13 +174,16 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         neurons: Neuron[] = [],
         wires: Wire[] = [],
         signals: Signal[] = [];
+    let size = ''; // what the map was last drawn for, `${W}x${H}`
+    let ready = false; // the first drawing is done
     const attn = Array.from({ length: 3 }, () => svg('line', 'nm-attn-line', attnG));
 
-    /** Synapses: each shown project to its 2 most similar shown ones. */
-    const wire = () => {
+    /** Synapses: each shown project to its 2 most similar shown ones (a step per project). */
+    const wire = function* (): Generator<Pause, void> {
         const byId = new Map(cards.map((c) => [c.star.p.id, c]));
         const seen = new Set<string>();
-        for (const c of cards)
+        for (const c of cards) {
+            yield;
             for (const { q, s } of neighbours(c.star.p, shown).slice(0, 2)) {
                 const key = c.star.p.id < q.id ? `${c.star.p.id}|${q.id}` : `${q.id}|${c.star.p.id}`;
                 if (seen.has(key)) continue;
@@ -182,11 +211,22 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                     geo: { p: c, q: b, c }
                 });
             }
+        }
     };
 
-    const build = () => {
+    /**
+     * Draw the map for its size. A generator: the first drawing runs a slice at a time in idle time, a `'frame'` step
+     * letting the browser draw what came before; a redraw runs it whole (`finish`).
+     */
+    const build = function* (): Generator<Pause, void> {
+        if (!web.isConnected) {
+            // First the board, cards and all (still hidden): the page can tell which domains the map has from here
+            host.replaceChildren(board);
+            yield 'frame';
+        }
         const W = web.clientWidth,
             H = web.clientHeight;
+        size = `${W}x${H}`;
         if (W < 400) return; // hidden: phones get the list
         reset();
         const cx = W / 2,
@@ -196,7 +236,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         syns = [];
         signals = [];
         attended = []; // they point at the cards about to be replaced
-        cards = layout(W, H, fit, shown).map((star) => ({
+        const stars = yield* layoutSteps(W, H, fit, shown);
+        cards = stars.map((star) => ({
             star,
             el: elOf(star.p),
             hold: false,
@@ -211,14 +252,24 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             timer: 0
         }));
 
-        // Period layers: a dotted ellipse each, labelled in its widest gap that no card (of any layer) covers
-        PERIODS.toReversed().forEach((period, ring) => {
+        yield;
+        // Period layers: a dotted ellipse each, labelled in its widest gap that no card (of any layer) covers. The
+        // labels are measured together, in one layout: a label's box then moves with it
+        const periods = PERIODS.toReversed();
+        const texts = periods.map((period) => {
+            const text = svg('text', 'nm-layer-label', labelsG);
+            text.textContent = i18n.t(`home.work.periods.${period}`);
+            return text;
+        });
+        const boxes = texts.map((text) => text.getBBox());
+        periods.forEach((period, ring) => {
             const r = ORBIT[period];
             const own = cards.filter((c) => c.star.p.year === period);
             const ang = own.map((c) => Math.atan2((c.y - cy) / fit.ry, (c.x - cx) / fit.rx));
-            const text = svg('text', 'nm-layer-label', labelsG);
-            text.textContent = i18n.t(`home.work.periods.${period}`);
-            const tw = text.getBBox().width + 16,
+            // texts and boxes have one entry per period
+            const text = texts[ring]!,
+                at = boxes[ring]!;
+            const tw = at.width + 16,
                 th = 20;
             const clear = (x: number, y: number) =>
                 cards.every((c) => Math.abs(c.x - x) >= (CARD.w + tw) / 2 || Math.abs(c.y - y) >= (CARD.h + th) / 2) &&
@@ -230,9 +281,11 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             e.setAttribute('rx', f1(fit.rx * r));
             e.setAttribute('ry', f1(fit.ry * r));
             e.style.setProperty('--d', `${100 + ring * 300}ms`);
-            text.setAttribute('x', f1(cx + Math.cos(mid) * fit.rx * r));
-            text.setAttribute('y', f1(cy + Math.sin(mid) * fit.ry * r + 3.5));
-            const box = text.getBBox(),
+            const x = f1(cx + Math.cos(mid) * fit.rx * r),
+                y = f1(cy + Math.sin(mid) * fit.ry * r + 3.5);
+            text.setAttribute('x', x);
+            text.setAttribute('y', y);
+            const box = { x: at.x + Number(x), y: at.y + Number(y), width: at.width, height: at.height },
                 plate = svg('rect', 'nm-layer-plate', labelsG);
             labelsG.insertBefore(plate, text);
             plate.setAttribute('x', f1(box.x - 8));
@@ -243,21 +296,28 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             for (const n of [text, plate]) n.style.setProperty('--d', `${250 + ring * 300}ms`);
             own.forEach((c, i) => (c.delay = 380 + ring * 300 + i * 45));
         });
+        yield;
         cards.forEach((c) => c.el.style.setProperty('--d', `${c.delay}ms`));
-        wire();
+        yield* wire();
+        yield 'frame';
 
         const spots = scatterNeurons({ x: cx, y: cy }, fit, cards);
+        yield;
         neurons = spots.map(({ x, y, delay }) => {
             const dot = svg('circle', 'nm-neuron', neuronsG);
             dot.style.setProperty('--d', `${delay}ms`);
             return { x0: x, y0: y, x, y, act: 0, dot };
         });
+        yield 'frame';
         // wireNeurons indexes spots, and neurons has one entry per spot
-        wires = wireNeurons(spots, cards).map(({ from, to }) => ({
+        const links = wireNeurons(spots, cards);
+        yield;
+        wires = links.map(({ from, to }) => ({
             n: neurons[from]!,
             m: typeof to === 'number' ? neurons[to]! : to,
             line: svg('line', 'nm-wire', wiresG)
         }));
+        yield 'frame';
 
         now.style.left = `${cx}px`;
         now.style.top = `${cy}px`;
@@ -283,16 +343,17 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         bootEnd = t + 2300;
         setTimeout(() => web.classList.remove('booting'), 2500);
     };
-    new IntersectionObserver(
-        ([e]) => {
-            if (!e) return;
-            visible = e.isIntersecting;
-            // Most of the map, or as much of it as a short window can hold
-            if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(clock);
-            wake();
-        },
-        { threshold: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] }
-    ).observe(web);
+    const watchView = () =>
+        new IntersectionObserver(
+            ([e]) => {
+                if (!e) return;
+                visible = e.isIntersecting;
+                // Most of the map, or as much of it as a short window can hold
+                if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(clock);
+                wake();
+            },
+            { threshold: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] }
+        ).observe(web);
     document.addEventListener('visibilitychange', () => wake());
     // While the page scrolls the map holds still: its frames would take time from the scroll's own
     let scrolling = 0; // the timer that ends the scroll, 0 when the page is still
@@ -614,38 +675,52 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     window.addEventListener('keydown', (e) => e.key === 'Escape' && opened && close(opened));
     document.addEventListener('pointerdown', (e) => opened && !opened.el.contains(e.target as Node) && close(opened));
 
-    build();
     let resizeTimer = 0;
-    let size = `${web.clientWidth}x${web.clientHeight}`;
     // The map's own box, not the window: it also changes when the map comes back from the list view (hidden there,
     // so a window resize meanwhile measured nothing and the cards would keep the old width's places)
-    new ResizeObserver(() => {
-        clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-            const next = `${web.clientWidth}x${web.clientHeight}`;
-            if (next === size) return; // e.g. a phone's address bar sliding away: nothing to redraw
-            size = next;
-            build();
-        }, 150);
-    }).observe(web);
+    const watchSize = () =>
+        new ResizeObserver(() => {
+            clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(() => {
+                const next = `${web.clientWidth}x${web.clientHeight}`;
+                if (next === size) return; // e.g. a phone's address bar sliding away: nothing to redraw
+                finish(build());
+            }, 150);
+        }).observe(web);
     function wake() {
         if (running) return;
         running = true;
         last = performance.now();
         requestAnimationFrame(frame);
     }
-    wake();
+
+    /** A domain asked for: its projects fire (with reduced motion, they glow at once). */
+    const light = (domain: string) => {
+        const t = clock;
+        nextThought = t + 4000;
+        cards
+            .filter((c) => c.star.p.category === domain)
+            .forEach((c, i) => (reduced() ? (c.act = 1) : spread(c, t + i * 140, 0.95, new Set())));
+    };
+
+    // The first drawing goes a slice at a time while the page goes on (it starts in idle time, before the map is in
+    // view: home.ts); the map comes to life once it is done
+    void unhurried(build()).then(() => {
+        ready = true;
+        watchView();
+        watchSize(); // its first call compares the size now with the one drawn for
+        // A card the keyboard reached meanwhile opens now, and a domain asked for meanwhile lights up
+        const focused = cards.find((c) => c.el === document.activeElement);
+        if (focused?.el.matches(':focus-visible')) open(focused);
+        if (filter) light(filter);
+        wake();
+    });
 
     return {
         query: (domain) => {
             filter = domain;
             applyFilter();
-            if (!domain) return;
-            const t = clock;
-            nextThought = t + 4000;
-            cards
-                .filter((c) => c.star.p.category === domain)
-                .forEach((c, i) => (reduced() ? (c.act = 1) : spread(c, t + i * 140, 0.95, new Set())));
+            if (domain && ready) light(domain);
         }
     };
 }
