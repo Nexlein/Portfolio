@@ -40,7 +40,8 @@ export const fr = {
         footer: {
             made: 'Fait avec du café, du temps et des tokens',
             email: 'E-mail',
-            source: 'Voir le code source'
+            source: 'Voir le code source',
+            legal: 'Mentions légales'
         }
     },
     home: {

@@ -52,7 +52,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Footer
 - **Footer.css** (41) — Room around the 13px links, so each is a 24px-plus touch target
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **render.ts** (19) — Site footer, rendered at build time (data-render="footer").
+- **render.ts** (20) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
   - → core/translate, core/site
   - ← pages/content/render
@@ -183,10 +183,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (271) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (272) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (271) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (272) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts

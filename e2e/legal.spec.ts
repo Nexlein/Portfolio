@@ -3,6 +3,22 @@ import { OPT_OUT_KEY } from '../src/core/analytics';
 import { en } from '../src/i18n/en';
 import { fr } from '../src/i18n/fr';
 
+// The footer of every page links to the legal notice in the page's language
+for (const [prefix, name] of [
+    ['', en.site.footer.legal],
+    ['/fr', fr.site.footer.legal]
+] as const)
+    test(`${prefix || '/'} pages link to the legal notice from their footer`, async ({ page }) => {
+        for (const path of ['/', '/projects/zappy.html', '/cv.html', '/404.html']) {
+            await page.goto(prefix + path);
+            const link = page.locator('footer').getByRole('link', { name, exact: true });
+            await expect(link, path).toBeVisible();
+            await expect(link, path).toHaveAttribute('href', `${prefix}/legal.html`);
+        }
+        await page.locator('footer').getByRole('link', { name, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`${prefix}/legal\\.html$`));
+    });
+
 for (const [path, words] of [
     ['/legal.html', en.legal],
     ['/fr/legal.html', fr.legal]

@@ -44,7 +44,7 @@ flowchart LR
 | 404                      | `404.html`     | `src/pages/notfound/notfound.ts` | any unknown URL       | `/fr/404.html`           |
 
 - One project page per entry in `src/data/projects.ts`. `project.html` itself is not published.
-- The legal page holds the switch that stops the audience measurement ([operations.md](operations.md#analytics-opt-out)).
+- The legal page holds the switch that stops the audience measurement ([operations.md](operations.md#analytics-opt-out)); the footer links to it on every page (`src/components/Footer/render.ts`).
 - The 404 is not in the sitemap and is `noindex`. Vercel serves the one English `404.html`; under `/fr/` the head script moves on to `/fr/404.html`.
 
 Redirects (`vercel.json`):
