@@ -35,6 +35,14 @@ export function featured(lang: Lang): string {
         .join('');
 }
 
+/**
+ * Every wording of the hero title's second line (it changes: rotateTitle in src/components/Hero/Hero.ts), stacked out
+ * of sight, so the line keeps the room of the longest one at any width and the text below never moves.
+ */
+export function heroTitleRoom(lang: Lang): string {
+    return ['title2', 'title2b', 'title2c'].map((k) => `<span>${t(lang, `hero.${k}`)}</span>`).join('');
+}
+
 /** "17 projects. / One network." as two masked lines. */
 export function workTitle(lang: Lang): string {
     return `<span class="line"><span>${t(lang, 'work.title1', { n: PROJECTS.length })}</span></span><span class="line"><span class="recede">${t(lang, 'work.title2')}</span></span>`;

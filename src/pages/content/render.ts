@@ -19,6 +19,7 @@ export const BLOCKS: Record<string, Block> = {
 
     // Home (src/pages/home/blocks.ts)
     availability: home.availability,
+    'hero-title-room': home.heroTitleRoom,
     featured: home.featured,
     'work-title': home.workTitle,
     'domain-query': home.domainQuery,

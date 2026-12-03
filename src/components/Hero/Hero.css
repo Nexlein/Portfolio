@@ -178,11 +178,20 @@
     translate: 0 105%;
 }
 
-/* On narrow screens the variants wrap differently: reserve two lines so the text below never jumps */
-@media (width <= 600px) {
-    .hero .line:nth-child(2) {
-        min-height: 2lh;
-    }
+/* Every wording of that line shares one cell, the others out of sight (.title-room): the line keeps the height of the
+   longest at any width, and the one shown, as wide as the line, stays centred in place, so nothing around it moves */
+.hero .line:nth-child(2),
+.hero .title-room {
+    display: grid;
+}
+
+.hero .title-room > span,
+.hero .line:nth-child(2) > span {
+    grid-area: 1 / 1;
+}
+
+.hero .title-room {
+    visibility: hidden;
 }
 
 /* A small chevron hints that the page continues; it fades out once the visitor scrolls (see initCue) */

@@ -167,6 +167,25 @@ test.describe('hero title', () => {
         await expect.poll(() => line.textContent(), { timeout: 12_000 }).not.toBe(first);
     });
 
+    test('changes wording without moving the text around it, on a narrow phone too', async ({ page }) => {
+        // At 320 px "Zero-downtime deploys." takes three lines where the first wording takes two
+        await page.setViewportSize({ width: 320, height: 568 });
+        await page.goto('/');
+        // Where the layout puts the lede, transforms (the intro's slide) left out
+        const lede = () =>
+            page.locator('.hero .lede').evaluate((el) => {
+                let top = 0;
+                for (let e: HTMLElement | null = el as HTMLElement; e; e = e.offsetParent as HTMLElement | null)
+                    top += e.offsetTop;
+                return top;
+            });
+        const before = await lede();
+        await expect(page.locator('.hero h1 [data-i18n="home.hero.title2"]')).toHaveText(en.home.hero.title2b, {
+            timeout: 12_000
+        });
+        expect(await lede()).toBe(before);
+    });
+
     test('screen readers keep the first wording while the line changes', async ({ page }) => {
         await page.goto('/');
         const shown = page.locator('.hero h1 [data-i18n="home.hero.title2"]');
