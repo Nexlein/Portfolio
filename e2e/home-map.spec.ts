@@ -225,6 +225,32 @@ test.describe('project map', () => {
             await expect.poll(() => lowestTextContrast(page)).toBeGreaterThanOrEqual(4.5);
         });
 
+    test('the map holds still while the page scrolls, and moves on once it stops', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        await page.evaluate(() => document.querySelector('.nm')!.scrollIntoView({ block: 'center' }));
+        const where = () =>
+            page
+                .locator('.nm-card')
+                .first()
+                .evaluate((el) => el.style.translate);
+        // A pixel up or down every 25 ms for a second: the drifting cards must not move meanwhile
+        const places = await page.evaluate(async () => {
+            const card = document.querySelector<HTMLElement>('.nm-card')!;
+            const seen = new Set<string>();
+            for (let i = 0; i < 40; i++) {
+                scrollBy(0, i % 2 ? 1 : -1);
+                await new Promise((done) => setTimeout(done, 25));
+                if (i >= 3) seen.add(card.style.translate); // from the third step: the scroll has started by then
+            }
+            return seen.size;
+        });
+        expect(places).toBe(1);
+        const still = await where();
+        await expect.poll(where, { timeout: 4000 }).not.toBe(still);
+    });
+
     test('a short window still draws the map', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 240 });
         await page.goto('/');

@@ -55,6 +55,9 @@ function unfoldedHeights(el: HTMLElement): Record<Dir, number> {
 /** The drifting map redraws about 30 times a second: every redraw restyles dozens of cards and hundreds of lines. */
 const FRAME_MS = 30;
 
+/** How long the page stays still after a scroll before the map moves again (ms): longer than between wheel notches. */
+const SCROLL_REST_MS = 150;
+
 const written = new WeakMap<Element, Record<string, string>>();
 /** Write an attribute, a --custom property or `translate` only when its value changed: most frames move nothing visible. */
 function put(el: Element, name: string, value: string): void {
@@ -261,6 +264,10 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         applyFilter();
     };
 
+    // The map's own time (ms): it runs only while the frame loop does, so after a pause (off screen, a scroll) the drift
+    // and the thoughts in flight go on from where they stopped
+    let clock = 0;
+
     // Boot once, the first time most of the map is on screen
     let visible = false,
         bootEnd = Infinity;
@@ -280,12 +287,25 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             if (!e) return;
             visible = e.isIntersecting;
             // Most of the map, or as much of it as a short window can hold
-            if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(performance.now());
+            if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(clock);
             wake();
         },
         { threshold: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] }
     ).observe(web);
     document.addEventListener('visibilitychange', () => wake());
+    // While the page scrolls the map holds still: its frames would take time from the scroll's own
+    let scrolling = 0; // the timer that ends the scroll, 0 when the page is still
+    addEventListener(
+        'scroll',
+        () => {
+            clearTimeout(scrolling);
+            scrolling = window.setTimeout(() => {
+                scrolling = 0;
+                wake();
+            }, SCROLL_REST_MS);
+        },
+        { passive: true }
+    );
 
     let pointer: Pt | null = null;
     web.addEventListener('pointermove', (e) => {
@@ -400,14 +420,15 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     let last = performance.now();
     let running = false; // a frame is queued
     const frame = (t: number) => {
-        // Scrolled away or tab hidden: stop asking for frames until `wake`
-        if (!web.isConnected || !visible || document.hidden) return void (running = false);
+        // Scrolled away, tab hidden or the page scrolling: stop asking for frames until `wake`
+        if (!web.isConnected || !visible || document.hidden || scrolling) return void (running = false);
         if (t - last < FRAME_MS) return void requestAnimationFrame(frame); // 30 fps is plenty for a slow drift
         const dt = Math.min(50, t - last);
+        clock += t - last;
         last = t;
         if (cards.length) {
             const calm = reduced(),
-                s = t / 1000;
+                s = clock / 1000;
             if (!calm) stepBodies(cards, syns, attended, pointer, dt, s);
             for (const c of cards) {
                 c.x = c.star.x + c.ox;
@@ -457,7 +478,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                 put(sy.pb, 'cx', f1(q.x));
                 put(sy.pb, 'cy', f1(q.y));
             }
-            if (!calm) signalStep(t);
+            if (!calm) signalStep(clock);
             else if (signals.length) {
                 // Reduced motion turned on mid-thought: nothing may stay frozen halfway along a synapse
                 for (const sg of signals) {
@@ -540,7 +561,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.el.classList.add('open');
         web.classList.add('focus');
         mark(c, true);
-        if (!reduced()) spread(c, performance.now() + 150, 0.75, new Set());
+        if (!reduced()) spread(c, clock + 150, 0.75, new Set());
     };
 
     // Hover intent is per card: moving from one card to the next must not cancel the first one's close
@@ -609,7 +630,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             filter = domain;
             applyFilter();
             if (!domain) return;
-            const t = performance.now();
+            const t = clock;
             nextThought = t + 4000;
             cards
                 .filter((c) => c.star.p.category === domain)
