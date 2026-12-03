@@ -78,5 +78,8 @@
     --max: 1080px;
     --gutter: 20px;
     --nav-h: 52px;
-    --map-h: max(760px, 94vh); /* the project map, and its placeholder on the home page */
+
+    /* The project map, and its placeholder on the home page: no taller than the window under the nav, and no shorter
+       than the smallest board its layout places every card on (graph.test.ts) */
+    --map-h: clamp(716px, 94vh, 100vh - var(--nav-h));
 }

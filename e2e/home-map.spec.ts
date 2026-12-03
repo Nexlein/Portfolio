@@ -2,6 +2,73 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { MAP_MAX } from '../src/components/NeuralMap/graph';
 import { PROJECTS } from '../src/data/projects';
+import { firstSentence } from '../src/core/text';
+
+/** `text` as a regular expression that matches it literally. */
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+type Rgba = readonly [number, number, number, number];
+
+/** `top` laid over `under` with `alpha`. */
+const over = (top: Rgba, under: Rgba, alpha: number): Rgba => [
+    top[0] * alpha + under[0] * (1 - alpha),
+    top[1] * alpha + under[1] * (1 - alpha),
+    top[2] * alpha + under[2] * (1 - alpha),
+    1
+];
+
+/** WCAG relative luminance of an sRGB colour (channels 0..255). */
+const luminance = (c: Rgba) =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => {
+        const v = c[i]! / 255;
+        return sum + k * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    }, 0);
+
+/**
+ * The lowest contrast of the map's text against what lies behind it (the page, a card's glass), each colour faded by
+ * the opacity of the element and its ancestors: cards (other than the open one), "Now" and the layers' labels.
+ */
+async function lowestTextContrast(page: Page): Promise<number> {
+    const { bg, texts } = await page.evaluate(() => {
+        const g = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+        // Any CSS colour (color-mix, oklab...) as sRGB bytes and an alpha
+        const rgba = (css: string) => {
+            g.clearRect(0, 0, 1, 1);
+            g.fillStyle = css;
+            g.fillRect(0, 0, 1, 1);
+            const [r = 0, gr = 0, b = 0, a = 0] = g.getImageData(0, 0, 1, 1).data;
+            return [r, gr, b, a / 255] as const;
+        };
+        const found = document.querySelectorAll<HTMLElement | SVGElement>(
+            '.nm-card:not(.open) .nm-txt > *, .nm-now :is(.nm-now-eyebrow, strong, .nm-now-focus, .mono), .nm-layer-label'
+        );
+        return {
+            bg: rgba(getComputedStyle(document.documentElement).getPropertyValue('--bg')),
+            texts: [...found].map((el) => {
+                const card = el.closest('.nm-card');
+                const style = getComputedStyle(el);
+                // Opacity multiplies down the tree: the text's own, and its card's (the glass behind it)
+                let opacity = 1,
+                    glassOpacity = 1;
+                for (let a: Element | null = el; a; a = a.parentElement) opacity *= Number(getComputedStyle(a).opacity);
+                for (let a = card; a; a = a.parentElement) glassOpacity *= Number(getComputedStyle(a).opacity);
+                return {
+                    ink: rgba(el instanceof SVGElement ? style.fill : style.color),
+                    opacity,
+                    glass: card ? rgba(getComputedStyle(card).backgroundColor) : null,
+                    glassOpacity
+                };
+            })
+        };
+    });
+    return Math.min(
+        ...texts.map(({ ink, opacity, glass, glassOpacity }) => {
+            const behind = glass ? over(glass, bg, glass[3] * glassOpacity) : bg;
+            const [a, b] = [luminance(over(ink, behind, ink[3] * opacity)), luminance(behind)];
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        })
+    );
+}
 
 /** The map has finished drawing itself in. */
 const mapDrawn = (page: Page) => expect(page.locator('.nm.booted:not(.booting)')).toHaveCount(1, { timeout: 10_000 });
@@ -15,6 +82,8 @@ test.describe('project map', () => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
         await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const label = await page.locator('#ask-label').textContent();
+        await expect(page.locator('.query')).toHaveAccessibleName(label!); // the label went with its group
         const chip = page.locator('.query button').first();
         const domain = await chip.getAttribute('data-domain');
         await chip.click();
@@ -138,12 +207,119 @@ test.describe('project map', () => {
         await expect.poll(where, { timeout: 4000 }).not.toBe(before);
     });
 
+    for (const theme of ['midnight', 'daylight'])
+        test(`${theme}: cards stepping back keep their text readable (WCAG AA, 4.5:1)`, async ({ page }) => {
+            await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.goto('/');
+            await page.locator('#work').scrollIntoViewIfNeeded();
+            await expect(page.locator('.nm.booted')).toHaveCount(1);
+            // A card in focus: the others and "Now" step back
+            await page.locator('.nm-card').first().focus();
+            await expect(page.locator('.nm')).toHaveClass(/focus/);
+            await expect.poll(() => lowestTextContrast(page)).toBeGreaterThanOrEqual(4.5);
+            await page.locator('.nm-card').first().blur();
+            // A domain asked for: the other projects dim
+            await page.locator('.query button').first().click();
+            await expect(page.locator('.nm-card.dim').first()).toBeAttached();
+            await expect.poll(() => lowestTextContrast(page)).toBeGreaterThanOrEqual(4.5);
+        });
+
+    test('the map holds still while the page scrolls, and moves on once it stops', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        await page.evaluate(() => document.querySelector('.nm')!.scrollIntoView({ block: 'center' }));
+        const where = () =>
+            page
+                .locator('.nm-card')
+                .first()
+                .evaluate((el) => el.style.translate);
+        // A pixel up or down every 25 ms for a second: the drifting cards must not move meanwhile
+        const places = await page.evaluate(async () => {
+            const card = document.querySelector<HTMLElement>('.nm-card')!;
+            const seen = new Set<string>();
+            for (let i = 0; i < 40; i++) {
+                scrollBy(0, i % 2 ? 1 : -1);
+                await new Promise((done) => setTimeout(done, 25));
+                if (i >= 3) seen.add(card.style.translate); // from the third step: the scroll has started by then
+            }
+            return seen.size;
+        });
+        expect(places).toBe(1);
+        const still = await where();
+        await expect.poll(where, { timeout: 4000 }).not.toBe(still);
+    });
+
+    test('the map is prepared in idle time before it is in view, over several frames', async ({ page }) => {
+        // The frame count when the board lands, and when the drawing is done (its hidden neurons are in)
+        await page.addInitScript(() => {
+            const marks: { frames: number; board?: number; drawn?: number } = { frames: 0 };
+            Object.assign(window, { marks });
+            const tick = () => {
+                marks.frames++;
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            new MutationObserver(() => {
+                marks.board ??= document.querySelector('.map-host .nm') ? marks.frames : undefined;
+                marks.drawn ??= document.querySelector('.map-host .nm-neuron') ? marks.frames : undefined;
+            }).observe(document, { childList: true, subtree: true });
+        });
+        await page.goto('/'); // and no scrolling
+        const marks = () =>
+            page.evaluate(() => (window as unknown as { marks: { board?: number; drawn?: number } }).marks);
+        await expect.poll(async () => (await marks()).drawn, { timeout: 10_000 }).toBeDefined();
+        const { board, drawn } = await marks();
+        expect(drawn! - board!).toBeGreaterThanOrEqual(2); // no single task drew it all
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await expect(page.locator('.nm.booted')).toHaveCount(0); // it boots in once it is in view
+    });
+
+    test('the map boots in with everything in place while the page is still scrolling', async ({ page }) => {
+        await page.goto('/');
+        // Scroll on toward the map, a little every frame, until it boots: its frames are held all along
+        const unplaced = await page.evaluate(async () => {
+            const host = document.querySelector('.map-host')!;
+            for (let i = 0; i < 600 && !document.querySelector('.nm.booted'); i++) {
+                scrollBy(0, Math.min(60, Math.max(10, host.getBoundingClientRect().top)));
+                await new Promise(requestAnimationFrame);
+            }
+            return [
+                ...document.querySelectorAll<HTMLElement>('.nm.booted .nm-card'),
+                ...document.querySelectorAll<SVGElement>('.nm.booted .nm-neuron')
+            ].filter((el) => !el.style.translate && !el.getAttribute('cx')).length;
+        });
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        expect(unplaced).toBe(0);
+    });
+
     test('a short window still draws the map', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 240 });
         await page.goto('/');
         await page.locator('.map-host').scrollIntoViewIfNeeded();
         await page.evaluate(() => document.querySelector('.map-host')!.scrollIntoView({ block: 'center' }));
         await expect(page.locator('.nm.booted')).toHaveCount(1);
+    });
+
+    test('the map fits in the window under the nav, as tall as the room kept for it', async ({ page }) => {
+        for (const [width, height] of [
+            [1024, 768],
+            [1280, 800],
+            [1440, 900]
+        ] as const) {
+            await page.setViewportSize({ width, height });
+            await page.goto('/');
+            const kept = await page.locator('.map-host').evaluate((el) => el.getBoundingClientRect().height);
+            await page.locator('#work').scrollIntoViewIfNeeded();
+            await expect(page.locator('.nm.booted')).toHaveCount(1);
+            const { map, room } = await page.evaluate(() => ({
+                map: document.querySelector('.nm')!.getBoundingClientRect().height,
+                room: innerHeight - document.querySelector('#nav')!.getBoundingClientRect().height
+            }));
+            expect(map, `${width}x${height}`).toBeLessThanOrEqual(room);
+            expect(map, `${width}x${height}: nothing jumps when the map is drawn`).toBe(kept);
+        }
     });
 
     test('a mouse click on a closed card follows the link at once', async ({ page }) => {
@@ -155,6 +331,37 @@ test.describe('project map', () => {
         const box = (await card.boundingBox())!;
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); // sooner than the hover could unfold it
         await expect(page).toHaveURL((url) => url.href.endsWith(href!));
+    });
+
+    test('an open card always fits inside the map', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // a card opens at once, with no unfolding to wait for
+        for (const [width, height] of [
+            [1024, 768],
+            [1440, 900],
+            [1920, 1080]
+        ] as const) {
+            await page.setViewportSize({ width, height });
+            await page.goto('/');
+            await page.locator('#work').scrollIntoViewIfNeeded();
+            await expect(page.locator('.nm.booted')).toHaveCount(1);
+            // Keyboard focus opens a card at once (no hover intent to wait for), blur closes it
+            const spilled = await page.evaluate(() => {
+                const map = document.querySelector('.nm')!.getBoundingClientRect();
+                const out: string[] = [];
+                for (const card of document.querySelectorAll<HTMLElement>('.nm-card')) {
+                    card.focus({ preventScroll: true });
+                    const r = card.getBoundingClientRect();
+                    if (!card.classList.contains('open')) out.push(`${card.dataset.id}: did not open`);
+                    else if (r.top < map.top || r.bottom > map.bottom || r.left < map.left || r.right > map.right)
+                        out.push(
+                            `${card.dataset.id}: ${Math.round(r.top - map.top)} to ${Math.round(r.bottom - map.top)}`
+                        );
+                    card.blur();
+                }
+                return out;
+            });
+            expect(spilled, `${width}x${height}, map ${height - 52}px tall at most`).toEqual([]);
+        }
     });
 
     test('a card unfolding upward still covers the whole closed card', async ({ page }) => {
@@ -219,6 +426,44 @@ test.describe('project map', () => {
         expect(badge.content).toMatch(/\d/);
     });
 
+    test('a card link is named by its project title alone; its sentence and skills describe it', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const cards = page.locator('.nm-card');
+        const ids = await cards.evaluateAll((all) => all.map((c) => (c as HTMLElement).dataset.id));
+        for (const [i, id] of ids.entries()) {
+            const p = PROJECTS.find((q) => q.id === id)!;
+            const skills = p.tags.slice(0, 4).join(' · ');
+            await expect(cards.nth(i)).toHaveAccessibleName(p.title);
+            await expect(cards.nth(i)).toHaveAccessibleDescription(
+                new RegExp(`^${escaped(firstSentence(p.description.en))} .+ · ${escaped(skills)}$`)
+            );
+        }
+    });
+
+    test('a closed card shows its skill tags whole, never cut mid-word', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const lines = await page.locator('.nm-card .nm-txt .mono').evaluateAll((all) =>
+            all.map((line) => {
+                const box = line.getBoundingClientRect();
+                // The pieces of text on the visible line (the line itself when it holds plain text)
+                const parts = (line.children.length ? [...line.children] : [line]).filter(
+                    (part) => part.getBoundingClientRect().top < box.bottom - 1
+                );
+                const cut = parts.filter(
+                    (part) =>
+                        part.scrollWidth > part.clientWidth + 1 || part.getBoundingClientRect().right > box.right + 1
+                );
+                return { shown: parts.length, cut: cut.map((part) => part.textContent) };
+            })
+        );
+        expect(lines.flatMap((l) => l.cut)).toEqual([]);
+        expect(lines.every((l) => l.shown > 0)).toBe(true);
+    });
+
     test('after a resize in the list view, the map is laid out again for its new width', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto('/');
@@ -272,6 +517,24 @@ test.describe('project map', () => {
                 Number(await aiCard.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--act')))
             )
             .toBeGreaterThan(0.2);
+    });
+
+    test("a card's glow follows its activation, which stays on the card (nothing inside it restyles)", async ({
+        page
+    }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // the loop writes nothing by itself
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const seen = await page.evaluate(() => {
+            const card = document.querySelector<HTMLElement>('.nm-card')!;
+            card.style.setProperty('--act', '0.8');
+            return {
+                ring: getComputedStyle(card, '::before').opacity,
+                inside: getComputedStyle(card.querySelector('.nm-head')!).getPropertyValue('--act').trim()
+            };
+        });
+        expect(seen).toEqual({ ring: '0.8', inside: '0' });
     });
 
     test('reduced motion turned on mid-thought leaves no signal frozen on a synapse', async ({ page }) => {
@@ -381,5 +644,11 @@ test.describe('on phones', () => {
         await link.scrollIntoViewIfNeeded();
         await link.click();
         await expect(page).toHaveURL(/\/projects\/.+\.html$/);
+    });
+
+    test('the domain buttons are hidden, and so is their screen-reader label', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.locator('.query')).toBeHidden();
+        await expect(page.locator('#ask-label')).toBeHidden();
     });
 });

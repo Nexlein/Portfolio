@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
+import { firstSentence } from '@/core/text';
 import { LANGS, localizedPath, type Lang } from '@/core/translate';
 import { NOW } from '@/data/profile';
 import { PROJECTS, projectPath, type ProjectEntry } from '@/data/projects';
@@ -17,6 +18,10 @@ function board(lang: Lang, projects: ProjectEntry[]) {
         nodes: JSON.parse(host.querySelector('.nm-data')!.textContent) as MapNode[]
     };
 }
+
+/** The texts of the elements `ids` (an aria-labelledby or aria-describedby value) inside `card`. */
+const textsOf = (card: Element, ids: string | null) =>
+    (ids ?? '').split(' ').map((id) => card.querySelector(`[id="${id}"]`)?.textContent);
 
 describe.each(LANGS)('the map board in %s', (lang) => {
     it('has one card per shown project, in order, linking to its page in this language', () => {
@@ -36,6 +41,17 @@ describe.each(LANGS)('the map board in %s', (lang) => {
             id: `p${k}`
         }));
         expect(board(lang, many).cards).toHaveLength(MAP_MAX);
+    });
+
+    it('names each card link by its title alone, and describes it with its sentence and skills', () => {
+        for (const card of board(lang, PROJECTS).cards) {
+            const p = PROJECTS.find((q) => q.id === card.dataset.id)!;
+            expect(textsOf(card, card.getAttribute('aria-labelledby'))).toEqual([p.title]);
+            const described = textsOf(card, card.getAttribute('aria-describedby'));
+            expect(described).toHaveLength(2);
+            expect(described[0]).toBe(firstSentence(p.description[lang]));
+            expect(described[1]).toContain(p.tags.slice(0, 4).join(' · '));
+        }
     });
 
     it('gives the layout only what it reads of each project', () => {
