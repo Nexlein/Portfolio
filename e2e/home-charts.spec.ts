@@ -28,6 +28,15 @@ test.describe('charts', () => {
         await expect(chart.locator('.path-tip')).toBeVisible();
     });
 
+    test("a screen reader gets the path chart's values as a table", async ({ page }) => {
+        await page.goto('/');
+        const table = page.getByRole('table', { name: 'Distinct skills at each step' });
+        await expect(table).toBeAttached();
+        expect(await table.getByRole('row').count()).toBeGreaterThan(3);
+        // Visually hidden (the chart shows the same values), by a wrapper: pages.spec.ts checks it widens no phone
+        await expect(page.locator('.sr-only:has(> table)')).toHaveCSS('position', 'absolute');
+    });
+
     test('Escape puts the tooltip and the crosshair away', async ({ page, isMobile }) => {
         test.skip(isMobile, 'needs a mouse');
         await page.goto('/');

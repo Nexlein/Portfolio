@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHECKPOINTS, EXPERIENCES } from '@/data/profile';
-import { thisMonth, yearOf } from '@/core/time';
+import { monthName, thisMonth, yearOf } from '@/core/time';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { skillsOf } from '@/data/skills';
 import { changeText, numbers, pathChart, pathSvg, phaseLabel } from './render';
@@ -386,6 +386,24 @@ describe('the charts for a screen reader', () => {
         const heat = /class="heat"[^>]*aria-label="([^"]+)"/.exec(html)![1];
         expect(languages).toMatch(/: \S+ \d/);
         expect(heat).toMatch(/: \S+.* \d/);
+    });
+
+    it('give the path chart its values as a table, every step with its month and count, in the page language', () => {
+        const steps = skillSeries(PROJECTS, TODAY).filter((p) => p.m);
+        for (const [lang, caption] of [
+            ['en', 'Distinct skills at each step'],
+            ['fr', 'Compétences distinctes à chaque étape']
+        ] as const) {
+            const html = pathChart(lang, PROJECTS, TODAY);
+            const table = /<div class="sr-only"><table>.*?<\/table><\/div>/s.exec(html)?.[0] ?? '';
+            expect(table).toContain(`<caption>${caption}</caption>`);
+            expect(html.indexOf('<table')).toBeLessThan(html.indexOf('<template')); // in the page, not a later range
+            const rows = [
+                ...table.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(\d+)<\/td><td>([^<]+)<\/td><\/tr>/g)
+            ];
+            expect(rows.map(([, month]) => month)).toEqual(steps.map((p) => monthName(p.t, lang)));
+            expect(rows.map(([, , n]) => Number(n))).toEqual(steps.map((p) => p.v));
+        }
     });
 
     it('give every range button its state and a spoken name from the build, Max pressed', () => {

@@ -124,6 +124,7 @@ export const en = {
             ranges: { '1m': '1M', '6m': '6M', '1y': '1Y', max: 'Max' },
             rangeNames: { '1m': '1 month', '6m': '6 months', '1y': '1 year', max: 'All time' },
             aria: 'Distinct skills over time: {n} today.',
+            table: { caption: 'Distinct skills at each step', month: 'Month', skills: 'Skills', step: 'Step' },
             skills: '{n} skills',
             shipped: '{p} started',
             prevStep: 'Previous step',

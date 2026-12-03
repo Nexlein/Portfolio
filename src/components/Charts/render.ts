@@ -191,6 +191,21 @@ function whatOf(lang: Lang, p: Point): string {
 }
 
 /**
+ * The values the tooltip shows, as a table for screen readers: every step's month, count and name, oldest first.
+ * Hidden by a wrapper: a table is never narrower than its content, so on itself .sr-only would widen a phone's page.
+ */
+function pathTable(lang: Lang, points: Point[]): string {
+    const head = (['month', 'skills', 'step'] as const)
+        .map((k) => `<th scope="col">${t(lang, `path.table.${k}`)}</th>`)
+        .join('');
+    const rows = points
+        .filter((p) => p.m) // the start and end points name no step
+        .map((p) => `<tr><th scope="row">${monthName(p.t, lang)}</th><td>${p.v}</td><td>${whatOf(lang, p)}</td></tr>`)
+        .join('');
+    return `<div class="sr-only"><table><caption>${t(lang, 'path.table.caption')}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/**
  * The path chart. The full range is drawn in the page; the other ranges wait in <template>s (rendered here too, so
  * switching is a swap, not a redraw), and the series the crosshair reads is embedded as JSON (PathData).
  */
@@ -228,7 +243,7 @@ export function pathChart(lang: Lang, projects: ProjectEntry[], now: number): st
     <div class="segmented path-range" role="group" aria-label="${t(lang, 'path.range')}">${RANGES.map((r) => `<button type="button" data-range="${r.id}" aria-pressed="${r === first}" aria-label="${t(lang, `path.rangeNames.${r.id}`)}">${t(lang, `path.ranges.${r.id}`)}</button>`).join('')}</div>
   </div>
   <div class="path-plot">${pathSvg(lang, points, points[0].t, now)}<div class="path-tip" aria-hidden="true" hidden></div></div>
-  ${later}<script type="application/json" class="path-data">${json}</script>
+  ${pathTable(lang, points)}${later}<script type="application/json" class="path-data">${json}</script>
 </div>`;
 }
 
