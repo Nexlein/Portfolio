@@ -21,6 +21,71 @@ function textEl(tag: string, text: string, className?: string): HTMLElement {
 /** How far (in chart units) the crosshair reaches for a checkpoint. */
 const SNAP = 14;
 
+const shown = (el: Element) => getComputedStyle(el).display !== 'none';
+const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize); // px: chart units inside the svg
+const drop = (...els: (Element | null | undefined)[]) => els.forEach((el) => el?.classList.add('unfit'));
+
+/**
+ * The build lays the plot's labels out from estimated text widths (render.ts), and text can come out wider than
+ * estimated (another engine, a fallback font, a minimum font size). This measures what is drawn, once the plot is on
+ * screen and whenever its size changes: a month label, school year or checkpoint name that would touch one drawn
+ * before it, leave its band or reach into the values is hidden (.unfit), and the curve's gap under each school year
+ * takes its name's measured width (.fitted) instead of the build's estimate.
+ */
+function fitLabels(svg: SVGSVGElement | null): void {
+    if (!svg?.isConnected) return;
+    svg.querySelectorAll('.unfit').forEach((el) => el.classList.remove('unfit'));
+    const frame = svg.getBoundingClientRect(),
+        k = frame.width / PATH.W;
+    if (!k) return;
+    /** An element's left and right edges, in chart units, transforms included. */
+    const span = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { l: (r.left - frame.left) / k, r: (r.right - frame.left) / k };
+    };
+
+    // School years: inside their band, or not at all. Labels and gaps come in the same order (render.ts)
+    const bands = [...svg.querySelectorAll('.phase rect')].map(span);
+    const gaps = svg.querySelectorAll<SVGRectElement>('.phase-gap');
+    svg.querySelectorAll<SVGTextElement>('.phase-label').forEach((label, i) => {
+        if (!shown(label)) return;
+        const { l, r } = span(label),
+            mid = (l + r) / 2;
+        const band = bands.find((b) => b.l <= mid && mid <= b.r);
+        if (!band || l < band.l || r > band.r) return drop(label, gaps[i]);
+        const pad = (r - l) / (label.textContent?.length || 1) / 2; // half a character on each side
+        gaps[i]?.setAttribute('x', f1(l - pad));
+        gaps[i]?.setAttribute('width', f1(r - l + 2 * pad));
+        gaps[i]?.classList.add('fitted');
+    });
+
+    // Checkpoint names, oldest first: apart from any name on their line, inside the picture. A hidden one takes its rule
+    const names: { y: number; size: number; l: number; r: number }[] = [];
+    for (const name of svg.querySelectorAll<SVGTextElement>('.mark text')) {
+        if (!shown(name)) continue;
+        const { l, r } = span(name),
+            y = Number(name.getAttribute('y')),
+            size = fontSize(name);
+        const clash = names.some(
+            (o) => Math.abs(o.y - y) < 1.2 * Math.max(size, o.size) && l < o.r + size / 2 && o.l < r + size / 2
+        );
+        if (clash || l < 0 || r > PATH.W) drop(name, name.previousElementSibling);
+        else names.push({ y, size, l, r });
+    }
+
+    // Month labels, left to right: half a character apart, and short of the values on the right
+    const values = [...svg.querySelectorAll('.grid text')].filter(shown).map(span);
+    const limit = Math.min(PATH.W, ...values.map((v) => v.l));
+    let end = -Infinity;
+    for (const tick of svg.querySelectorAll('.tick')) {
+        if (!shown(tick)) continue;
+        const { l, r } = span(tick),
+            room = fontSize(tick) / 2;
+        if (l < end + room || r > limit - room) drop(tick);
+        else end = r;
+    }
+}
+
 export function initPathChart(): void {
     const host = document.querySelector<HTMLElement>('.path-chart');
     const json = host?.querySelector('.path-data')?.textContent;
@@ -33,7 +98,9 @@ export function initPathChart(): void {
     // One plot per range: the page draws the first, the others come out of their <template> the first time
     const views = new Map<string, SVGSVGElement>([[pressed, plot.querySelector('svg')!]]);
     const bound = new WeakSet<SVGSVGElement>();
-    trackScale(plot, PATH.W); // every range's plot is drawn the same width
+    // Every range's plot is drawn the same width; its labels are measured again whenever their size changes
+    trackScale(plot, PATH.W, () => fitLabels(plot.querySelector('svg')));
+    void document.fonts.ready.then(() => fitLabels(plot.querySelector('svg'))); // the sizes the web fonts give
 
     const bind = (svg: SVGSVGElement, t0: number) => {
         if (bound.has(svg)) return;
@@ -123,6 +190,7 @@ export function initPathChart(): void {
             svg.querySelector('.cross')!.setAttribute('visibility', 'hidden');
             tip.hidden = true;
             plot.querySelector('svg')!.replaceWith(svg);
+            fitLabels(svg);
             host.classList.remove('drawn');
             reflow(host); // restart the draw-in
             host.classList.add('drawn');
