@@ -73,15 +73,24 @@ function fitLabels(svg: SVGSVGElement | null): void {
         else names.push({ y, size, l, r });
     }
 
-    // Month labels, left to right: half a character apart, and short of the values on the right
+    // Month labels, left to right: half a character apart, and short of the values on the right. The one at the very
+    // end (render.ts, .last) is moved by its x, in chart units: no engine-specific offset (an em dx, a CSS translate)
+    // to rely on. It stops half a character before its month, further left only if the values need it
     const values = [...svg.querySelectorAll('.grid text')].filter(shown).map(span);
     const limit = Math.min(PATH.W, ...values.map((v) => v.l));
     let end = -Infinity;
-    for (const tick of svg.querySelectorAll('.tick')) {
+    for (const tick of svg.querySelectorAll<SVGTextElement>('.tick')) {
         if (!shown(tick)) continue;
-        const { l, r } = span(tick),
-            room = fontSize(tick) / 2;
-        if (l < end + room || r > limit - room) drop(tick);
+        const room = fontSize(tick) / 2;
+        if (tick.classList.contains('last')) {
+            tick.dataset.x ??= tick.getAttribute('x') ?? '0'; // where the build put it, kept for the next measure
+            const at = Number(tick.dataset.x);
+            tick.setAttribute('x', f1(at - room));
+            const over = span(tick).r - (limit - room);
+            if (over > 0) tick.setAttribute('x', f1(at - room - over));
+        }
+        const { l, r } = span(tick);
+        if (l < end + room || r > limit - room + 0.1) drop(tick);
         else end = r;
     }
 }

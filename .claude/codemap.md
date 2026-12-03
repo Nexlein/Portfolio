@@ -28,9 +28,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → data/projects, ui/video
 
 ## src/components/Charts
-- **Charts.css** (867) — Path chart and the numbers deck.
+- **Charts.css** (866) — Path chart and the numbers deck.
   - ← index.html
-- **Charts.ts** (438) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
+- **Charts.ts** (447) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
   - → core/lang, core/text, core/time, ui/motion, ui/reveal, ui/svg-scale, components/Charts/series
   - ← pages/home/home

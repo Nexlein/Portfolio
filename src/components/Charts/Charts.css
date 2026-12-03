@@ -81,11 +81,10 @@
     text-anchor: start;
 }
 
-/* One at the very end stops half a character short of it, the values on the right keep their room (a CSS translate:
-   em in an SVG dx attribute is not read by every engine) */
+/* One at the very end reads up to it; the page script moves it half a character short (Charts.ts, fitLabels), so the
+   values on the right keep their room */
 .path-svg .tick.last {
     text-anchor: end;
-    translate: -0.5em 0;
 }
 
 /* Where the visitor was: a band along the bottom of the plot, one block per school year (before Epitech first) */

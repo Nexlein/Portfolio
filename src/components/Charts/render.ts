@@ -67,7 +67,7 @@ export function changeText(
 
 /**
  * A month label under the plot. One at the very start reads from there and one at the very end reads up to half a
- * character before it (Charts.css), so neither runs past the card or into the values on the right.
+ * character before it (Charts.ts moves it), so neither runs past the card or into the values on the right.
  */
 interface AxisLabel {
     tk: Tick;
