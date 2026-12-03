@@ -102,8 +102,9 @@
     stroke-opacity: 0.06;
 }
 
+/* The layers' labels are text: they keep their contrast while their ellipses fade */
 .nm.booted.focus :is(.nm-port:not(.hot), .nm-wire, .nm-neuron),
-.nm.booted.focus :is(.nm-layer, .nm-layer-label) {
+.nm.booted.focus .nm-layer {
     opacity: 0.3;
 }
 
@@ -162,7 +163,17 @@
     font-size: 0.88rem;
 }
 
-.nm.focus .nm-now {
+.nm-now-eyebrow,
+.nm-now strong {
+    transition: color 200ms;
+}
+
+/* Focus: "Now" steps back with its text muted, which still reads (fading the block did not), and its dot faded */
+.nm.focus :is(.nm-now-eyebrow, .nm-now strong) {
+    color: var(--muted);
+}
+
+.nm.focus .nm-now .nm-live {
     opacity: 0.35;
 }
 
@@ -216,6 +227,7 @@
     width: 32px;
     height: 32px;
     border-radius: 9px;
+    transition: opacity 600ms ease-out; /* a card stepping back fades it (see .focus below) */
 }
 
 .domain-icon {
@@ -233,6 +245,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color 600ms ease-out; /* a card stepping back mutes it (see .focus below) */
 }
 
 /* Skills on a closed card: whole ones only. A tag that does not fit wraps to a second line, which is cut off, so the
@@ -360,16 +373,31 @@
     transition:
         width 340ms var(--ease-out),
         border-color 200ms,
+        background-color 600ms ease-out,
         box-shadow 300ms var(--ease-out),
         opacity 600ms ease-out,
         scale 700ms var(--ease-out);
 }
 
 /* Focus: the cards away from the one in focus step back. A domain is asked for (see query): its projects stay lit,
-   the others dim until the filter is cleared */
+   the others dim until the filter is cleared. Only the graphics fade (glass, border, icon, glow); the title turns
+   muted, and the text keeps its contrast where fading the whole card did not */
 .nm.focus .nm-card:not(.open, .near),
 .nm.filtered .nm-card.dim:not(.open, .near) {
+    border-color: color-mix(in oklab, var(--ink) 6%, transparent);
+    background: color-mix(in sRGB, var(--surface) 54%, transparent);
+}
+
+:is(.nm.focus .nm-card:not(.open, .near), .nm.filtered .nm-card.dim:not(.open, .near))::before {
+    opacity: calc(var(--act) * 0.6);
+}
+
+:is(.nm.focus .nm-card:not(.open, .near), .nm.filtered .nm-card.dim:not(.open, .near)) .nm-ico {
     opacity: 0.6;
+}
+
+:is(.nm.focus .nm-card:not(.open, .near), .nm.filtered .nm-card.dim:not(.open, .near)) .nm-txt strong {
+    color: var(--muted);
 }
 
 .nm-card.near {
@@ -445,7 +473,11 @@
     .nm-card,
     .nm:not(.booting) .nm-card,
     .nm-more,
-    .nm-inner > * {
+    .nm-inner > *,
+    .nm-txt strong,
+    .nm-ico,
+    .nm-now-eyebrow,
+    .nm-now strong {
         transition: none;
     }
 }

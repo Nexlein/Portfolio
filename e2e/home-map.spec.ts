@@ -7,6 +7,69 @@ import { firstSentence } from '../src/core/text';
 /** `text` as a regular expression that matches it literally. */
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+type Rgba = readonly [number, number, number, number];
+
+/** `top` laid over `under` with `alpha`. */
+const over = (top: Rgba, under: Rgba, alpha: number): Rgba => [
+    top[0] * alpha + under[0] * (1 - alpha),
+    top[1] * alpha + under[1] * (1 - alpha),
+    top[2] * alpha + under[2] * (1 - alpha),
+    1
+];
+
+/** WCAG relative luminance of an sRGB colour (channels 0..255). */
+const luminance = (c: Rgba) =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => {
+        const v = c[i]! / 255;
+        return sum + k * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    }, 0);
+
+/**
+ * The lowest contrast of the map's text against what lies behind it (the page, a card's glass), each colour faded by
+ * the opacity of the element and its ancestors: cards (other than the open one), "Now" and the layers' labels.
+ */
+async function lowestTextContrast(page: Page): Promise<number> {
+    const { bg, texts } = await page.evaluate(() => {
+        const g = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+        // Any CSS colour (color-mix, oklab...) as sRGB bytes and an alpha
+        const rgba = (css: string) => {
+            g.clearRect(0, 0, 1, 1);
+            g.fillStyle = css;
+            g.fillRect(0, 0, 1, 1);
+            const [r = 0, gr = 0, b = 0, a = 0] = g.getImageData(0, 0, 1, 1).data;
+            return [r, gr, b, a / 255] as const;
+        };
+        const found = document.querySelectorAll<HTMLElement | SVGElement>(
+            '.nm-card:not(.open) .nm-txt > *, .nm-now :is(.nm-now-eyebrow, strong, .nm-now-focus, .mono), .nm-layer-label'
+        );
+        return {
+            bg: rgba(getComputedStyle(document.documentElement).getPropertyValue('--bg')),
+            texts: [...found].map((el) => {
+                const card = el.closest('.nm-card');
+                const style = getComputedStyle(el);
+                // Opacity multiplies down the tree: the text's own, and its card's (the glass behind it)
+                let opacity = 1,
+                    glassOpacity = 1;
+                for (let a: Element | null = el; a; a = a.parentElement) opacity *= Number(getComputedStyle(a).opacity);
+                for (let a = card; a; a = a.parentElement) glassOpacity *= Number(getComputedStyle(a).opacity);
+                return {
+                    ink: rgba(el instanceof SVGElement ? style.fill : style.color),
+                    opacity,
+                    glass: card ? rgba(getComputedStyle(card).backgroundColor) : null,
+                    glassOpacity
+                };
+            })
+        };
+    });
+    return Math.min(
+        ...texts.map(({ ink, opacity, glass, glassOpacity }) => {
+            const behind = glass ? over(glass, bg, glass[3] * glassOpacity) : bg;
+            const [a, b] = [luminance(over(ink, behind, ink[3] * opacity)), luminance(behind)];
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        })
+    );
+}
+
 /** The map has finished drawing itself in. */
 const mapDrawn = (page: Page) => expect(page.locator('.nm.booted:not(.booting)')).toHaveCount(1, { timeout: 10_000 });
 
@@ -143,6 +206,24 @@ test.describe('project map', () => {
         const before = await where();
         await expect.poll(where, { timeout: 4000 }).not.toBe(before);
     });
+
+    for (const theme of ['midnight', 'daylight'])
+        test(`${theme}: cards stepping back keep their text readable (WCAG AA, 4.5:1)`, async ({ page }) => {
+            await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.goto('/');
+            await page.locator('#work').scrollIntoViewIfNeeded();
+            await expect(page.locator('.nm.booted')).toHaveCount(1);
+            // A card in focus: the others and "Now" step back
+            await page.locator('.nm-card').first().focus();
+            await expect(page.locator('.nm')).toHaveClass(/focus/);
+            await expect.poll(() => lowestTextContrast(page)).toBeGreaterThanOrEqual(4.5);
+            await page.locator('.nm-card').first().blur();
+            // A domain asked for: the other projects dim
+            await page.locator('.query button').first().click();
+            await expect(page.locator('.nm-card.dim').first()).toBeAttached();
+            await expect.poll(() => lowestTextContrast(page)).toBeGreaterThanOrEqual(4.5);
+        });
 
     test('a short window still draws the map', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 240 });
