@@ -151,6 +151,15 @@ test.describe('hero', () => {
         expect(await marked()).toBe(true);
     });
 
+    test('the hint is spoken when the visitor switches simulation, not when the page loads', async ({ page }) => {
+        await page.goto('/');
+        const hint = page.locator('.hero-hint');
+        await expect(hint).not.toBeEmpty();
+        await expect(hint).not.toHaveAttribute('aria-live');
+        await page.locator('.hero-dot[aria-pressed="false"]').first().click();
+        await expect(hint).toHaveAttribute('aria-live', 'polite');
+    });
+
     for (const theme of ['midnight', 'daylight'])
         test(`every word keeps 4.5:1 over the brightest stroke of any simulation (${theme})`, async ({ page }) => {
             await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
