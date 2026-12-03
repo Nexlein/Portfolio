@@ -13,7 +13,7 @@
 import { i18n } from '@/core/i18n';
 import { f1 } from '@/core/text';
 import { PERIODS } from '@/data/projects';
-import { prefersReducedMotion as reduced } from '@/ui/motion';
+import { prefersReducedMotion as reduced, reflow } from '@/ui/motion';
 import { CARD, fitFor, layout, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
     breeze,
@@ -31,6 +31,26 @@ import {
 const SVG = 'http://www.w3.org/2000/svg';
 const OPEN_W = 330;
 const ATTN_REACH = 340;
+/** Room an open card keeps from the top and bottom of the map (px): its focus ring stays inside too. */
+const EDGE = 8;
+
+type Dir = 'up' | 'down';
+
+/**
+ * A card's height unfolded downward and upward (px): laid out open at once, without its transitions, then folded back
+ * before the caller unfolds it, so it still unfolds smoothly from the closed card.
+ */
+function unfoldedHeights(el: HTMLElement): Record<Dir, number> {
+    el.classList.add('open', 'nm-sizing');
+    el.dataset.dir = 'down';
+    const down = el.offsetHeight;
+    el.dataset.dir = 'up';
+    const up = el.offsetHeight;
+    el.classList.remove('open');
+    reflow(el); // closed again now: the unfolding that follows starts from here
+    el.classList.remove('nm-sizing');
+    return { down, up };
+}
 
 /** The drifting map redraws about 30 times a second: every redraw restyles dozens of cards and hundreds of lines. */
 const FRAME_MS = 30;
@@ -501,12 +521,22 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.hold = true;
         const W = web.clientWidth,
             H = web.clientHeight;
-        c.el.dataset.dir = c.star.y > H * 0.58 ? 'up' : 'down';
         // Unfolding upward keeps the closed card's bottom edge in place: with any gap, a pointer resting there
         // would leave the open card, close it, land on it again and loop
-        c.el.style.setProperty('--h0', `${c.el.offsetHeight}px`);
+        const h0 = c.el.offsetHeight;
+        c.el.style.setProperty('--h0', `${h0}px`);
         const overflow = Math.max(0, c.star.x + OPEN_W / 2 + 16 - W) - Math.max(0, OPEN_W / 2 + 16 - c.star.x);
         c.el.style.setProperty('--dx', `${-overflow}px`);
+        // Near the bottom it unfolds upward, unless the room is on the other side; where neither way fits whole (a
+        // short map), it slides in from that edge as little as needed, still over the closed card
+        const top = c.y - CARD.h / 2; // the closed card's top edge (the card is held where it is while open)
+        const tall = unfoldedHeights(c.el);
+        const spill = (dir: Dir) => (dir === 'down' ? top + tall.down - (H - EDGE) : EDGE - (top + h0 - tall.up));
+        const wanted: Dir = c.star.y > H * 0.58 ? 'up' : 'down',
+            other: Dir = wanted === 'up' ? 'down' : 'up';
+        const dir = spill(wanted) <= 0 || spill(wanted) <= spill(other) ? wanted : other;
+        c.el.dataset.dir = dir;
+        c.el.style.setProperty('--dy', `${dir === 'down' ? -Math.max(0, spill(dir)) : Math.max(0, spill(dir))}px`);
         c.el.classList.add('open');
         web.classList.add('focus');
         mark(c, true);

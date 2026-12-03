@@ -180,6 +180,7 @@
 /* ── Cards: a glass pill that unfolds in place ── */
 .nm-card {
     --dx: 0px;
+    --dy: 0px;
     --h0: 52px;
     --act: 0;
 
@@ -326,13 +327,13 @@
     box-shadow:
         0 0 0 4px color-mix(in sRGB, var(--signal) 14%, transparent),
         0 30px 60px rgb(0 0 0 / calc(var(--depth) * 115%));
-    transform: translate(calc(-50% + var(--dx)), -26px);
+    transform: translate(calc(-50% + var(--dx)), calc(var(--dy) - 26px));
 }
 
 /* Near the bottom, unfold upward: the title row stays under the cursor, and the bottom edge stays where the closed
-   card's was (--h0, its closed height) */
+   card's was (--h0, its closed height). --dx and --dy slide it back inside the map where it would spill (NeuralMap.ts) */
 .nm-card.open[data-dir='up'] {
-    transform: translate(calc(-50% + var(--dx)), calc(var(--h0) - 26px - 100%));
+    transform: translate(calc(-50% + var(--dx)), calc(var(--h0) - 26px - 100% + var(--dy)));
 }
 
 .nm-card.open[data-dir='up'] .nm-head {
@@ -377,6 +378,12 @@
         box-shadow 300ms var(--ease-out),
         opacity 600ms ease-out,
         scale 700ms var(--ease-out);
+}
+
+/* Measuring a card unfolded (unfoldedHeights in NeuralMap.ts): it opens and folds back at once, unseen */
+.nm .nm-card.nm-sizing,
+.nm .nm-card.nm-sizing * {
+    transition: none;
 }
 
 /* Focus: the cards away from the one in focus step back. A domain is asked for (see query): its projects stay lit,

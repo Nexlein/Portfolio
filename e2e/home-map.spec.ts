@@ -264,6 +264,37 @@ test.describe('project map', () => {
         await expect(page).toHaveURL((url) => url.href.endsWith(href!));
     });
 
+    test('an open card always fits inside the map', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // a card opens at once, with no unfolding to wait for
+        for (const [width, height] of [
+            [1024, 768],
+            [1440, 900],
+            [1920, 1080]
+        ] as const) {
+            await page.setViewportSize({ width, height });
+            await page.goto('/');
+            await page.locator('#work').scrollIntoViewIfNeeded();
+            await expect(page.locator('.nm.booted')).toHaveCount(1);
+            // Keyboard focus opens a card at once (no hover intent to wait for), blur closes it
+            const spilled = await page.evaluate(() => {
+                const map = document.querySelector('.nm')!.getBoundingClientRect();
+                const out: string[] = [];
+                for (const card of document.querySelectorAll<HTMLElement>('.nm-card')) {
+                    card.focus({ preventScroll: true });
+                    const r = card.getBoundingClientRect();
+                    if (!card.classList.contains('open')) out.push(`${card.dataset.id}: did not open`);
+                    else if (r.top < map.top || r.bottom > map.bottom || r.left < map.left || r.right > map.right)
+                        out.push(
+                            `${card.dataset.id}: ${Math.round(r.top - map.top)} to ${Math.round(r.bottom - map.top)}`
+                        );
+                    card.blur();
+                }
+                return out;
+            });
+            expect(spilled, `${width}x${height}, map ${height - 52}px tall at most`).toEqual([]);
+        }
+    });
+
     test('a card unfolding upward still covers the whole closed card', async ({ page }) => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
