@@ -187,27 +187,33 @@ test.describe('hero', () => {
         expect(on.fill).not.toBe(ground);
     });
 
-    for (const theme of ['midnight', 'daylight']) {
-        test(`on a phone, the scrim keeps every word at 4.5:1 over the brightest field (${theme})`, async ({
-            page
-        }) => {
-            await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
-            await page.setViewportSize({ width: 375, height: 667 });
-            await page.goto('/');
-            expect(await weakestContrast(page, false)).toBeGreaterThanOrEqual(4.5);
-        });
+    // These measure pixels, not the CSP: in WebKit, page.screenshot() applies a stylesheet the strict CSP refuses, so
+    // they run with it bypassed (every other test still fails on any CSP violation)
+    test.describe('contrast over the field', () => {
+        test.use({ bypassCSP: true });
 
-        test(`on a wide screen, the halo keeps every letter at 4.5:1 over the brightest field (${theme})`, async ({
-            page,
-            isMobile
-        }) => {
-            test.skip(isMobile, 'a phone keeps its size');
-            await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
-            await page.setViewportSize({ width: 1440, height: 900 });
-            await page.goto('/');
-            expect(await weakestContrast(page, true)).toBeGreaterThanOrEqual(4.5);
-        });
-    }
+        for (const theme of ['midnight', 'daylight']) {
+            test(`on a phone, the scrim keeps every word at 4.5:1 over the brightest field (${theme})`, async ({
+                page
+            }) => {
+                await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+                await page.setViewportSize({ width: 375, height: 667 });
+                await page.goto('/');
+                expect(await weakestContrast(page, false)).toBeGreaterThanOrEqual(4.5);
+            });
+
+            test(`on a wide screen, the halo keeps every letter at 4.5:1 over the brightest field (${theme})`, async ({
+                page,
+                isMobile
+            }) => {
+                test.skip(isMobile, 'a phone keeps its size');
+                await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+                await page.setViewportSize({ width: 1440, height: 900 });
+                await page.goto('/');
+                expect(await weakestContrast(page, true)).toBeGreaterThanOrEqual(4.5);
+            });
+        }
+    });
 
     test('old project links (/?project=id) open the project page', async ({ page }) => {
         await page.goto('/?project=arcade');
@@ -331,8 +337,7 @@ async function weakestContrast(page: Page, nearLetters: boolean): Promise<number
     // Two frames first, so the restyled words are painted again before the shot
     const shot = async () => {
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-        // caret: 'initial': hiding the caret injects a <style>, which the strict CSP refuses (WebKit reports it)
-        return (await page.screenshot({ scale: 'css', caret: 'initial' })).toString('base64');
+        return (await page.screenshot({ scale: 'css' })).toString('base64');
     };
     const field = page.locator('canvas.hero-field');
     // Every wording of the changing line in turn: the widest fills its line, and its ends are where a halo gets cut
