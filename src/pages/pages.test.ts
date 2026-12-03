@@ -55,6 +55,10 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             if (lang === 'fr') expect(text).not.toMatch(/ [;:!?%»]|« |\d \d{3}\b/);
         });
 
+        it('has one h1', () => {
+            expect(doc.querySelectorAll('h1')).toHaveLength(1);
+        });
+
         it('leaves no {slot} unfilled in what visitors read', () => {
             const html = doc.documentElement.cloneNode(true) as HTMLElement;
             html.querySelectorAll('script, template').forEach((el) => el.remove());
@@ -243,6 +247,35 @@ describe('the CV page', () => {
             expect(publicFiles).toContain(QR_CODE[lang]);
         }
     );
+});
+
+describe('the legal page', () => {
+    const page = PAGES.find((p) => p.path === '/legal.html')!;
+
+    it.each(LANGS)('in %s, names its publisher and links his email, host and regulator', (lang) => {
+        const doc = render(page, lang);
+        expect(doc.querySelector('h1')!.textContent).toBe(lookup(lang, 'legal.title'));
+        expect(doc.querySelectorAll('#main h2')).toHaveLength(5);
+        expect(doc.querySelectorAll('#main li')).toHaveLength(5);
+        const links = [...doc.querySelectorAll('#main p a')].map((a) => [a.getAttribute('href'), a.textContent]);
+        expect(links).toEqual([
+            [`mailto:${OWNER.email}`, OWNER.email],
+            ['https://vercel.com/contact', 'vercel.com/contact'],
+            ['https://www.cnil.fr/', 'cnil.fr']
+        ]);
+    });
+
+    it.each(LANGS)('in %s, keeps the measurement switch out of sight until its script runs', (lang) => {
+        const doc = render(page, lang);
+        const box = doc.getElementById('opt-out')!;
+        expect(box.hidden).toBe(true); // without JavaScript nothing is measured: nothing to refuse
+        expect(doc.getElementById('opt-out-status')!.getAttribute('role')).toBe('status');
+        for (const id of ['stop', 'resume', 'stopped']) {
+            const words = doc.getElementById(`opt-out-${id}`)!;
+            expect(words.hidden, id).toBe(true);
+            expect(words.textContent, id).not.toBe('');
+        }
+    });
 });
 
 describe('templates', () => {

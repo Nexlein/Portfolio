@@ -68,6 +68,7 @@ const fixedPage = (
 export const PAGES: PageSpec[] = [
     fixedPage('/', 'index.html', 'home', profilePage, true),
     fixedPage('/cv.html', 'cv.html', 'cv', cvPerson),
+    fixedPage('/legal.html', 'legal.html', 'legal'),
     ...PROJECTS.map((project): PageSpec => {
         const image = SITE + projectImage(project.id);
         return {

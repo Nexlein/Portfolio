@@ -1,5 +1,5 @@
 /**
- * Render the site's data into the pages at build time (home, CV, nav and footer everywhere).
+ * Render the site's data into the pages at build time (home, CV, legal page, nav and footer everywhere).
  * Templates mark where content goes with data-render="<block>"; entries are appended there.
  * Relative imports only: vite-plugins/pages.ts runs this from Node, without the '@/' alias.
  */
@@ -8,6 +8,7 @@ import { renderNav } from '../../components/Nav/render.ts';
 import { renderFooter } from '../../components/Footer/render.ts';
 import * as home from '../home/blocks.ts';
 import * as cv from '../cv/blocks.ts';
+import * as legal from '../legal/blocks.ts';
 
 /** `path` is the page being rendered, in the default language ('/', '/cv.html'). */
 type Block = (lang: Lang, path: string) => string;
@@ -41,7 +42,12 @@ export const BLOCKS: Record<string, Block> = {
     'cv-education': cv.education,
     'cv-certs': cv.certifications,
     'cv-qr': cv.qr,
-    ...cv.projectBlocks
+    ...cv.projectBlocks,
+
+    // Legal notice and privacy (src/pages/legal/blocks.ts)
+    'legal-publisher': legal.publisher,
+    'legal-hosting': legal.hosting,
+    'legal-rights': legal.rights
 };
 
 /** Append every [data-render] block of the page, in `lang`. Unknown blocks are an error, not a silent gap. */

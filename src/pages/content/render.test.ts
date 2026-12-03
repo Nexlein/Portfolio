@@ -70,6 +70,11 @@ describe('content blocks', () => {
             });
         });
 
+        it('links the footer to the legal notice in its language', () => {
+            const link = render('footer', lang).querySelector(`a[href="${localizedPath('/legal.html', lang)}"]`);
+            expect(link?.textContent).toBe(lookup(lang, 'site.footer.legal'));
+        });
+
         it('prints the QR code to the home page in the CV language', () => {
             const img = render('cv-qr', lang).querySelector('img')!;
             expect(img.getAttribute('src')).toBe(QR_CODE[lang]);
