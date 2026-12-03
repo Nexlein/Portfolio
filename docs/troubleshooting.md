@@ -58,6 +58,11 @@ One heading per symptom: cause, then fix.
 
 ## GitHub and Vercel
 
+### CodeQL fails with "advanced configurations cannot be processed when the default setup is enabled"
+
+- Cause: GitHub's CodeQL default setup was turned on again (Settings → Code security), and it refuses the results of `.github/workflows/codeql.yml`.
+- Fix: turn the default setup off; the workflow is the analysis ([ADR 0017](adr/0017-codeql-advanced-setup.md)).
+
 ### A PR into `main` waits for a check that never comes
 
 - Cause: a job was renamed, and the branch rule still expects the old `name:` ([checks.md](checks.md#ci)).
