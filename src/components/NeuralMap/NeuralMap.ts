@@ -261,6 +261,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
 
         now.style.left = `${cx}px`;
         now.style.top = `${cy}px`;
+        pose();
         applyFilter();
     };
 
@@ -417,6 +418,50 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         }
     };
 
+    /**
+     * Write where the cards, the hidden neurons, their wires and the synapses are: every frame, and once when the map
+     * is drawn (its frames may be held then, by a scroll, while it boots in).
+     */
+    const pose = () => {
+        for (const c of cards) {
+            c.x = c.star.x + c.ox;
+            c.y = c.star.y + c.oy;
+            put(c.el, 'translate', `${f1(c.x)}px ${f1(c.y)}px`);
+        }
+        for (const n of neurons) {
+            put(n.dot, 'cx', f1(n.x));
+            put(n.dot, 'cy', f1(n.y));
+            put(n.dot, 'r', f1(1.3 + n.act * 1.6));
+            put(n.dot, '--a', n.act.toFixed(2));
+        }
+        for (const w of wires) {
+            const m = w.m;
+            const end = 'star' in m ? port(m, w.n) : m;
+            put(w.line, 'x1', f1(w.n.x));
+            put(w.line, 'y1', f1(w.n.y));
+            put(w.line, 'x2', f1(end.x));
+            put(w.line, 'y2', f1(end.y));
+            put(w.line, '--a', Math.max(w.n.act, 'star' in m ? 0 : m.act).toFixed(2));
+        }
+        for (const sy of syns) {
+            const p = port(sy.a, sy.b),
+                q = port(sy.b, sy.a);
+            const dx = q.x - p.x,
+                dy = q.y - p.y,
+                len = Math.hypot(dx, dy) || 1;
+            const c = {
+                x: (p.x + q.x) / 2 - (dy / len) * len * sy.bend,
+                y: (p.y + q.y) / 2 + (dx / len) * len * sy.bend
+            };
+            sy.geo = { p, q, c };
+            put(sy.path, 'd', `M${f1(p.x)} ${f1(p.y)}Q${f1(c.x)} ${f1(c.y)} ${f1(q.x)} ${f1(q.y)}`);
+            put(sy.pa, 'cx', f1(p.x));
+            put(sy.pa, 'cy', f1(p.y));
+            put(sy.pb, 'cx', f1(q.x));
+            put(sy.pb, 'cy', f1(q.y));
+        }
+    };
+
     let last = performance.now();
     let running = false; // a frame is queued
     const frame = (t: number) => {
@@ -430,11 +475,6 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             const calm = reduced(),
                 s = clock / 1000;
             if (!calm) stepBodies(cards, syns, attended, pointer, dt, s);
-            for (const c of cards) {
-                c.x = c.star.x + c.ox;
-                c.y = c.star.y + c.oy;
-                put(c.el, 'translate', `${f1(c.x)}px ${f1(c.y)}px`);
-            }
             const decay = Math.exp(-dt / 650);
             for (const n of neurons) {
                 if (!calm) {
@@ -447,37 +487,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                     const d = Math.hypot(n.x - pointer.x, n.y - pointer.y);
                     if (d < 150) n.act = Math.max(n.act, (1 - d / 150) * 0.85);
                 }
-                put(n.dot, 'cx', f1(n.x));
-                put(n.dot, 'cy', f1(n.y));
-                put(n.dot, 'r', f1(1.3 + n.act * 1.6));
-                put(n.dot, '--a', n.act.toFixed(2));
             }
-            for (const w of wires) {
-                const m = w.m;
-                const end = 'star' in m ? port(m, w.n) : m;
-                put(w.line, 'x1', f1(w.n.x));
-                put(w.line, 'y1', f1(w.n.y));
-                put(w.line, 'x2', f1(end.x));
-                put(w.line, 'y2', f1(end.y));
-                put(w.line, '--a', Math.max(w.n.act, 'star' in m ? 0 : m.act).toFixed(2));
-            }
-            for (const sy of syns) {
-                const p = port(sy.a, sy.b),
-                    q = port(sy.b, sy.a);
-                const dx = q.x - p.x,
-                    dy = q.y - p.y,
-                    len = Math.hypot(dx, dy) || 1;
-                const c = {
-                    x: (p.x + q.x) / 2 - (dy / len) * len * sy.bend,
-                    y: (p.y + q.y) / 2 + (dx / len) * len * sy.bend
-                };
-                sy.geo = { p, q, c };
-                put(sy.path, 'd', `M${f1(p.x)} ${f1(p.y)}Q${f1(c.x)} ${f1(c.y)} ${f1(q.x)} ${f1(q.y)}`);
-                put(sy.pa, 'cx', f1(p.x));
-                put(sy.pa, 'cy', f1(p.y));
-                put(sy.pb, 'cx', f1(q.x));
-                put(sy.pb, 'cy', f1(q.y));
-            }
+            pose();
             if (!calm) signalStep(clock);
             else if (signals.length) {
                 // Reduced motion turned on mid-thought: nothing may stay frozen halfway along a synapse

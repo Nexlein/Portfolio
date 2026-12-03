@@ -251,6 +251,24 @@ test.describe('project map', () => {
         await expect.poll(where, { timeout: 4000 }).not.toBe(still);
     });
 
+    test('the map boots in with everything in place while the page is still scrolling', async ({ page }) => {
+        await page.goto('/');
+        // Scroll on toward the map, a little every frame, until it boots: its frames are held all along
+        const unplaced = await page.evaluate(async () => {
+            const host = document.querySelector('.map-host')!;
+            for (let i = 0; i < 600 && !document.querySelector('.nm.booted'); i++) {
+                scrollBy(0, Math.min(60, Math.max(10, host.getBoundingClientRect().top)));
+                await new Promise(requestAnimationFrame);
+            }
+            return [
+                ...document.querySelectorAll<HTMLElement>('.nm.booted .nm-card'),
+                ...document.querySelectorAll<SVGElement>('.nm.booted .nm-neuron')
+            ].filter((el) => !el.style.translate && !el.getAttribute('cx')).length;
+        });
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        expect(unplaced).toBe(0);
+    });
+
     test('a short window still draws the map', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 240 });
         await page.goto('/');
