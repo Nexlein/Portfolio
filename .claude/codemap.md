@@ -28,7 +28,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → data/projects, ui/video
 
 ## src/components/Charts
-- **Charts.css** (866) — Path chart and the numbers deck.
+- **Charts.css** (872) — Path chart and the numbers deck.
   - ← index.html
 - **Charts.ts** (447) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
@@ -38,7 +38,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: spelling, Point, Series, skillSeries, Range, RANGES, rangeStart, changeSince, EPITECH_START, Phase, phasesIn, Tick, timeTicks, yTicks, learnedSince, periodsIn, INFRA, OTHER, languageOf, languageBuckets, domainAxes, topSkills, newSkillsPerPeriod, distinctSkills
   - → data/profile, core/time, data/projects, data/skills, components/Charts/series
   - ← components/Charts/render, pages/home/blocks
-- **render.ts** (554) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
+- **render.ts** (563) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
   - exports: phaseLabel, changeText, pathSvg, pathChart, numbers
   - → data/profile, data/projects, core/text, core/time, core/translate, components/Charts/data, components/Charts/series
   - ← pages/home/blocks

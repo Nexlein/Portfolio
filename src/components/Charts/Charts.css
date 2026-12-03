@@ -742,8 +742,9 @@
     }
 }
 
-/* Names laid out for a tablet only (render.ts): the ones for wider screens would not fit there */
-.path-svg .tablet {
+/* Names laid out for a tablet only (render.ts): the ones for wider screens would not fit there. Likewise the years a
+   phone shows instead of months on a long range */
+.path-svg :is(.tablet, .phone) {
     display: none;
 }
 
@@ -814,6 +815,11 @@
     /* Too many labels for a phone: about three month labels stay (render.ts, fewerTicks), and every other value */
     .path-svg :is(.tick.wide, .value-minor) {
         display: none;
+    }
+
+    /* A range longer than about a year is named by its years here, not its months (render.ts) */
+    .path-svg .phone {
+        display: inline;
     }
 
     /* Labels this tall reach up into the plot: drawn over it (render.ts), on a halo of the card's colour */

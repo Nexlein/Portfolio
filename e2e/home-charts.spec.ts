@@ -326,7 +326,7 @@ test.describe('charts', () => {
                 await page.evaluate(() =>
                     document.styleSheets[0]!.insertRule('.path-svg text { letter-spacing: 0.1em !important }')
                 );
-                await expectLabelsApart(page, path, 1); // two may not both fit any more
+                await expectLabelsApart(page, path); // still two month or year labels at least
             });
 
     test('the numbers are a deck: one chart in front, the arrows and the index bring another one forward', async ({

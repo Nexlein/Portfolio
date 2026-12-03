@@ -183,17 +183,26 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
     const samples = pathSamples(points, t0, now, domain);
     const line = samples.map(([px, py], i) => `${i ? 'L' : 'M'}${f1(px)} ${f1(py)}`).join('');
     const ticks = yTicks(domain.lo, domain.hi);
-    const axis = timeTicks(t0, now).map((tk, i): AxisLabel => {
+    const axisLabel = (tk: Tick, text: string): AxisLabel => {
         const at = x(tk.t);
-        return {
-            tk,
-            x: at,
-            text: `${MONTHS[lang][tk.month]}${tk.month === 0 || i === 0 ? ` ${tk.year}` : ''}`,
-            edge: at < L + 40 ? 'first' : at > W - R - 40 ? 'last' : ''
-        };
-    });
-    const phone = fewerTicks(axis, t0, now, PHONE_EM, 3.2),
-        tablet = fewerTicks(axis, t0, now, TABLET_EM, 6.4);
+        return { tk, x: at, text, edge: at < L + 40 ? 'first' : at > W - R - 40 ? 'last' : '' };
+    };
+    const ticksOn = timeTicks(t0, now);
+    const axis = ticksOn.map((tk, i) =>
+        axisLabel(tk, `${MONTHS[lang][tk.month]}${tk.month === 0 || i === 0 ? ` ${tk.year}` : ''}`)
+    );
+    // On a range longer than about a year a phone names the years only, short enough for its width: the one the range
+    // starts in, then each January (Charts.css shows .phone there only)
+    const byYear =
+        now - t0 > 13 / 12
+            ? [
+                  { t: t0, month: Math.round(t0 * 12) % 12, year: Math.floor(t0 + 1e-9) },
+                  ...ticksOn.filter((tk) => tk.month === 0 && tk.t > t0 + 1e-6)
+              ].map((tk) => axisLabel(tk, String(tk.year)))
+            : [];
+    const phone = byYear.length ? new Set<AxisLabel>() : fewerTicks(axis, t0, now, PHONE_EM, 3.2),
+        tablet = fewerTicks(axis, t0, now, TABLET_EM, 6.4),
+        years = fewerTicks(byYear, t0, now, PHONE_EM, Infinity); // only their width keeps them apart
     // The band of life along the bottom: before Epitech, then each school year (a name only where it fits: a tablet
     // draws it bigger, so it may keep the short one there, or none; Charts.css shows .tablet and hides .wider there)
     const phases = phasesIn(t0, now).map((ph, i) => {
@@ -266,7 +275,7 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
 <g class="cross" visibility="hidden"><line class="cross-x" y1="${T - 10}" y2="${H - B}" /><circle class="cross-dot" r="4.5" /></g>
 <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" />
 <g class="marks">${marks}</g>
-<g class="labels">${phases.map((ph) => ph.label).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}">${lb.text}</text>`).join('')}</g></svg>`;
+<g class="labels">${phases.map((ph) => ph.label).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}">${lb.text}</text>`).join('')}${[...years].map((lb) => `<text class="tick phone${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}">${lb.text}</text>`).join('')}</g></svg>`;
 }
 
 /** What a step is, in words: a checkpoint's name, "<project> started", or nothing (the start and end points). */
