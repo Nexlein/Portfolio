@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthName, nearestMonth, thisMonth, yearOf } from './time';
+import { isoMonth, monthName, nearestMonth, thisMonth, yearOf } from './time';
 
 describe('dates', () => {
     it('reads a month as a fractional year (January is the year itself)', () => {
@@ -34,5 +34,13 @@ describe('dates', () => {
         expect(monthName(yearOf('2027-01') - 1e-7, 'en')).toBe('Jan 2027');
         expect(monthName(yearOf('2026-12') - 1e-7, 'en')).toBe('Dec 2026');
         expect(monthName(nearestMonth(2026.97), 'fr')).toBe('janv. 2027');
+    });
+});
+
+describe('isoMonth', () => {
+    it('is the UTC month as YYYY-MM, a valid partial ISO date', () => {
+        expect(isoMonth(new Date('2026-12-31T23:59:59Z'))).toBe('2026-12');
+        expect(isoMonth(new Date('2027-01-01T00:00:00Z'))).toBe('2027-01');
+        expect(isoMonth(new Date('2026-03-15T12:00:00+05:00'))).toBe('2026-03');
     });
 });
