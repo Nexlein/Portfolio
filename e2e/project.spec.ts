@@ -73,6 +73,28 @@ test.describe('project page', () => {
         await page.waitForLoadState('load');
     });
 
+    test('every project name fits a phone without breaking inside a word', async ({ page }) => {
+        for (const width of [320, 375, 390]) {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto(`/projects/${gallery.id}.html`);
+            for (const { title } of PROJECTS) {
+                const broken = await page.locator('h1').evaluate((h1, name) => {
+                    h1.textContent = name;
+                    const text = h1.firstChild!;
+                    let at = 0;
+                    return name.split(' ').filter((word) => {
+                        const range = document.createRange();
+                        range.setStart(text, at);
+                        range.setEnd(text, at + word.length);
+                        at += word.length + 1;
+                        return range.getClientRects().length > 1;
+                    });
+                }, title);
+                expect(broken, `${title} at ${width}px`).toEqual([]);
+            }
+        }
+    });
+
     test('connected projects lead to other project pages', async ({ page }) => {
         await page.goto(`/projects/${video.id}.html`);
         const card = page.locator('#project-related a').first();

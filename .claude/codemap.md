@@ -233,7 +233,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (346) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (349) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (26) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery

@@ -16,19 +16,22 @@
 .project-head {
     max-width: 820px;
     margin-top: clamp(40px, 8vh, 80px);
+    container-type: inline-size; /* the title sizes to this column */
 }
 
 .project-head .eyebrow {
     margin-bottom: 12px;
 }
 
+/* A one-word name as long as NanoTekSpice (6.6em wide) still fits a 320px screen: at 13cqi it fills 86% of the
+   column, room for Firefox, which sets text a little wider than Chromium */
 .project-title {
     margin: 0;
-    font-size: clamp(44px, 7vw, 88px);
+    font-size: min(clamp(44px, 7vw, 88px), 13cqi);
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1;
-    overflow-wrap: anywhere; /* a long compound name breaks instead of pushing the page sideways */
+    overflow-wrap: anywhere; /* last resort: a longer name breaks instead of pushing the page sideways */
 }
 
 .project-desc {
