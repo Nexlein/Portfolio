@@ -118,18 +118,22 @@
     cursor: pointer;
 }
 
+/* A ring per simulation; the running one is filled and larger, so it does not rely on colour alone */
 .hero-dot::before {
     content: '';
+    box-sizing: border-box;
     width: 7px;
     height: 7px;
+    border: 1.5px solid color-mix(in sRGB, var(--muted) 80%, transparent);
     border-radius: 50%;
-    background: color-mix(in sRGB, var(--muted) 80%, transparent);
     transition:
         background 200ms ease,
+        border-color 200ms ease,
         scale 200ms var(--ease-out);
 }
 
 .hero-dot[aria-pressed='true']::before {
+    border-color: var(--signal);
     background: var(--signal);
     scale: 1.45;
 }
@@ -163,8 +167,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .hero-dot:hover::before {
-        background: var(--muted);
+    .hero-dot:not([aria-pressed='true']):hover::before {
+        border-color: var(--muted);
     }
 
     .hero-pause:hover {
@@ -242,6 +246,19 @@
     /* Nothing moves, so nothing to pause; it comes back if the setting is turned off mid-visit */
     .hero-pause {
         display: none;
+    }
+}
+
+/* Forced colours (Windows contrast themes) would blank the dots: rings and fill in the system's own colours */
+@media (forced-colors: active) {
+    .hero-dot::before {
+        border-color: ButtonText;
+        forced-color-adjust: none;
+    }
+
+    .hero-dot[aria-pressed='true']::before {
+        border-color: Highlight;
+        background: Highlight;
     }
 }
 

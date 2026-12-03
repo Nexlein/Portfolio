@@ -160,6 +160,33 @@ test.describe('hero', () => {
         await expect(hint).toHaveAttribute('aria-live', 'polite');
     });
 
+    test('the running dot differs from the others by more than colour, in forced colours too', async ({ page }) => {
+        await page.goto('/');
+        const look = (pressed: boolean) =>
+            page
+                .locator(`.hero-dot[aria-pressed="${pressed}"]`)
+                .first()
+                .evaluate((dot) => {
+                    const mark = getComputedStyle(dot, '::before');
+                    return {
+                        fill: mark.backgroundColor,
+                        ring: parseFloat(mark.borderTopWidth),
+                        ink: mark.borderTopColor
+                    };
+                });
+        // A ring for the others, a filled (and larger) dot for the running one
+        expect((await look(false)).fill).toBe('rgba(0, 0, 0, 0)');
+        expect((await look(false)).ring).toBeGreaterThan(0);
+        expect((await look(true)).fill).not.toBe('rgba(0, 0, 0, 0)');
+        // Forced colours repaint the page in system colours: the dots must not take the page's own
+        await page.emulateMedia({ forcedColors: 'active' });
+        const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        const [off, on] = [await look(false), await look(true)];
+        expect(off.ring).toBeGreaterThan(0);
+        expect(off.ink).not.toBe(ground);
+        expect(on.fill).not.toBe(ground);
+    });
+
     for (const theme of ['midnight', 'daylight'])
         test(`every word keeps 4.5:1 over the brightest stroke of any simulation (${theme})`, async ({ page }) => {
             await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
