@@ -39,7 +39,7 @@ function mediaHtml(media: ProjectMedia, title: string, lang: Lang): string {
                         `<button type="button" data-idx="${i}" aria-label="${t(lang, 'image', { i: i + 1, n })}"${i ? '' : ' aria-current="true"'}></button>`
                 )
                 .join('');
-            return `<div class="gallery" role="group" aria-roledescription="carousel" aria-label="${t(lang, 'gallery')}">${images}
+            return `<div class="gallery" role="group" aria-roledescription="carousel" aria-label="${t(lang, 'gallery')}"><div class="gallery-frame">${images}</div>
 <button type="button" class="gallery-btn prev" aria-label="${t(lang, 'prev')}">${Icons.Prev}</button>
 <button type="button" class="gallery-btn next" aria-label="${t(lang, 'next')}">${Icons.Next}</button>
 <div class="gallery-dots">${dots}</div><p class="gallery-count mono" aria-live="polite">1 / ${n}</p></div>`;

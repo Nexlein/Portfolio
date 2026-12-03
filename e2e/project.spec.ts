@@ -1,8 +1,34 @@
+import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { PROJECTS } from '../src/data/projects';
 
 const video = PROJECTS.find((p) => p.media.type === 'video' && p.github)!;
 const gallery = PROJECTS.find((p) => p.media.type === 'gallery')!;
+const pictures = gallery.media.type === 'gallery' ? gallery.media.images.length : 0;
+
+/** A computed style of an element or one of its pseudo-elements. */
+const style = (el: Locator, prop: string, pseudo = '') =>
+    el.evaluate((node, [p, ps]) => getComputedStyle(node, ps || null).getPropertyValue(p!), [prop, pseudo]);
+
+/** The sRGB colour of CSS colours painted one over the other, bottom first (a canvas reads any colour syntax). */
+const paint = (page: Page, layers: string[]) =>
+    page.evaluate((colours) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        for (const c of colours) {
+            ctx.fillStyle = c;
+            ctx.fillRect(0, 0, 1, 1);
+        }
+        return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    }, layers);
+
+const linear = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+const luminance = ([r = 0, g = 0, b = 0]: number[]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+
+/** WCAG contrast ratio of two sRGB colours. */
+function contrast(a: number[], b: number[]): number {
+    const [hi = 0, lo = 0] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+}
 
 test.describe('project page', () => {
     test.describe(() => {
@@ -25,7 +51,6 @@ test.describe('project page', () => {
         const loaded: string[] = [];
         page.on('response', (r) => /\/projects\/[^/]+\/[^/]+\.webp$/.test(r.url()) && loaded.push(r.url()));
         await page.goto(`/projects/${gallery.id}.html`, { waitUntil: 'networkidle' });
-        const pictures = gallery.media.type === 'gallery' ? gallery.media.images.length : 0;
         const own = loaded.filter((u) => u.includes(`/projects/${gallery.id}/`));
         expect(own.length).toBeGreaterThan(0);
         expect(own.length).toBeLessThan(pictures); // not all of them at load
@@ -42,12 +67,57 @@ test.describe('project page', () => {
         await expect(active).toHaveAttribute('data-idx', '0');
         await page.locator('#project-media .next').click();
         await expect(active).toHaveAttribute('data-idx', '1');
-        await expect(count).toHaveText(`2 / ${gallery.media.type === 'gallery' ? gallery.media.images.length : 0}`);
+        await expect(count).toHaveText(`2 / ${pictures}`);
         await page.keyboard.press('ArrowLeft');
         await expect(active).toHaveAttribute('data-idx', '0');
         await page.locator('.gallery-dots button').last().click();
         await expect(page.locator('.gallery-dots button').last()).toHaveAttribute('aria-current', 'true');
     });
+
+    test('the gallery dots and counter read over a white picture', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'phones show the counter under the picture');
+        await page.goto(`/projects/${gallery.id}.html`);
+        const dots = page.locator('#project-media .gallery-dots');
+        const count = page.locator('#project-media .gallery-count');
+        const glass = await paint(page, ['#fff', await style(dots, 'background-color')]);
+        for (const dot of [dots.locator('button[aria-current]'), dots.locator('button:not([aria-current])').first()]) {
+            const ink = await paint(page, [
+                '#fff',
+                await style(dots, 'background-color'),
+                await style(dot, 'background-color', '::after')
+            ]);
+            expect(contrast(ink, glass)).toBeGreaterThanOrEqual(3); // WCAG 1.4.11
+        }
+        const behind = await paint(page, ['#fff', await style(count, 'background-color')]);
+        const text = await paint(page, ['#fff', await style(count, 'background-color'), await style(count, 'color')]);
+        expect(contrast(text, behind)).toBeGreaterThanOrEqual(4.5); // WCAG 1.4.3
+    });
+
+    for (const colorScheme of ['dark', 'light'] as const)
+        test(`on a phone the gallery controls sit under the picture (${colorScheme})`, async ({ page, isMobile }) => {
+            test.skip(!isMobile, 'a phone layout');
+            await page.emulateMedia({ colorScheme }); // the head script picks Daylight for a light system
+            await page.goto(`/projects/${gallery.id}.html`);
+            const frame = (await page.locator('#project-media .gallery-frame').boundingBox())!;
+            for (const sel of ['.gallery-dots', '.prev', '.next', '.gallery-count']) {
+                const box = (await page.locator(`#project-media ${sel}`).boundingBox())!;
+                expect(box.y, sel).toBeGreaterThanOrEqual(frame.y + frame.height);
+            }
+            const bodyBackground = await style(page.locator('body'), 'background-color');
+            const paintedGround = await paint(page, ['#fff', bodyBackground]);
+            /** Contrast of a colour on the page background. */
+            const ground = (colour: string) =>
+                paint(page, ['#fff', bodyBackground, colour]).then((ink) => contrast(ink, paintedGround));
+            const next = page.locator('#project-media .next');
+            const button = await paint(page, ['#fff', await style(next, 'background-color')]);
+            const icon = await paint(page, ['#fff', await style(next, 'background-color'), await style(next, 'color')]);
+            expect(contrast(icon, button)).toBeGreaterThanOrEqual(3);
+            expect(
+                await ground(await style(page.locator('#project-media .gallery-count'), 'color'))
+            ).toBeGreaterThanOrEqual(4.5);
+            for (const dot of await page.locator('.gallery-dots button').all())
+                expect(await ground(await style(dot, 'background-color', '::after'))).toBeGreaterThanOrEqual(3);
+        });
 
     test('the video shows a focus ring the frame does not clip', async ({ page }) => {
         await page.goto(`/projects/${video.id}.html`);
