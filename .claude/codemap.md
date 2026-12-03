@@ -48,7 +48,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: data.test.ts
 
 ## src/components/Footer
-- **Footer.css** (41) — Room around the 13px links, so each is a 24px-plus touch target
+- **Footer.css** (50) — Wrapped rows sit 16px apart, so the links' 44px targets meet without overlapping
   - ← 404.html, cv.html, index.html, project.html
 - **render.ts** (19) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
@@ -233,7 +233,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (478) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (493) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (26) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery

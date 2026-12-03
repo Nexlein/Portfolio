@@ -11,17 +11,26 @@
     font-size: 13px;
 }
 
+/* Wrapped rows sit 16px apart, so the links' 44px targets meet without overlapping */
 .footer nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 24px;
+    gap: 16px 24px;
 }
 
-/* Room around the 13px links, so each is a 24px-plus touch target */
+/* Room around the 13px links, so each is a 24px-plus link to the eye */
 .footer nav a {
+    position: relative;
     min-width: 24px;
     padding-block: 4px;
     text-align: center;
+}
+
+/* ...and a 44px target to the touch, reaching into the gaps without moving anything */
+.footer nav a::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px) -10px;
 }
 
 .footer-source {

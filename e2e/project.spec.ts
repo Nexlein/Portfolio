@@ -30,6 +30,22 @@ function contrast(a: number[], b: number[]): number {
     return (hi + 0.05) / (lo + 0.05);
 }
 
+/** Whether a touch this far from the element's centre still lands on it, up and down (and sideways when asked). */
+const reaches = (el: Locator, reach: number, sideways: boolean) =>
+    el.evaluate(
+        (node, [d, side]) => {
+            const r = node.getBoundingClientRect();
+            const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+            const points: [number, number][] = [
+                [x, y - d],
+                [x, y + d]
+            ];
+            if (side) points.push([x - d, y], [x + d, y]);
+            return points.every(([px, py]) => node.contains(document.elementFromPoint(px, py)));
+        },
+        [reach, sideways] as const
+    );
+
 test.describe('project page', () => {
     test.describe(() => {
         test.use({ playVideos: true }); // WebKit plays no video otherwise (playwright.config.ts)
@@ -140,6 +156,23 @@ test.describe('project page', () => {
             for (const dot of await page.locator('.gallery-dots button').all())
                 expect(await ground(await style(dot, 'background-color', '::after'))).toBeGreaterThanOrEqual(3);
         });
+
+    test('small links and the gallery controls take a 44px touch', async ({ page, isMobile }) => {
+        await page.goto(`/projects/${gallery.id}.html`);
+        const targets: [Locator, boolean][] = [
+            [page.locator('#project-back'), true],
+            ...(await page.locator('.footer nav a').all()).map((a) => [a, true] as [Locator, boolean]),
+            // The dots, side by side, reach up and down; the arrows are 44px already, over the picture or under it
+            ...(await page.locator('.gallery-dots button').all()).map((b) => [b, false] as [Locator, boolean]),
+            ...(isMobile ? [page.locator('#project-media .prev'), page.locator('#project-media .next')] : []).map(
+                (b) => [b, true] as [Locator, boolean]
+            )
+        ];
+        for (const [target, sideways] of targets) {
+            await target.scrollIntoViewIfNeeded();
+            expect(await reaches(target, 21, sideways), await target.innerText()).toBe(true);
+        }
+    });
 
     test('the video shows a focus ring the frame does not clip', async ({ page }) => {
         await page.goto(`/projects/${video.id}.html`);

@@ -4,12 +4,20 @@
 }
 
 .project-back {
+    position: relative;
     display: inline-flex;
     gap: 6px;
     padding-block: 2px;
     color: var(--muted);
     font-size: 14px;
     transition: color 160ms ease;
+}
+
+/* A 44px touch target around the small link, without moving anything */
+.project-back::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px) -8px;
 }
 
 /* ── Header: left-aligned, like a document ── */
@@ -150,8 +158,9 @@
     translate: -50% 0;
 }
 
-/* A 24px target around a small pill, like the numbers cards */
+/* A 24px pill to the eye, a 44px-tall target to the touch */
 .gallery-dots button {
+    position: relative;
     display: grid;
     place-items: center;
     min-width: 24px;
@@ -160,6 +169,12 @@
     border: 0;
     background: none;
     cursor: pointer;
+}
+
+.gallery-dots button::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px) 0;
 }
 
 .gallery-dots button::after {
