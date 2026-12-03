@@ -2,6 +2,10 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { MAP_MAX } from '../src/components/NeuralMap/graph';
 import { PROJECTS } from '../src/data/projects';
+import { firstSentence } from '../src/core/text';
+
+/** `text` as a regular expression that matches it literally. */
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The map has finished drawing itself in. */
 const mapDrawn = (page: Page) => expect(page.locator('.nm.booted:not(.booting)')).toHaveCount(1, { timeout: 10_000 });
@@ -219,6 +223,22 @@ test.describe('project map', () => {
         expect(badge.shadow).toBe('none');
         expect(badge.border).toBe('0px');
         expect(badge.content).toMatch(/\d/);
+    });
+
+    test('a card link is named by its project title alone; its sentence and skills describe it', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        const cards = page.locator('.nm-card');
+        const ids = await cards.evaluateAll((all) => all.map((c) => (c as HTMLElement).dataset.id));
+        for (const [i, id] of ids.entries()) {
+            const p = PROJECTS.find((q) => q.id === id)!;
+            const skills = p.tags.slice(0, 4).join(' · ');
+            await expect(cards.nth(i)).toHaveAccessibleName(p.title);
+            await expect(cards.nth(i)).toHaveAccessibleDescription(
+                new RegExp(`^${escaped(firstSentence(p.description.en))} .+ · ${escaped(skills)}$`)
+            );
+        }
     });
 
     test('after a resize in the list view, the map is laid out again for its new width', async ({ page }) => {
