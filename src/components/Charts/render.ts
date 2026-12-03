@@ -67,7 +67,7 @@ export function changeText(
 
 /**
  * A month label under the plot. One at the very start reads from there and one at the very end reads up to half a
- * character before it (Charts.css, `dx`), so neither runs past the card or into the values on the right.
+ * character before it (Charts.css), so neither runs past the card or into the values on the right.
  */
 interface AxisLabel {
     tk: Tick;
@@ -266,7 +266,7 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
 <g class="cross" visibility="hidden"><line class="cross-x" y1="${T - 10}" y2="${H - B}" /><circle class="cross-dot" r="4.5" /></g>
 <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" />
 <g class="marks">${marks}</g>
-<g class="labels">${phases.map((ph) => ph.label).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}"${lb.edge === 'last' ? ' dx="-0.5em"' : ''}>${lb.text}</text>`).join('')}</g></svg>`;
+<g class="labels">${phases.map((ph) => ph.label).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}">${lb.text}</text>`).join('')}</g></svg>`;
 }
 
 /** What a step is, in words: a checkpoint's name, "<project> started", or nothing (the start and end points). */
