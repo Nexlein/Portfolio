@@ -78,7 +78,7 @@ The path chart's ranges are `RANGES` in `src/components/Charts/data.ts`. Steps a
 ### Update the profile or the CV
 
 1. Edit `src/data/profile.ts`; city, school, email and links are `OWNER` in `src/core/site.ts`; interface words are in the dictionaries.
-2. `npm run media:brand` if availability, city, school or role changed: it redraws `public/og-image.png`, `og-image-fr.png`, `favicon.png` and `apple-touch-icon.png` from `NOW`, `OWNER`, `SITE` and the dictionaries. These files are committed outputs, not rebuilt on deploy.
+2. `npm run media:brand` if availability, city, school or role changed: it redraws `public/og-image.png`, `og-image-fr.png`, the icons (`favicon.png`, `icon-48.png`, `apple-touch-icon.png`, `icon-192.png`) and `favicon.ico` (the 32 and 48 PNGs in one file) from `NOW`, `OWNER`, `SITE` and the dictionaries. These files are committed outputs, not rebuilt on deploy.
 3. `npm run build`, then `npm run cv:pdf`: it fails if the CV no longer fits on one A4 page.
 
 ### Retire or rename a project
