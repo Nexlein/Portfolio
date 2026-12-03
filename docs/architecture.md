@@ -23,15 +23,15 @@ flowchart LR
     script["Page script<br/>src/pages/name/name.ts"] -. motion, interaction .-> browser
 ```
 
-| Step                                          | Where                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------ |
-| Facts, `{ en, fr }`                           | `src/data/` ([content.md](content.md))                                         |
-| Interface words                               | `src/i18n/{en,fr}.ts`                                                          |
-| Slots in templates                            | `data-render="<block>"`, `data-i18n="<key>"`                                   |
-| Block registry                                | `BLOCKS` in `src/pages/content/render.ts`                                      |
-| Page list (sitemap), the 404, head tags       | `PAGES`, `NOT_FOUND` and `renderPage` in `vite-plugins/pages.ts`               |
-| Tags every page shares (favicon, head script) | `vite-plugins/shared-head.ts`                                                  |
-| Dev server                                    | same plugin, renders every page in both languages and `sitemap.xml` on the fly |
+| Step                                                            | Where                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Facts, `{ en, fr }`                                             | `src/data/` ([content.md](content.md))                                         |
+| Interface words                                                 | `src/i18n/{en,fr}.ts`                                                          |
+| Slots in templates                                              | `data-render="<block>"`, `data-i18n="<key>"`                                   |
+| Block registry                                                  | `BLOCKS` in `src/pages/content/render.ts`                                      |
+| Page list (sitemap), the 404, head tags                         | `PAGES`, `NOT_FOUND` and `renderPage` in `vite-plugins/pages.ts`               |
+| Tags every page shares (icons, browser bar colour, head script) | `vite-plugins/shared-head.ts`                                                  |
+| Dev server                                                      | same plugin, renders every page in both languages and `sitemap.xml` on the fly |
 
 ## Pages
 
@@ -52,6 +52,7 @@ Redirects (`vercel.json`):
 | From                                                                         | To                            | Kind      |
 | ---------------------------------------------------------------------------- | ----------------------------- | --------- |
 | `/cv.pdf`, `/fr/cv.pdf`                                                      | the `cv` GitHub release files | temporary |
+| `/fr`                                                                        | `/fr/`, the canonical URL     | permanent |
 | `/availability.html`, `/fr/availability.html`                                | `/#contact`, `/fr/#contact`   | permanent |
 | retired project pages (the ids in the `/projects/:id(...)` rule, and `/fr/`) | `/#work`, `/fr/#work`         | permanent |
 
@@ -81,6 +82,8 @@ flowchart TD
 ```
 
 The same script applies the stored theme (else Daylight for a light system preference, else Midnight) and adds `html.js`.
+
+The browser bar colour (`theme-color`): two metas keyed on the system scheme, built from `THEME_COLORS` in `src/components/Nav/themes.ts`. Once the visitor has chosen a theme (stored at load, or picked in the nav), the nav script sets both metas to that theme's colour (`paintBar`). It is not in the head script, whose edits change the CSP hash.
 
 Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the parts scripts read (the `hero` and `work` parts of `home`, and `home.contact.copied`: `clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for is in those embedded strings, in both languages: write it as a literal, or add it to the test's list of built keys. It does not check which pages embed them (`strings`); a missing string shows as its key.
 
@@ -182,9 +185,9 @@ Rules for HTML and scripts:
 ### Add a theme
 
 1. Its `[data-theme='<id>']` block in `src/styles/tokens.css`, with the same custom properties as the others.
-2. Its id in `src/components/Nav/themes.ts`.
+2. Its id and its browser bar colour (its `--bg`) in `src/components/Nav/themes.ts`.
 3. Its name under `site.themes` in both dictionaries.
 
 The menu swatch is drawn from the token block.
 
-`src/components/Nav/themes.test.ts` checks the block, its properties, the id and both names.
+`src/components/Nav/themes.test.ts` checks the block, its properties, the id, the bar colour and both names.

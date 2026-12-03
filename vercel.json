@@ -2,6 +2,11 @@
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "redirects": [
         {
+            "source": "/fr",
+            "destination": "/fr/",
+            "permanent": true
+        },
+        {
             "source": "/cv.pdf",
             "destination": "https://github.com/Nexlein/Portfolio/releases/download/cv/Nielsen-Combe-Bracciale-CV-EN.pdf",
             "permanent": false
