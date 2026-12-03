@@ -4,7 +4,7 @@ import { thisMonth, yearOf } from '@/core/time';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { skillsOf } from '@/data/skills';
 import { changeText, numbers, pathChart, pathSvg, phaseLabel } from './render';
-import { schoolYear, valueAt, yDomain } from './series';
+import { PATH, schoolYear, valueAt, yDomain } from './series';
 import {
     distinctSkills,
     EPITECH_START,
@@ -334,6 +334,34 @@ describe('the axes of the path chart', () => {
         expect(year.lo).toBeLessThanOrEqual(valueAt(points, TODAY - 1));
         const flat = yDomain(skillSeries(PROJECTS, 2099), 2099 - 1);
         expect(flat.hi - flat.lo).toBeGreaterThan(0); // a window where nothing changed still has a height
+    });
+
+    it('keeps the month labels a phone or a tablet shows a character apart, and short of the values, at any date', () => {
+        // At 320 px a label is 53 chart units tall, at 601 px 24; a Plex Mono character is 0.6 of that (render.ts)
+        for (const [hidden, em] of [
+            ['wide', 53],
+            ['wider', 24]
+        ] as const)
+            for (const lang of ['en', 'fr'] as const)
+                for (let now = 2025; now < 2028; now += 1 / 12) {
+                    const points = skillSeries(PROJECTS, now);
+                    for (const r of RANGES) {
+                        const svg = pathSvg(lang, points, rangeStart(r, points, now), now);
+                        const spans = [...svg.matchAll(/<text class="tick([^"]*)" x="([\d.]+)"[^>]*>([^<]+)</g)]
+                            .filter(([, cls = '']) => !cls.split(' ').includes(hidden))
+                            .map(([, cls = '', at = '', text = '']) => {
+                                const x = Number(at),
+                                    w = text.length * 0.6 * em;
+                                if (cls.includes('first')) return [x, x + w];
+                                if (cls.includes('last')) return [x - em / 2 - w, x - em / 2];
+                                return [x - w / 2, x + w / 2];
+                            });
+                        spans
+                            .slice(1)
+                            .forEach(([left = 0], i) => expect(left - spans[i]![1]!).toBeGreaterThanOrEqual(0.6 * em));
+                        expect(spans.at(-1)![1]).toBeLessThanOrEqual(PATH.W - PATH.R);
+                    }
+                }
     });
 
     it('draws a handful of round gridlines inside the height', () => {

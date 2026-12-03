@@ -66,16 +66,48 @@ export function changeText(
 }
 
 /**
- * The month labels a phone keeps (CSS hides the others there): about three, never closer than a third of the range,
- * and a January (it names its year) wins over the first label when the two are close.
+ * A month label under the plot. One at the very start reads from there and one at the very end reads up to half a
+ * character before it (Charts.css, `dx`), so neither runs past the card or into the values on the right.
  */
-function narrowTicks(axis: Tick[], t0: number, now: number): Set<Tick> {
-    const gap = (now - t0) / 3.2;
-    const kept: Tick[] = [];
-    for (const tk of axis) {
+interface AxisLabel {
+    tk: Tick;
+    x: number;
+    text: string;
+    edge: 'first' | 'last' | '';
+}
+
+/**
+ * How tall a month label is drawn, in chart units, on the narrowest screen of each layout that scales it up
+ * (Charts.css, src/ui/svg-scale.ts): a phone at 320 px (the narrowest WCAG asks to reflow to) shows the plot about
+ * 226 px wide and a tablet at 601 px about 506 px, so their 11 px labels are 53 and 24 units tall. A character of
+ * Plex Mono is 0.6 of that. Measured in e2e/home-charts.spec.ts.
+ */
+const PHONE_EM = 53;
+const TABLET_EM = 24;
+
+/** How far a label reaches left and right of its x, for labels `em` units tall. */
+function reach(lb: AxisLabel, em: number): [number, number] {
+    const w = lb.text.length * 0.6 * em;
+    if (lb.edge === 'first') return [0, w];
+    if (lb.edge === 'last') return [w + em / 2, -em / 2];
+    return [w / 2, w / 2];
+}
+
+/**
+ * The month labels a smaller screen keeps (CSS hides the others there): about `parts` of them, never closer than that
+ * share of the range nor than a character apart, none reaching into the values on the right, and a January (it names
+ * its year) wins over the first label when the two are close.
+ */
+function fewerTicks(labels: AxisLabel[], t0: number, now: number, em: number, parts: number): Set<AxisLabel> {
+    const gap = (now - t0) / parts;
+    const kept: AxisLabel[] = [];
+    for (const lb of labels) {
+        const [left, right] = reach(lb, em);
+        if (lb.x + right > PATH.W - PATH.R) continue;
         const last = kept[kept.length - 1];
-        if (!last || tk.t - last.t >= gap - 1e-9) kept.push(tk);
-        else if (tk.month === 0 && last.month !== 0 && kept.length === 1) kept[0] = tk;
+        if (!last || (lb.tk.t - last.tk.t >= gap - 1e-9 && lb.x - left - (last.x + reach(last, em)[1]) >= 0.6 * em))
+            kept.push(lb);
+        else if (lb.tk.month === 0 && last.tk.month !== 0 && kept.length === 1) kept[0] = lb;
     }
     return new Set(kept);
 }
@@ -90,8 +122,17 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
     const samples = pathSamples(points, t0, now, domain);
     const line = samples.map(([px, py], i) => `${i ? 'L' : 'M'}${f1(px)} ${f1(py)}`).join('');
     const ticks = yTicks(domain.lo, domain.hi);
-    const axis = timeTicks(t0, now);
-    const narrow = narrowTicks(axis, t0, now);
+    const axis = timeTicks(t0, now).map((tk, i): AxisLabel => {
+        const at = x(tk.t);
+        return {
+            tk,
+            x: at,
+            text: `${MONTHS[lang][tk.month]}${tk.month === 0 || i === 0 ? ` ${tk.year}` : ''}`,
+            edge: at < L + 40 ? 'first' : at > W - R - 40 ? 'last' : ''
+        };
+    });
+    const phone = fewerTicks(axis, t0, now, PHONE_EM, 3.2),
+        tablet = fewerTicks(axis, t0, now, TABLET_EM, 6.4);
     // The band of life along the bottom: before Epitech, then each school year (a label only where it fits)
     const phases = phasesIn(t0, now)
         .map((ph, i) => {
@@ -130,7 +171,7 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
         .join('');
     return `<svg class="path-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(lang, 'path.aria', { n: total })}">
 <defs><linearGradient id="path-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="stop-top" /><stop offset="1" class="stop-bottom" /></linearGradient></defs>
-<g class="grid">${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" /><text${ticks.length > 3 && i % 2 ? ' class="value-minor"' : ''} x="${W - R + 10}" y="${f1(y(v) + 4)}">${v}</text>`).join('')}${axis.map((tk, i) => `<text class="tick${narrow.has(tk) ? '' : ' wide'}${x(tk.t) < L + 40 ? ' first' : ''}" x="${f1(x(tk.t))}" y="${H - 8}">${MONTHS[lang][tk.month]}${tk.month === 0 || i === 0 ? ` ${tk.year}` : ''}</text>`).join('')}</g>
+<g class="grid">${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" /><text${ticks.length > 3 && i % 2 ? ' class="value-minor"' : ''} x="${W - R + 10}" y="${f1(y(v) + 4)}">${v}</text>`).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}"${lb.edge === 'last' ? ' dx="-0.5em"' : ''}>${lb.text}</text>`).join('')}</g>
 <path class="area" d="${line}L${f1(x(now))} ${H - B}L${f1(x(t0))} ${H - B}Z" />
 <g class="phases">${phases}</g>
 <path class="line" pathLength="1" d="${line}" />

@@ -135,6 +135,46 @@ test.describe('charts', () => {
         expect(await tip.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
     });
 
+    test('on the narrowest phone and tablet the month labels keep apart, and clear of the values, in every range', async ({
+        page,
+        isMobile
+    }) => {
+        test.skip(isMobile, 'sets its own widths');
+        for (const [width, path] of [
+            [320, '/'],
+            [320, '/fr/'],
+            [601, '/'],
+            [601, '/fr/']
+        ] as const) {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto(path);
+            await page.evaluate(() => document.fonts.ready.then(() => {})); // the labels are measured in Plex Mono
+            const chart = page.locator('.path-chart');
+            await chart.scrollIntoViewIfNeeded();
+            for (const range of ['1m', '6m', '1y', 'max']) {
+                const where = `${width} px ${path} ${range}`;
+                await chart.locator(`.path-range [data-range="${range}"]`).click();
+                const boxes = await chart.locator('.path-svg .grid text').evaluateAll((els) =>
+                    els
+                        .filter((el) => getComputedStyle(el).display !== 'none')
+                        .map((el) => {
+                            const { left, right } = el.getBoundingClientRect();
+                            return { tick: el.classList.contains('tick'), text: el.textContent, left, right };
+                        })
+                );
+                const ticks = boxes.filter((b) => b.tick).toSorted((a, b) => a.left - b.left);
+                const values = boxes.filter((b) => !b.tick);
+                expect(ticks.length, where).toBeGreaterThanOrEqual(2);
+                ticks.slice(1).forEach((tk, i) => {
+                    const before = ticks[i]!; // i stops one short of the end
+                    expect(tk.left - before.right, `${where}: ${before.text} | ${tk.text}`).toBeGreaterThanOrEqual(4);
+                });
+                // No month reaches into the column of values on the right, whatever the values are that month
+                expect(ticks.at(-1)!.right + 4, where).toBeLessThanOrEqual(Math.min(...values.map((v) => v.left)));
+            }
+        }
+    });
+
     test('the numbers are a deck: one chart in front, the arrows and the index bring another one forward', async ({
         page,
         isMobile

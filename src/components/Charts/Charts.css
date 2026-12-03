@@ -81,6 +81,11 @@
     text-anchor: start;
 }
 
+/* One at the very end stops half a character short of it (dx in render.ts): the values on the right keep their room */
+.path-svg .tick.last {
+    text-anchor: end;
+}
+
 /* Where the visitor was: a band along the bottom of the plot, one block per school year (before Epitech first) */
 .path-svg .phase rect {
     fill: var(--ink);
@@ -708,6 +713,13 @@
     }
 }
 
+/* Labels this size need room: about six month labels stay (render.ts, fewerTicks). A phone keeps its own few below */
+@media (600px < width <= 900px) {
+    .path-svg .tick.wider {
+        display: none;
+    }
+}
+
 /* On a phone the checkpoint names would be 5px tall: the story under the chart tells them, the dots stay */
 @media (width <= 600px) {
     /* The symbol on top, then the total with its change on the left and the range buttons on the right: the chart
@@ -754,7 +766,7 @@
         display: none; /* the tooltip on a tap names the checkpoint and the school year */
     }
 
-    /* Too many labels for a phone: about three month labels stay (render.ts, narrowTicks), and every other value */
+    /* Too many labels for a phone: about three month labels stay (render.ts, fewerTicks), and every other value */
     .path-svg :is(.tick.wide, .value-minor) {
         display: none;
     }
