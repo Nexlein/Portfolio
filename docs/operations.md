@@ -73,7 +73,7 @@ Required check names are job `name:` strings: see the warning in [checks.md](che
 
 ### Analytics opt-out
 
-A visitor who objects to the measurement gets the localStorage key `analytics-opt-out` (value `1`, `OPT_OUT_KEY` in `src/core/analytics.ts`). From then on `initAnalytics` loads nothing on any page in that browser: no Vercel script, so no page view is sent. Withdrawing removes the key. A browser that blocks storage counts as one that objected. Every page loads analytics through `initAnalytics` only (`src/core/analytics.test.ts`).
+A visitor who objects to the measurement (the button on the legal page, `legal.html`) gets the localStorage key `analytics-opt-out` (value `1`, `OPT_OUT_KEY` in `src/core/analytics.ts`). From then on `initAnalytics` loads nothing on any page in that browser: no Vercel script, so no page view is sent. Withdrawing removes the key. A browser that blocks storage counts as one that objected. Every page loads analytics through `initAnalytics` only (`src/core/analytics.test.ts`).
 
 ## CV release
 

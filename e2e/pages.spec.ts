@@ -6,6 +6,7 @@ const pages = ['', '/fr'].flatMap((prefix) => [
     { path: `${prefix}/`, heading: (prefix ? fr : en).home.hero.title2 },
     { path: `${prefix}/cv.html`, heading: 'Nielsen' },
     { path: `${prefix}/projects/zappy.html`, heading: 'Zappy' },
+    { path: `${prefix}/legal.html`, heading: (prefix ? fr : en).legal.title },
     { path: `${prefix}/404.html`, heading: prefix ? 'Rien' : 'Nothing' }
 ]);
 

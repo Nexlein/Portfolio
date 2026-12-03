@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+    Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
+    The text is in the dictionaries (legal.*); the paragraphs that hold a link are blocks (src/pages/legal/blocks.ts).
+-->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="/src/styles/base.css" />
+        <link rel="stylesheet" href="/src/components/Nav/Nav.css" />
+        <link rel="stylesheet" href="/src/components/Footer/Footer.css" />
+        <link rel="stylesheet" href="/src/pages/legal/legal.css" />
+    </head>
+    <body>
+        <div data-render="nav"></div>
+
+        <main id="main" class="legal wrap">
+            <h1 class="headline small" data-i18n="legal.title"></h1>
+
+            <section>
+                <h2 data-i18n="legal.publisher.title"></h2>
+                <p data-render="legal-publisher"></p>
+            </section>
+
+            <section>
+                <h2 data-i18n="legal.hosting.title"></h2>
+                <p data-render="legal-hosting"></p>
+            </section>
+
+            <section>
+                <h2 data-i18n="legal.audience.title"></h2>
+                <p data-i18n="legal.audience.text"></p>
+                <ul>
+                    <li data-i18n="legal.audience.controller"></li>
+                    <li data-i18n="legal.audience.purpose"></li>
+                    <li data-i18n="legal.audience.basis"></li>
+                    <li data-i18n="legal.audience.processor"></li>
+                    <li data-i18n="legal.audience.retention"></li>
+                </ul>
+                <p data-render="legal-rights"></p>
+
+                <!-- Shown by src/pages/legal/legal.ts: without JavaScript nothing is measured, so there is nothing to refuse -->
+                <div id="opt-out" class="opt-out" hidden>
+                    <button type="button" id="opt-out-toggle" class="btn press"></button>
+                    <p id="opt-out-status" class="opt-out-status" role="status"></p>
+                    <!-- The words the script writes, translated and spaced by the build -->
+                    <span id="opt-out-stop" data-i18n="legal.optOut.stop" hidden></span>
+                    <span id="opt-out-resume" data-i18n="legal.optOut.resume" hidden></span>
+                    <span id="opt-out-stopped" data-i18n="legal.optOut.stopped" hidden></span>
+                </div>
+            </section>
+
+            <section>
+                <h2 data-i18n="legal.data.title"></h2>
+                <p data-i18n="legal.data.text"></p>
+            </section>
+
+            <section>
+                <h2 data-i18n="legal.content.title"></h2>
+                <p data-i18n="legal.content.text"></p>
+            </section>
+        </main>
+
+        <div data-render="footer"></div>
+
+        <script type="module" src="/src/pages/legal/legal.ts"></script>
+    </body>
+</html>

@@ -10,13 +10,15 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/cv/cv.css, pages/cv/cv
 - **index.html** (131) — Template for / and /fr/: the home page.
   - → styles/base.css, components/Nav/Nav.css, components/Hero/Hero.css, components/NeuralMap/NeuralMap.css, components/Charts/Charts.css, components/Footer/Footer.css, pages/home/home.css, pages/home/home
+- **legal.html** (69) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
+  - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/legal/legal.css, pages/legal/legal
 - **project.html** (55) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/project/project.css, pages/project/project
 
 ## e2e
 - **fixtures.ts** (34) — `page` that fails the test on any console error, uncaught exception or CSP violation, so every scenario also checks that nothing broke si...
   - exports: VideoOptions, test
-- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, not-found.spec.ts, pages.spec.ts, project.spec.ts
+- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, project.spec.ts
 
 ## scripts
 - **brand-images.ts** (70) — Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what LinkedIn and X expect) and the...
@@ -49,7 +51,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 
 ## src/components/Footer
 - **Footer.css** (41) — Room around the 13px links, so each is a 24px-plus touch target
-  - ← 404.html, cv.html, index.html, project.html
+  - ← 404.html, cv.html, index.html, legal.html, project.html
 - **render.ts** (19) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
   - → core/translate, core/site
@@ -92,11 +94,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 
 ## src/components/Nav
 - **Nav.css** (239) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
-  - ← 404.html, cv.html, index.html, project.html
+  - ← 404.html, cv.html, index.html, legal.html, project.html
 - **Nav.ts** (163) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, and remembering...
   - exports: initNav
   - → components/Nav/themes
-  - ← pages/cv/cv, pages/home/home, pages/notfound/notfound, pages/project/project
+  - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
 - **render.ts** (41) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch and the theme menu are real H...
   - exports: renderNav
   - → core/translate, components/Nav/themes
@@ -130,7 +132,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/core
 - **analytics.ts** (43) — Vercel Web Analytics: cookie-free page views, enabled in the Vercel dashboard (Project → Analytics).
   - exports: ANALYTICS_SCRIPT, OPT_OUT_KEY, analyticsOff, setAnalyticsOff, initAnalytics
-  - ← pages/cv/cv, pages/home/home, pages/notfound/notfound, pages/project/project
+  - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
 - **i18n.ts** (35) — The strings embedded in the page, or nothing (a page that needs none, a test).
   - exports: i18n
   - → core/lang
@@ -143,7 +145,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← components/Hero/sims/value-iteration, components/NeuralMap/scene
 - **site.ts** (14) — Facts about the site and its owner, shared by the build (SEO, sitemap, structured data) and tests.
   - exports: SITE, OWNER
-  - ← scripts/brand-images, components/Footer/render, core/structured-data, pages/cv/blocks, pages/home/blocks, vite-plugins/pages
+  - ← scripts/brand-images, components/Footer/render, core/structured-data, pages/cv/blocks, pages/home/blocks, pages/legal/blocks, vite-plugins/pages
 - **structured-data.ts** (80) — schema.org JSON-LD for search engines (rendered into each page at build time).
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource
   - → data/profile, data/projects, core/site, core/translate
@@ -159,7 +161,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **translate.ts** (54) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
   - exports: lookup, scoped, domainName, clientStrings, translateTree
   - → i18n/en, i18n/fr, core/lang, core/text
-  - ← scripts/brand-images, components/Charts/render, components/Footer/render, components/Nav/render, components/NeuralMap/render, core/structured-data, data/profile, data/projects, pages/content/render, pages/cv/blocks, pages/home/blocks, pages/project/render, vite-plugins/pages
+  - ← scripts/brand-images, components/Charts/render, components/Footer/render, components/Nav/render, components/NeuralMap/render, core/structured-data, data/profile, data/projects, pages/content/render, pages/cv/blocks, pages/home/blocks, pages/legal/blocks, pages/project/render, vite-plugins/pages
 - tests: analytics.test.ts, i18n.test.ts, structured-data.test.ts, text.test.ts, time.test.ts, translate.test.ts
 
 ## src/data
@@ -181,18 +183,18 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (229) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (271) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (229) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (271) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
 
 ## src/pages/content
-- **render.ts** (55) — Render the site's data into the pages at build time (home, CV, nav and footer everywhere).
+- **render.ts** (61) — Render the site's data into the pages at build time (home, CV, legal page, nav and footer everywhere).
   - exports: BLOCKS, renderContent
-  - → core/translate, components/Nav/render, components/Footer/render, pages/home/blocks, pages/cv/blocks
+  - → core/translate, components/Nav/render, components/Footer/render, pages/home/blocks, pages/cv/blocks, pages/legal/blocks
   - ← vite-plugins/pages
 - tests: render.test.ts
 
@@ -221,6 +223,17 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap
   - ← index.html
 
+## src/pages/legal
+- **blocks.ts** (19) — Legal page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names): ...
+  - exports: publisher, hosting, rights
+  - → core/site, core/translate
+  - ← pages/content/render
+- **legal.css** (51) — Legal page: one column of text at a reading width, and the measurement's switch under the paragraph that offers it.
+  - ← legal.html
+- **legal.ts** (35) — Legal page: the text is rendered at build time (legal.html, src/pages/legal/blocks.ts); this adds the nav and the switch that stops the a...
+  - → core/analytics, components/Nav/Nav, ui/boot
+  - ← legal.html
+
 ## src/pages/notfound
 - **notfound.css** (14) — 404 page: centred headline and the way back.
   - ← 404.html
@@ -247,14 +260,14 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/styles
 - **base.css** (460) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
-  - ← 404.html, cv.html, index.html, project.html
+  - ← 404.html, cv.html, index.html, legal.html, project.html
 - **tokens.css** (85) — Design tokens.
   - ← styles/base.css
 
 ## src/ui
 - **boot.ts** (14) — Start a page's scripts in turn.
   - exports: boot
-  - ← pages/home/home, pages/project/project
+  - ← pages/home/home, pages/legal/legal, pages/project/project
 - **glide.ts** (58) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
   - exports: ease, initGlide
   - → ui/motion
@@ -280,7 +293,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: boot.test.ts, glide.test.ts, video.dom.test.ts, video.test.ts
 
 ## vite-plugins
-- **pages.ts** (260) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
+- **pages.ts** (261) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
   - exports: PageSpec, PAGES, NOT_FOUND, outputFile, renderPage, sitemap, sitePages
   - → data/projects, core/site, core/text, core/structured-data, core/translate, core/lang, pages/content/render, pages/project/render
 - **shared-head.ts** (76) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).

@@ -4,24 +4,24 @@ Where each thing is configured. Source files, with their exports and users, are 
 
 ## Root
 
-| File                                                | Role                                                                                            | Doc                                                         |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `index.html`, `cv.html`, `project.html`, `404.html` | page templates (at the root, so URLs stay put)                                                  | [architecture.md](architecture.md#pages)                    |
-| `package.json`                                      | scripts, dev dependencies, `engines.node`                                                       | [README](../README.md#commands)                             |
-| `mise.toml`                                         | Node and the hook tools, exact versions; the `setup` task                                       | [ADR 0015](adr/0015-exact-tool-versions-hooks-in-mise.md)   |
-| `vite.config.ts`                                    | build inputs (the templates in `PAGES`), `@/` alias, preview headers from `vercel.json`, Vitest | [architecture.md](architecture.md)                          |
-| `vercel.json`                                       | production headers (CSP), cache rules, redirects                                                | [architecture.md](architecture.md#security-headers-and-csp) |
-| `playwright.config.ts`                              | browser test projects, ports, servers                                                           | [checks.md](checks.md#browser-tests)                        |
-| `renovate.json`                                     | dependency update rules                                                                         | [operations.md](operations.md#dependency-updates)           |
-| `tsconfig.json`                                     | TypeScript for `src/` and `e2e/`                                                                |                                                             |
-| `tsconfig.scripts.json`                             | TypeScript for `scripts/`, `vite.config.ts`, `playwright.config.ts`                             |                                                             |
-| `.oxlintrc.json`, `.stylelintrc.json`               | lint rules                                                                                      | [checks.md](checks.md#linting-and-dead-code)                |
-| `.editorconfig`                                     | indent, line width, LF: for editors, and Prettier reads it                                      | [checks.md](checks.md#linting-and-dead-code)                |
-| `.prettierrc`, `.prettierignore`                    | quotes and commas, and the files left alone                                                     | [checks.md](checks.md#linting-and-dead-code)                |
-| `.lintstagedrc`                                     | what the pre-commit hook fixes on staged files                                                  | [checks.md](checks.md#local)                                |
-| `.gitattributes`                                    | LF everywhere, so hooks run on Windows checkouts                                                |                                                             |
-| `.gitignore`                                        | build outputs, local settings, `.env` files                                                     |                                                             |
-| `SECURITY.md`                                       | how to report a vulnerability                                                                   |                                                             |
+| File                                                              | Role                                                                                            | Doc                                                         |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `index.html`, `cv.html`, `legal.html`, `project.html`, `404.html` | page templates (at the root, so URLs stay put)                                                  | [architecture.md](architecture.md#pages)                    |
+| `package.json`                                                    | scripts, dev dependencies, `engines.node`                                                       | [README](../README.md#commands)                             |
+| `mise.toml`                                                       | Node and the hook tools, exact versions; the `setup` task                                       | [ADR 0015](adr/0015-exact-tool-versions-hooks-in-mise.md)   |
+| `vite.config.ts`                                                  | build inputs (the templates in `PAGES`), `@/` alias, preview headers from `vercel.json`, Vitest | [architecture.md](architecture.md)                          |
+| `vercel.json`                                                     | production headers (CSP), cache rules, redirects                                                | [architecture.md](architecture.md#security-headers-and-csp) |
+| `playwright.config.ts`                                            | browser test projects, ports, servers                                                           | [checks.md](checks.md#browser-tests)                        |
+| `renovate.json`                                                   | dependency update rules                                                                         | [operations.md](operations.md#dependency-updates)           |
+| `tsconfig.json`                                                   | TypeScript for `src/` and `e2e/`                                                                |                                                             |
+| `tsconfig.scripts.json`                                           | TypeScript for `scripts/`, `vite.config.ts`, `playwright.config.ts`                             |                                                             |
+| `.oxlintrc.json`, `.stylelintrc.json`                             | lint rules                                                                                      | [checks.md](checks.md#linting-and-dead-code)                |
+| `.editorconfig`                                                   | indent, line width, LF: for editors, and Prettier reads it                                      | [checks.md](checks.md#linting-and-dead-code)                |
+| `.prettierrc`, `.prettierignore`                                  | quotes and commas, and the files left alone                                                     | [checks.md](checks.md#linting-and-dead-code)                |
+| `.lintstagedrc`                                                   | what the pre-commit hook fixes on staged files                                                  | [checks.md](checks.md#local)                                |
+| `.gitattributes`                                                  | LF everywhere, so hooks run on Windows checkouts                                                |                                                             |
+| `.gitignore`                                                      | build outputs, local settings, `.env` files                                                     |                                                             |
+| `SECURITY.md`                                                     | how to report a vulnerability                                                                   |                                                             |
 
 ## Folders
 

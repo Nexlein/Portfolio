@@ -12,6 +12,11 @@ export const en = {
             description:
                 'CV of Nielsen COMBE--BRACCIALE, AI and full-stack developer: local AI agents, RAG, web apps, Kubernetes, tests first.'
         },
+        legal: {
+            title: 'Legal notice and privacy — Nielsen COMBE--BRACCIALE',
+            description:
+                'Who publishes and hosts this site, how it counts its visits without cookies, and how to object to that measurement.'
+        },
         notFound: {
             title: 'Page not found — Nielsen COMBE--BRACCIALE',
             description: 'This page does not exist. Back to the portfolio of Nielsen COMBE--BRACCIALE (Nexlein).'
@@ -224,6 +229,43 @@ export const en = {
             ai: 'AI projects',
             education: 'Education',
             certs: 'Certifications'
+        }
+    },
+    // The owner's approved text: change it with him, in both languages (docs/content.md)
+    legal: {
+        title: 'Legal notice and privacy',
+        publisher: {
+            title: 'Publisher',
+            text: 'Nielsen COMBE--BRACCIALE, as a private individual. Contact: {email}.'
+        },
+        hosting: {
+            title: 'Hosting',
+            text: 'Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, United States. {contact}'
+        },
+        audience: {
+            title: 'Audience measurement',
+            text: 'This site counts its visits with Vercel Web Analytics, without cookies. Each visit is recognised by an anonymous identifier computed from the request. It changes every day and cannot follow anyone from one day or one site to the next. For each page view, the site records the page, the referring page, the country, region and city, the operating system, the browser and the device type. No IP address is kept.',
+            controller: 'Controller: Nielsen COMBE--BRACCIALE (contact above).',
+            purpose: 'Purpose: knowing which pages are read, to improve the site.',
+            basis: 'Legal basis: legitimate interest (GDPR, Article 6(1)(f)).',
+            processor:
+                'Processor: Vercel Inc., in the United States, certified under the EU-U.S. Data Privacy Framework.',
+            retention:
+                "Retention: the day's identifier is deleted after 24 hours; Vercel keeps the aggregated statistics.",
+            rights: 'You can object to this measurement with the button below. For your rights of access, rectification and erasure, write to the address above. You may also complain to the CNIL ({cnil}).'
+        },
+        optOut: {
+            stop: 'Stop counting my visits',
+            stopped: 'Your visits are no longer counted on this browser.',
+            resume: 'Count them again'
+        },
+        data: {
+            title: 'Other data',
+            text: 'The site has no form and collects nothing else. The theme and language you choose stay in your browser and are sent nowhere.'
+        },
+        content: {
+            title: 'Content',
+            text: 'Unless stated otherwise, the texts, images and videos belong to their author.'
         }
     }
 };
