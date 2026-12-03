@@ -152,6 +152,26 @@ test.describe('project map', () => {
         await expect(page.locator('.nm.booted')).toHaveCount(1);
     });
 
+    test('the map fits in the window under the nav, as tall as the room kept for it', async ({ page }) => {
+        for (const [width, height] of [
+            [1024, 768],
+            [1280, 800],
+            [1440, 900]
+        ] as const) {
+            await page.setViewportSize({ width, height });
+            await page.goto('/');
+            const kept = await page.locator('.map-host').evaluate((el) => el.getBoundingClientRect().height);
+            await page.locator('#work').scrollIntoViewIfNeeded();
+            await expect(page.locator('.nm.booted')).toHaveCount(1);
+            const { map, room } = await page.evaluate(() => ({
+                map: document.querySelector('.nm')!.getBoundingClientRect().height,
+                room: innerHeight - document.querySelector('#nav')!.getBoundingClientRect().height
+            }));
+            expect(map, `${width}x${height}`).toBeLessThanOrEqual(room);
+            expect(map, `${width}x${height}: nothing jumps when the map is drawn`).toBe(kept);
+        }
+    });
+
     test('a mouse click on a closed card follows the link at once', async ({ page }) => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
