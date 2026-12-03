@@ -41,14 +41,14 @@ It needs the network (`npm audit`). Two checks see tracked files only, so stage 
 
 ## CI
 
-| Workflow                                | When                                      | Jobs (`name:`)                                                                                                                                   |
-| --------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.github/workflows/ci.yml`              | every PR, every push to `main`            | Format, typecheck, test, build → Lighthouse, Browser tests (one job per engine, then `Browser tests`), CV PDF → Publish CV (push to `main` only) |
-| `.github/workflows/renovate-config.yml` | every PR                                  | Renovate config (validates `renovate.json` only when the PR changes it)                                                                          |
-| `.github/workflows/uptime.yml`          | scheduled, by hand                        | Production answers ([operations.md](operations.md#scheduled-jobs))                                                                               |
-| `.github/workflows/rebuild.yml`         | scheduled, by hand                        | Rebuild production                                                                                                                               |
-| CodeQL (GitHub default setup)           | PRs into `main`, pushes to `main`, weekly | analysis; not a required check; PRs into `dev` get none                                                                                          |
-| Dependabot security updates (GitHub)    | on an advisory                            | PRs into `main` ([operations.md](operations.md#dependency-updates))                                                                              |
+| Workflow                                | When                                   | Jobs (`name:`)                                                                                                                                                                           |
+| --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`              | every PR, every push to `main`         | Format, typecheck, test, build → Lighthouse, Browser tests (one job per engine, then `Browser tests`), CV PDF → Publish CV (push to `main` only)                                         |
+| `.github/workflows/renovate-config.yml` | every PR                               | Renovate config (validates `renovate.json` only when the PR changes it)                                                                                                                  |
+| `.github/workflows/uptime.yml`          | scheduled, by hand                     | Production answers ([operations.md](operations.md#scheduled-jobs))                                                                                                                       |
+| `.github/workflows/rebuild.yml`         | scheduled, by hand                     | Rebuild production                                                                                                                                                                       |
+| `.github/workflows/codeql.yml`          | every PR, every push to `main`, weekly | Analyze (javascript-typescript), Analyze (actions); tests and `e2e/` left out (`.github/codeql/codeql-config.yml`); not a required check ([ADR 0017](adr/0017-codeql-advanced-setup.md)) |
+| Dependabot security updates (GitHub)    | on an advisory                         | PRs into `main` ([operations.md](operations.md#dependency-updates))                                                                                                                      |
 
 Composite actions: `.github/actions/setup` (Node from `mise.toml`, npm cache, `npm ci`) and `.github/actions/browsers` (Playwright browsers and their system packages).
 
