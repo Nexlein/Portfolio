@@ -47,24 +47,33 @@ export const typeset = (lang: Lang, text: string) => {
 
 /** A word with hyphens in it ("e-mail", "COMBE--BRACCIALE"). */
 const COMPOUND = /[\p{L}\p{N}]+(?:-{1,2}[\p{L}\p{N}]+)+/gu;
+/** An email address up to its "@" (the rest is its domain): it may break after the "@", nowhere else. */
+const MAILBOX = /[\p{L}\p{N}._%+-]+@(?=[\p{L}\p{N}-]+\.)/gu;
 
 /**
- * Whether a hyphenated word must not break at its hyphen: a part of three characters or fewer would be stranded on
- * a line ("un e- / mail", "Écrivez- / moi", "5- / week"), and a double hyphen joins a name (COMBE--BRACCIALE). Up
- * to 24 characters, so a long compound still wraps rather than widen a phone's page.
+ * Whether a hyphenated word must not break at its hyphen: a short compound reads as one word ("full- / stack",
+ * "4000- / series"), a part of three characters or fewer would be stranded on a line ("un e- / mail", "Écrivez- /
+ * moi", "5- / week"), and a double hyphen joins a name (COMBE--BRACCIALE). Up to 24 characters, so a long compound
+ * still wraps rather than widen a phone's page.
  */
 export const keepsWhole = (word: string) =>
-    word.length <= 24 && (word.includes('--') || word.split(/-+/).some((part) => part.length <= 3));
+    word.length <= 24 &&
+    (word.length <= 13 || word.includes('--') || word.split(/-+/).some((part) => part.length <= 3));
 
 /**
- * The words of a text node that must not break (keepsWhole), each wrapped in a span.nowrap. A span, not a
- * non-breaking hyphen: the text stays as written, for a copy and for search engines (and neither web font draws
- * U+2011, which would come from a fallback font).
+ * The words of a text node that must not break (keepsWhole), each wrapped in a span.nowrap; an email address too, up
+ * to its "@", with a <wbr> after it (its only break). A span, not a non-breaking hyphen: the text stays as written,
+ * for a copy and for search engines (and neither web font draws U+2011, which would come from a fallback font).
  */
 function keepWhole(node: Text): void {
     if ((node.parentNode as Element | null)?.classList?.contains('nowrap')) return; // kept whole already
     const text = node.nodeValue ?? '';
-    const words = [...text.matchAll(COMPOUND)].filter(([word]) => keepsWhole(word));
+    const mailboxes = [...text.matchAll(MAILBOX)];
+    const inMailbox = (i: number) => mailboxes.some((m) => m.index <= i && i < m.index + m[0].length);
+    const words = [
+        ...mailboxes,
+        ...[...text.matchAll(COMPOUND)].filter((m) => keepsWhole(m[0]) && !inMailbox(m.index))
+    ].toSorted((a, b) => a.index - b.index);
     if (!words.length) return;
     const doc = node.ownerDocument;
     const parts = doc.createDocumentFragment();
@@ -74,6 +83,7 @@ function keepWhole(node: Text): void {
         span.className = 'nowrap';
         span.textContent = word;
         parts.append(text.slice(at, index), span);
+        if (word.endsWith('@')) parts.append(doc.createElement('wbr'));
         at = index + word.length;
     }
     parts.append(text.slice(at));

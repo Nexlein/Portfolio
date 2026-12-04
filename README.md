@@ -10,7 +10,7 @@ Portfolio of Nielsen COMBE--BRACCIALE (Nexlein), AI & full-stack developer. Vani
 
 | What     | How                                                                                                                     |
 | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Pages    | home, one page per project, CV, 404; each in English and in French under `/fr/`                                         |
+| Pages    | home, one page per project, CV, legal notice, 404; each in English and in French under `/fr/`                           |
 | Build    | vanilla TypeScript and Vite, no framework; every page rendered at build time from `src/data/`                           |
 | Hosting  | Vercel: production from `main`, a preview per PR                                                                        |
 | Checks   | Git hooks, `npm run check`, browser and visual tests, Lighthouse, CV PDF; the CI ones but visual are required on `main` |

@@ -51,7 +51,7 @@ function initWork(): void {
     const moreBtn = more.querySelector<HTMLButtonElement>('.more-btn')!;
     const switcher = section.querySelector<HTMLElement>('.work-view')!;
     const chips = [...section.querySelectorAll<HTMLButtonElement>('.query button')];
-    const wide = matchMedia(`(min-width: ${MAP_MIN_WIDTH + 1}px)`);
+    const wide = matchMedia(`(width > ${MAP_MIN_WIDTH}px)`); // the exact opposite of home.css's (width <= 900px)
 
     let domain: string | null = null,
         shown = LIST_PAGE,

@@ -14,7 +14,7 @@
 import { i18n } from '@/core/i18n';
 import { f1 } from '@/core/text';
 import { PERIODS } from '@/data/projects';
-import { holdStill, prefersReducedMotion as reduced, reflow } from '@/ui/motion';
+import { holdStill, onStillChange, prefersReducedMotion as reduced, reflow } from '@/ui/motion';
 import { CARD, finish, fitFor, layoutSteps, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
     breeze,
@@ -38,11 +38,14 @@ const EDGE = 8;
 type Dir = 'up' | 'down';
 
 /**
- * A card's height unfolded downward and upward (px): laid out open at once, without its transitions, then folded back
- * before the caller unfolds it, so it still unfolds smoothly from the closed card.
+ * A card's height closed, unfolded downward and unfolded upward (px): laid out at once, without its transitions (a
+ * card closed a moment ago may still be folding), then folded back before the caller unfolds it, so it still unfolds
+ * smoothly from the closed card.
  */
-function unfoldedHeights(el: HTMLElement): Record<Dir, number> {
-    el.classList.add('open', 'nm-sizing');
+function unfoldedHeights(el: HTMLElement): Record<Dir | 'closed', number> {
+    el.classList.add('nm-sizing');
+    const closed = el.offsetHeight;
+    el.classList.add('open');
     el.dataset.dir = 'down';
     const down = el.offsetHeight;
     el.dataset.dir = 'up';
@@ -50,7 +53,7 @@ function unfoldedHeights(el: HTMLElement): Record<Dir, number> {
     el.classList.remove('open');
     reflow(el); // closed again now: the unfolding that follows starts from here
     el.classList.remove('nm-sizing');
-    return { down, up };
+    return { closed, down, up };
 }
 
 /** The drifting map redraws about 30 times a second: every redraw restyles dozens of cards and hundreds of lines. */
@@ -389,6 +392,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         if (e.pointerType === 'touch') return;
         const r = web.getBoundingClientRect();
         pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+        wake(); // held still, the loop stops once nothing glows: the cursor lights neurons up again
     });
     web.addEventListener('pointerleave', () => (pointer = null));
 
@@ -540,6 +544,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
 
     let last = performance.now();
     let running = false; // a frame is queued
+    /** Nothing left to fade: every neuron and card glow has died down. */
+    const settled = () => neurons.every((n) => n.act < 0.01) && cards.every((c) => c.act < 0.01);
     const frame = (t: number) => {
         // Scrolled away, tab hidden or the page scrolling: stop asking for frames until `wake`
         if (!web.isConnected || !visible || document.hidden || scrolling) return void (running = false);
@@ -580,12 +586,26 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                 c.act *= decay;
                 put(c.el, '--act', c.act.toFixed(2));
             }
+            // Held still, with no cursor to follow and nothing left to fade: no frame to draw until `wake`
+            if (calm && !pointer && settled()) return void (running = false);
         }
         requestAnimationFrame(frame);
     };
 
     // A card unfolds in place (hover with intent, focus, first tap); its neighbours light up with their similarity
     let opened: Card | null = null;
+    // A card that slides back inside the map leaves a cursor that has not moved, until it has unfolded over it again
+    // (and Safari tells nothing then): while the cursor stays where the closed card was (`rest`, in the map's own
+    // coordinates), the card stays open (`lingering`)
+    let rest: { left: number; top: number; right: number; bottom: number } | null = null;
+    let lingering = false;
+    const onRest = (e: PointerEvent) => {
+        if (!rest) return false;
+        const box = web.getBoundingClientRect(),
+            x = e.clientX - box.left,
+            y = e.clientY - box.top;
+        return x >= rest.left && x <= rest.right && y >= rest.top && y <= rest.bottom;
+    };
     // The domain filter: its projects stay lit, the others dim until it is cleared
     let filter: string | null = null;
     const applyFilter = () => {
@@ -621,24 +641,38 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.el.classList.remove('open');
         mark(c, false);
         opened = null;
+        rest = null;
+        lingering = false;
         web.classList.remove('focus');
     };
     const open = (c: Card) => {
-        if (opened && opened !== c) close(opened);
+        // Open already. A card that slides back inside the map leaves a still cursor for a moment, until it has
+        // unfolded over it again; measured again open, it would take its open height for its closed one, slide away
+        // and loop
+        if (opened === c) return;
+        if (opened) close(opened);
         opened = c;
         c.hold = true;
+        const box = c.el.getBoundingClientRect(),
+            map = web.getBoundingClientRect();
+        rest = {
+            left: box.left - map.left,
+            top: box.top - map.top,
+            right: box.right - map.left,
+            bottom: box.bottom - map.top
+        };
         const W = web.clientWidth,
             H = web.clientHeight;
+        const tall = unfoldedHeights(c.el);
         // Unfolding upward keeps the closed card's bottom edge in place: with any gap, a pointer resting there
         // would leave the open card, close it, land on it again and loop
-        const h0 = c.el.offsetHeight;
+        const h0 = tall.closed;
         c.el.style.setProperty('--h0', `${h0}px`);
         const overflow = Math.max(0, c.star.x + OPEN_W / 2 + 16 - W) - Math.max(0, OPEN_W / 2 + 16 - c.star.x);
         c.el.style.setProperty('--dx', `${-overflow}px`);
         // Near the bottom it unfolds upward, unless the room is on the other side; where neither way fits whole (a
         // short map), it slides in from that edge as little as needed, still over the closed card
         const top = c.y - CARD.h / 2; // the closed card's top edge (the card is held where it is while open)
-        const tall = unfoldedHeights(c.el);
         const spill = (dir: Dir) => (dir === 'down' ? top + tall.down - (H - EDGE) : EDGE - (top + h0 - tall.up));
         const wanted: Dir = c.star.y > H * 0.58 ? 'up' : 'down',
             other: Dir = wanted === 'up' ? 'down' : 'up';
@@ -657,16 +691,29 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.timer = window.setTimeout(fn, ms);
     };
     const cardOf = (a: HTMLAnchorElement) => cards.find((c) => c.el === a);
+    /** The cursor has gone from where a lingering card was: it closes as if left. */
+    const letGo = () => {
+        const o = opened;
+        if (!lingering || !o) return;
+        lingering = false;
+        later(o, () => close(o), 160);
+    };
+    web.addEventListener('pointermove', (e) => {
+        if (lingering && opened && !onRest(e) && !opened.el.contains(e.target as Node)) letGo();
+    });
+    web.addEventListener('pointerleave', letGo);
     els.forEach((a) => {
         a.addEventListener('pointerenter', (e) => {
             const c = cardOf(a);
             if (e.pointerType === 'touch' || !c) return;
             c.hold = true;
+            if (opened === c) lingering = false; // back on the card
             later(c, () => open(c), 120);
         });
         a.addEventListener('pointerleave', (e) => {
             const c = cardOf(a);
             if (e.pointerType === 'touch' || !c) return;
+            if (opened === c && onRest(e)) return void (lingering = true); // the card slid away, the cursor did not
             later(c, () => close(c), 160);
         });
         a.addEventListener('focus', () => {
@@ -700,6 +747,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                 const next = `${web.clientWidth}x${web.clientHeight}`;
                 if (next === size) return; // e.g. a phone's address bar sliding away: nothing to redraw
                 finish(build());
+                wake(); // the new places are drawn by the frame loop, stopped if the map holds still
             }, 150);
         }).observe(web);
     function wake() {
@@ -716,6 +764,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         cards
             .filter((c) => c.star.p.category === domain)
             .forEach((c, i) => (holdStill() ? (c.act = 1) : spread(c, t + i * 140, 0.95, new Set())));
+        wake(); // the glow fades frame by frame
     };
 
     // The first drawing goes a slice at a time while the page goes on (it starts in idle time, before the map is in
@@ -730,6 +779,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         if (focused?.el.matches(':focus-visible')) open(focused);
         if (filter) light(filter);
         wake();
+        onStillChange(wake); // the pause lifted: the drift starts again
     });
 
     return {

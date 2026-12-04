@@ -134,7 +134,7 @@ Rules for HTML and scripts:
 
 - No inline `style="…"`, inline `<script>` or inline event handlers in templates (`src/pages/headers.test.ts`). Set styles from JS through the CSSOM.
 - The one inline script is the head script, allowed by its sha256 hash.
-- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, the section menu's button, a gallery's arrows, dots and counter): a gallery shows every picture and the nav its section links. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
+- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, the section menu's button, the path chart's range buttons, the copy-email button, a gallery's arrows, dots and counter): a gallery shows every picture and the nav its section links. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
 
 | Header or rule              | Vercel (production)    | `npm run preview` (port 4173)       | WebKit browser-test server (port 4174, CI)            |
 | --------------------------- | ---------------------- | ----------------------------------- | ----------------------------------------------------- |
@@ -153,7 +153,7 @@ Rules for HTML and scripts:
 - Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay; while animations are paused they stop, and play again once the pause is lifted.
 - Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
-- Touch targets: on a coarse pointer every control is at least 44px square, without overlapping its neighbour. A small one keeps its look and gets an invisible hit area (an `::after` set by `--hit`, next to the element's own styles); controls side by side grow instead (the hero's dots, the domain chips, the range buttons). `e2e/phone.spec.ts` checks them at 375px.
+- Touch targets: on a coarse pointer every control is at least 44px square, without overlapping its neighbour. A small one keeps its look and gets an invisible hit area (an `::after` set by `--hit`, next to the element's own styles); controls side by side grow instead (the hero's dots, the domain chips, the range buttons). One exception: a project gallery's dots reach 44px up and down but stay 24px wide, side by side (WCAG 2.5.8 asks for 24px). `e2e/phone.spec.ts` checks the home, CV and 404 controls at 375px; `e2e/project.spec.ts` the project page's links, footer and gallery.
 
 ### Nav
 
@@ -184,7 +184,7 @@ A pause button in the nav, on every page, holds still everything that moves by i
 | CSS loops                 | opt-in: they run only under `@media (prefers-reduced-motion: no-preference)` and `:root:not(.still)` (the scroll cue in `Hero.css`)                 |
 | JS-started CSS animations | the story and deck lines run under the class `playing`, which their timer sets only when `holdStill()` is false (`src/components/Charts/Charts.ts`) |
 
-What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts, the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
+What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts (its frame loop stops once the last glow fades, and a cursor over it wakes it), the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
 
 Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
 

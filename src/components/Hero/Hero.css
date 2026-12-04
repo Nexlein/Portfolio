@@ -256,6 +256,17 @@
         position: absolute;
         inset: -9px -11px;
     }
+
+    /* The availability pill is 36px tall: its hit area reaches 44px into the room around it */
+    .avail {
+        position: relative;
+    }
+
+    .avail::after {
+        content: '';
+        position: absolute;
+        inset: -4.5px 0;
+    }
 }
 
 @media (width <= 760px) {
@@ -352,6 +363,14 @@
     .hero-pause::before {
         color: ButtonText;
         forced-color-adjust: none;
+    }
+}
+
+/* The cue stands 78px above the hero's foot: on a window under 860px tall it can reach the buttons under the words
+   (the French ones sit lowest, lower still in Safari), and a click there would scroll to the next section instead */
+@media (height < 860px) {
+    .scroll-cue {
+        display: none;
     }
 }
 

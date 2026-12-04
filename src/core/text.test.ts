@@ -97,13 +97,23 @@ describe('typeset', () => {
 });
 
 describe('keepsWhole', () => {
-    it('keeps a hyphenated word whole when a part is short, or the hyphen is doubled (a name)', () => {
-        for (const word of ['e-mail', 'Écrivez-moi', '5-week', 'COMBE--BRACCIALE', 'end-to-end', '2024-25'])
+    it('keeps a hyphenated word whole when it is short, a part is short, or the hyphen is doubled (a name)', () => {
+        for (const word of [
+            'e-mail',
+            'Écrivez-moi',
+            '5-week',
+            'COMBE--BRACCIALE',
+            'end-to-end',
+            '2024-25',
+            'full-stack',
+            '4000-series',
+            'auto-hébergés'
+        ])
             expect(keepsWhole(word), word).toBe(true);
     });
 
-    it('lets a compound of long parts break, and one too long for a phone', () => {
-        for (const word of ['full-stack', 'combe-bracciale', 'Supercalifragilistic-ab-extraordinarily'])
+    it('lets a long compound of long parts break, and one too long for a phone', () => {
+        for (const word of ['combe-bracciale', 'prompt-injection', 'Supercalifragilistic-ab-extraordinarily'])
             expect(keepsWhole(word), word).toBe(false);
     });
 });
@@ -123,7 +133,7 @@ describe('typesetTree', () => {
 
     it('wraps the words that must not break in span.nowrap, the text itself unchanged, once', () => {
         document.body.innerHTML =
-            '<p>Le plus rapide : un e-mail. Écrivez-moi, <b>Nielsen COMBE--BRACCIALE</b>.</p><p>full-stack apps</p>';
+            '<p>Le plus rapide : un e-mail. Écrivez-moi, <b>Nielsen COMBE--BRACCIALE</b>.</p><p>prompt-injection tests</p>';
         const text = document.body.textContent.replace(/ (?=:)/g, '\u00a0');
         typesetTree(document.body, 'fr');
         typesetTree(document.body, 'fr'); // the build's own pass, then a test's: nothing doubles
@@ -134,6 +144,16 @@ describe('typesetTree', () => {
         ]);
         expect(document.querySelector('.nowrap .nowrap')).toBeNull();
         expect(document.body.textContent).toBe(text); // a copy and a search engine read what was written
+    });
+
+    it('lets an email address break after its "@" and nowhere else, its text unchanged', () => {
+        document.body.innerHTML = '<p>Write to <a href="mailto:x">nielsen.combe-bracciale@epitech.eu</a> or me.</p>';
+        typesetTree(document.body, 'en');
+        typesetTree(document.body, 'en');
+        expect(document.querySelector('a')!.innerHTML).toBe(
+            '<span class="nowrap">nielsen.combe-bracciale@</span><wbr>epitech.eu'
+        );
+        expect(document.body.textContent).toBe('Write to nielsen.combe-bracciale@epitech.eu or me.');
     });
 
     it('leaves SVG text alone: it never wraps, and an HTML span in it would not be drawn', () => {

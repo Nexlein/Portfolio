@@ -296,6 +296,11 @@
     margin: 18px 0 0;
 }
 
+/* Copying takes the script: without it the button goes, and the address under it is there to copy by hand */
+html:not(.js) .copy-email {
+    display: none;
+}
+
 .toast {
     position: fixed;
     left: 50%;

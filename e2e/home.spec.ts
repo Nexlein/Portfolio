@@ -16,10 +16,12 @@ test.describe('without JavaScript', () => {
         await expect(page.locator('.feature')).toHaveCount(PROJECTS.filter((p) => p.featured).length);
         await expect(page.locator('.path-svg')).toBeVisible();
         await expect(page.locator('.chart-card')).toHaveCount(CHARTS);
-        await expect(page.locator('#contact .copy-email')).toHaveCount(1);
+        await expect(page.locator('#contact .talk-mail')).toContainText('@'); // the address, to copy by hand
         await expect(page.locator('#method .method-item')).toHaveCount(METHOD_ITEMS);
         await expect(page.locator('.hero-copy')).toHaveCSS('opacity', '1'); // reveals never hide content without JS
-        await expect(page.locator('.work-tools')).toBeHidden(); // domain chips that could not filter anything
+        // Controls that could do nothing: domain chips, chart ranges, the copy button
+        for (const control of ['.work-tools', '.path-range', '#contact .copy-email'])
+            await expect(page.locator(control)).toBeHidden();
     });
 });
 
