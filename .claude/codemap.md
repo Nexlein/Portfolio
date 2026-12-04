@@ -18,7 +18,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## e2e
 - **fixtures.ts** (34) — `page` that fails the test on any console error, uncaught exception or CSP violation, so every scenario also checks that nothing broke si...
   - exports: VideoOptions, test
-- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, phone.spec.ts, project.spec.ts
+- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, phone.spec.ts, project.spec.ts, visual.spec.ts
 
 ## scripts
 - **brand-images.ts** (100) — Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what LinkedIn and X expect) and the...
@@ -28,6 +28,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **format.ts** (29) — Prettier on every tracked file, untracked ones left alone.
 - **media.ts** (52) — Everything generated from a project's media, each step needing the one before: a poster per video, card-sized copies of a still that is a...
   - → data/projects, ui/video
+- **visual.ts** (47) — Visual tests (e2e/visual.spec.ts) in Playwright's official Docker image, the one made for the installed @playwright/test: the same browse...
 
 ## src/components/Charts
 - **Charts.css** (949) — Path chart and the numbers deck.
