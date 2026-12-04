@@ -463,6 +463,39 @@ test.describe('project map', () => {
         }
     });
 
+    test('a card that slid from under a still cursor stays open until the cursor moves off its place', async ({
+        page
+    }) => {
+        await page.goto('/');
+        await scrollOntoMap(page);
+        await mapDrawn(page);
+        // What Safari does: the card slides away, the cursor leaves it without moving, and nothing says when the card
+        // has unfolded over it again
+        const states = await page.evaluate(async () => {
+            const card = document.querySelector<HTMLElement>('.nm-card')!;
+            const map = document.querySelector<HTMLElement>('.nm')!;
+            const closed = card.getBoundingClientRect();
+            const at = { clientX: closed.left + closed.width / 2, clientY: closed.top + closed.height / 2 };
+            const mouse = { pointerType: 'mouse', ...at };
+            card.dispatchEvent(new PointerEvent('pointerenter', mouse));
+            await new Promise((done) => setTimeout(done, 200));
+            const opened = card.classList.contains('open');
+            card.dispatchEvent(new PointerEvent('pointerleave', mouse)); // still over the closed card's place
+            await new Promise((done) => setTimeout(done, 400));
+            const lingered = card.classList.contains('open');
+            const far = {
+                pointerType: 'mouse',
+                bubbles: true,
+                clientX: 2,
+                clientY: map.getBoundingClientRect().top + 2
+            };
+            map.dispatchEvent(new PointerEvent('pointermove', far));
+            await new Promise((done) => setTimeout(done, 400));
+            return { opened, lingered, closed: !card.classList.contains('open') };
+        });
+        expect(states).toEqual({ opened: true, lingered: true, closed: true });
+    });
+
     test('a card unfolding upward still covers the whole closed card', async ({ page }) => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();

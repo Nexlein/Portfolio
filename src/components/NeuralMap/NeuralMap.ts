@@ -594,6 +594,18 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
 
     // A card unfolds in place (hover with intent, focus, first tap); its neighbours light up with their similarity
     let opened: Card | null = null;
+    // A card that slides back inside the map leaves a cursor that has not moved, until it has unfolded over it again
+    // (and Safari tells nothing then): while the cursor stays where the closed card was (`rest`, in the map's own
+    // coordinates), the card stays open (`lingering`)
+    let rest: { left: number; top: number; right: number; bottom: number } | null = null;
+    let lingering = false;
+    const onRest = (e: PointerEvent) => {
+        if (!rest) return false;
+        const box = web.getBoundingClientRect(),
+            x = e.clientX - box.left,
+            y = e.clientY - box.top;
+        return x >= rest.left && x <= rest.right && y >= rest.top && y <= rest.bottom;
+    };
     // The domain filter: its projects stay lit, the others dim until it is cleared
     let filter: string | null = null;
     const applyFilter = () => {
@@ -629,6 +641,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.el.classList.remove('open');
         mark(c, false);
         opened = null;
+        rest = null;
+        lingering = false;
         web.classList.remove('focus');
     };
     const open = (c: Card) => {
@@ -639,6 +653,14 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         if (opened) close(opened);
         opened = c;
         c.hold = true;
+        const box = c.el.getBoundingClientRect(),
+            map = web.getBoundingClientRect();
+        rest = {
+            left: box.left - map.left,
+            top: box.top - map.top,
+            right: box.right - map.left,
+            bottom: box.bottom - map.top
+        };
         const W = web.clientWidth,
             H = web.clientHeight;
         const tall = unfoldedHeights(c.el);
@@ -669,16 +691,29 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.timer = window.setTimeout(fn, ms);
     };
     const cardOf = (a: HTMLAnchorElement) => cards.find((c) => c.el === a);
+    /** The cursor has gone from where a lingering card was: it closes as if left. */
+    const letGo = () => {
+        const o = opened;
+        if (!lingering || !o) return;
+        lingering = false;
+        later(o, () => close(o), 160);
+    };
+    web.addEventListener('pointermove', (e) => {
+        if (lingering && opened && !onRest(e) && !opened.el.contains(e.target as Node)) letGo();
+    });
+    web.addEventListener('pointerleave', letGo);
     els.forEach((a) => {
         a.addEventListener('pointerenter', (e) => {
             const c = cardOf(a);
             if (e.pointerType === 'touch' || !c) return;
             c.hold = true;
+            if (opened === c) lingering = false; // back on the card
             later(c, () => open(c), 120);
         });
         a.addEventListener('pointerleave', (e) => {
             const c = cardOf(a);
             if (e.pointerType === 'touch' || !c) return;
+            if (opened === c && onRest(e)) return void (lingering = true); // the card slid away, the cursor did not
             later(c, () => close(c), 160);
         });
         a.addEventListener('focus', () => {
