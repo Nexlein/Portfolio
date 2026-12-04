@@ -49,13 +49,13 @@ flowchart LR
 
 Redirects (`vercel.json`):
 
-| From                                                                         | To                            | Kind      |
-| ---------------------------------------------------------------------------- | ----------------------------- | --------- |
-| any path on `nexlein.vercel.app` (first rule, so it wins)                    | the same path on `SITE`       | permanent |
-| `/cv.pdf`, `/fr/cv.pdf`                                                      | the `cv` GitHub release files | temporary |
-| `/fr`                                                                        | `/fr/`, the canonical URL     | permanent |
-| `/availability.html`, `/fr/availability.html`                                | `/#contact`, `/fr/#contact`   | permanent |
-| retired project pages (the ids in the `/projects/:id(...)` rule, and `/fr/`) | `/#work`, `/fr/#work`         | permanent |
+| From                                                                                  | To                            | Kind      |
+| ------------------------------------------------------------------------------------- | ----------------------------- | --------- |
+| any path on `nexlein.vercel.app` but the Search Console file (first rule, so it wins) | the same path on `SITE`       | permanent |
+| `/cv.pdf`, `/fr/cv.pdf`                                                               | the `cv` GitHub release files | temporary |
+| `/fr`                                                                                 | `/fr/`, the canonical URL     | permanent |
+| `/availability.html`, `/fr/availability.html`                                         | `/#contact`, `/fr/#contact`   | permanent |
+| retired project pages (the ids in the `/projects/:id(...)` rule, and `/fr/`)          | `/#work`, `/fr/#work`         | permanent |
 
 ## Languages
 

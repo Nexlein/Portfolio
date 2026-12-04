@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import vercel from '../../vercel.json';
 import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
@@ -62,10 +63,16 @@ describe('HTML pages', () => {
 });
 
 describe('old host', () => {
+    // Search Console's verification file for the old property: Google follows no redirect to another domain to read it
+    const verification = readdirSync(new URL('../../public', import.meta.url)).filter((f) =>
+        /^google\w+\.html$/.test(f)
+    );
+
     // `/:path*` misses `/` and `/fr/` (a path that ends in a slash) on Vercel: the regex group takes every path
-    it('nexlein.vercel.app moves for good to SITE, every path kept, before any other redirect runs', () => {
+    it('nexlein.vercel.app moves for good to SITE, every path kept but the verification file, before any other redirect runs', () => {
+        expect(verification).toHaveLength(1);
         expect(vercel.redirects[0]).toEqual({
-            source: '/:path(.*)',
+            source: `/:path((?!${verification[0]!.replaceAll('.', '\\.')}$).*)`,
             has: [{ type: 'host', value: 'nexlein\\.vercel\\.app' }],
             destination: `${SITE}/:path`,
             permanent: true
