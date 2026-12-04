@@ -243,18 +243,26 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
     });
     // Checkpoint labels take the first free row; when none is free the checkpoint keeps a dot and a tooltip. A tablet
     // draws them twice the size these rows are laid out for, so it lays them out again, rows further apart (Charts.css
-    // shows .tablet and hides .wider there); a name with no room there either keeps only its dot on a tablet
+    // shows .tablet and hides .wider there), the latest first: where some must go, the oldest keep only their dot
     const rowsEnd = [-Infinity, -Infinity, -Infinity],
         tabletTaken: Taken[] = [];
-    const marks = CHECKPOINTS.filter((c) => yearOf(c.date) >= t0 - 1e-9 && yearOf(c.date) <= now)
-        .map((c) => {
-            const label = c.label[lang],
-                mx = x(yearOf(c.date)),
-                my = y(valueAt(points, yearOf(c.date)));
-            const wide = place(rowsEnd, mx, label.length * 6.6 + 16, 0);
+    const shown = CHECKPOINTS.filter((c) => yearOf(c.date) >= t0 - 1e-9 && yearOf(c.date) <= now).map((c) => {
+        const label = c.label[lang],
+            mx = x(yearOf(c.date));
+        return { c, label, mx, wide: place(rowsEnd, mx, label.length * 6.6 + 16, 0) };
+    });
+    const tabletPlaces = new Map(
+        shown
+            .filter(({ wide }) => wide.row >= 0)
+            .toReversed()
+            .map(({ c, label, mx }) => [c, placeApart(tabletTaken, mx, label.length * TABLET_MARK_CHAR, TABLET_EM / 2)])
+    );
+    const marks = shown
+        .map(({ c, label, mx, wide }) => {
+            const my = y(valueAt(points, yearOf(c.date)));
             if (wide.row < 0)
                 return `<g class="mark" data-cp="${c.id}"><circle class="mark-hit" cx="${f1(mx)}" cy="${f1(my)}" r="16" /><circle class="mark-dot" cx="${f1(mx)}" cy="${f1(my)}" r="3.5"><title>${label}</title></circle></g>`;
-            const big = placeApart(tabletTaken, mx, label.length * TABLET_MARK_CHAR, TABLET_EM / 2);
+            const big = tabletPlaces.get(c)!;
             // The rule from the name down to the dot, and the name: rows 22 units apart, 30 on a tablet
             const named = ({ row, anchor }: Placed, step: number, tier: string) =>
                 `<line${tier ? ` class="${tier}"` : ''} x1="${f1(mx)}" x2="${f1(mx)}" y1="${18 + row * step}" y2="${f1(my)}" /><text class="${[anchor, tier].filter(Boolean).join(' ')}" x="${f1(mx)}" y="${12 + row * step}">${label}</text>`;
