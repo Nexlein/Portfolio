@@ -323,16 +323,15 @@ button {
     .nav-name,
     .nav-link,
     .nav-lang a,
-    .link,
-    .footer nav a {
+    .link {
         position: relative;
     }
 
+    /* The footer's links have their own 44px target, on every screen (Footer.css) */
     .nav-name::after,
     .nav-link::after,
     .nav-lang a::after,
-    .link::after,
-    .footer nav a::after {
+    .link::after {
         content: '';
         position: absolute;
         inset: var(--hit, -12px -8px);
