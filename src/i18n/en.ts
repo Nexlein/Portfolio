@@ -1,6 +1,7 @@
 // Interface text in English (keys mirror fr.ts). Facts live in src/data/.
 export const en = {
     meta: {
+        breadcrumbHome: 'Home',
         imageAlt: 'Nielsen COMBE--BRACCIALE, AI & full-stack developer',
         home: {
             title: 'Nielsen COMBE--BRACCIALE — AI & Full-Stack Developer',

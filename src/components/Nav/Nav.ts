@@ -1,4 +1,4 @@
-import { THEMES, type Theme } from './themes';
+import { paintBar, THEMES, type Theme } from './themes';
 
 const stored = (key: string) => {
     try {
@@ -108,6 +108,7 @@ function initThemes(nav: HTMLElement): void {
 
     const apply = (theme: Theme) => {
         document.documentElement.dataset.theme = theme;
+        paintBar(theme);
         window.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
         sync();
     };
@@ -152,6 +153,9 @@ function initThemes(nav: HTMLElement): void {
         setOpen(false);
         button.focus();
     });
+    // A stored choice already shaped the page (head script): the browser bar follows it too. Without one, the
+    // metas keep following the system scheme
+    paintBar(stored('theme'));
     // The back button can restore a page as it was left: it missed a theme picked on another page
     window.addEventListener('pageshow', (e) => {
         if (!e.persisted) return;
