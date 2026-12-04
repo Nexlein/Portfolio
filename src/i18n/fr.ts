@@ -32,7 +32,8 @@ export const fr = {
             contact: 'Contact',
             cv: 'CV',
             language: 'Langue',
-            theme: 'Choisir un thème'
+            theme: 'Choisir un thème',
+            pause: 'Mettre les animations en pause'
         },
         themes: {
             midnight: 'Minuit',

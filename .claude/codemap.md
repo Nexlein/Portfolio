@@ -18,7 +18,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## e2e
 - **fixtures.ts** (34) — `page` that fails the test on any console error, uncaught exception or CSP violation, so every scenario also checks that nothing broke si...
   - exports: VideoOptions, test
-- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, project.spec.ts
+- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, project.spec.ts
 
 ## scripts
 - **brand-images.ts** (100) — Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what LinkedIn and X expect) and the...
@@ -93,13 +93,21 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (239) — Thin frosted bar: name on the left, sections, language, theme and CV on the right.
+- **Nav.css** (300) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **Nav.ts** (167) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, and remembering...
+- **Nav.ts** (186) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
   - exports: initNav
-  - → components/Nav/themes
+  - → ui/motion, components/Nav/themes
   - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
-- **render.ts** (41) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch and the theme menu are real H...
+- **Nav.ts** (186) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
+  - exports: initNav
+  - → ui/motion, components/Nav/themes
+  - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
+- **Nav.ts** (186) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
+  - exports: initNav
+  - → ui/motion, components/Nav/themes
+  - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
+- **render.ts** (42) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
   - exports: renderNav
   - → core/translate, components/Nav/themes
   - ← pages/content/render
@@ -183,10 +191,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (273) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (274) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (273) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (274) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
@@ -258,7 +266,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (460) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (467) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, legal.html, project.html
 - **tokens.css** (85) — Design tokens.
@@ -278,7 +286,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← components/NeuralMap/render, pages/home/blocks, pages/project/render
 - **motion.ts** (64) — Whether anything may move by itself: the visitor's pause (persisted, html.still) and their reduced-motion setting.
   - exports: prefersReducedMotion, PAUSE_KEY, motionPaused, pauseMotion, storedPause, holdStill, onStillChange, reflow
-  - ← components/Charts/Charts, components/Hero/Hero, components/Hero/sims/stage, components/NeuralMap/NeuralMap, pages/home/home, pages/project/gallery, ui/glide, ui/reveal, ui/video
+  - ← components/Charts/Charts, components/Hero/Hero, components/Hero/sims/stage, components/Nav/Nav, components/NeuralMap/NeuralMap, pages/home/home, pages/project/gallery, ui/glide, ui/reveal, ui/video
 - **reveal.ts** (37) — Reveals: blocks marked .reveal fade and slide in, their count-ups run and charts draw in, once each comes into view.
   - exports: countUp, initReveals
   - → ui/motion

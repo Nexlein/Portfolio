@@ -156,20 +156,20 @@ Rules for HTML and scripts:
 
 ### Motion
 
-The hero's pause button holds still everything on the site that moves by itself (WCAG 2.2.2). The choice is remembered (`PAUSE_KEY` in `src/ui/motion.ts`); the head script reads it and adds `html.still` before the first paint.
+A pause button in the nav, on every page, holds still everything that moves by itself (WCAG 2.2.2). The hero's own pause button switches the same pause. The choice is remembered (`PAUSE_KEY` in `src/ui/motion.ts`); the head script reads it and adds `html.still` before the first paint.
 
 | Piece                     | Where                                                                                                                                               |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | State, getter and setter  | `motionPaused()`, `pauseMotion()` in `src/ui/motion.ts`                                                                                             |
 | "Nothing may move" check  | `holdStill()`: paused or `prefers-reduced-motion`. Loops, timers and videos use it                                                                  |
 | React at once             | `onStillChange()`: the pause switched, or reduced motion turned on or off mid-visit                                                                 |
-| Button                    | the hero's (`src/components/Hero/Hero.ts`): `aria-pressed`, a name that stays                                                                       |
+| Buttons                   | the nav's (`src/components/Nav/`) and the hero's (`src/components/Hero/Hero.ts`): `aria-pressed`, a name that stays                                 |
 | CSS loops                 | opt-in: they run only under `@media (prefers-reduced-motion: no-preference)` and `:root:not(.still)` (the scroll cue in `Hero.css`)                 |
 | JS-started CSS animations | the story and deck lines run under the class `playing`, which their timer sets only when `holdStill()` is false (`src/components/Charts/Charts.ts`) |
 
 What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts, the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
 
-Under `prefers-reduced-motion: reduce` the button is hidden: nothing moves by itself, so there is nothing to pause.
+Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
 
 ## Recipes
 

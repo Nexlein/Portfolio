@@ -115,6 +115,7 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 | `e2e/project.spec.ts`     | project page: video, gallery, connected projects, back link                                                                                        |
 | `e2e/not-found.spec.ts`   | English and French 404                                                                                                                             |
 | `e2e/legal.spec.ts`       | the footer link on every kind of page; legal page: the measurement switch and its status, kept across a reload; without JS, the text and no switch |
+| `e2e/pause.spec.ts`       | animation pause: nav button on every page, kept across pages, hero, map, story and deck, CSS loops, videos, no JS                                  |
 
 ## Lighthouse and CV PDF
 

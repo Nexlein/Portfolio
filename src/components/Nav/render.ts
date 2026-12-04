@@ -1,6 +1,6 @@
 /**
- * Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch
- * and the theme menu are real HTML before any script runs. Nav.ts adds the behaviour.
+ * Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch,
+ * the theme menu and the pause button are real HTML before any script runs. Nav.ts adds the behaviour.
  * Relative imports only: vite-plugins/pages.ts renders this from Node.
  */
 import { LANGS, localizedPath, lookup, type Lang } from '../../core/translate.ts';
@@ -34,6 +34,7 @@ export function renderNav(lang: Lang, path: string): string {
       <button type="button" class="nav-theme-btn press" aria-haspopup="menu" aria-expanded="false" aria-label="${t('theme')}"><span class="swatch" aria-hidden="true"></span></button>
       <div class="nav-theme-menu" role="menu">${themes}</div>
     </div>
+    <button type="button" class="nav-pause press" aria-pressed="false" aria-label="${t('pause')}" title="${t('pause')}"></button>
     <a class="nav-cv press" href="${localizedPath('/cv.html', lang)}">${t('cv')}</a>
   </nav>
   <span class="nav-progress" aria-hidden="true"></span>
