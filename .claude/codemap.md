@@ -12,7 +12,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → styles/base.css, components/Nav/Nav.css, components/Hero/Hero.css, components/NeuralMap/NeuralMap.css, components/Charts/Charts.css, components/Footer/Footer.css, pages/home/home.css, pages/home/home
 - **legal.html** (69) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/legal/legal.css, pages/legal/legal
-- **project.html** (55) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
+- **project.html** (56) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/project/project.css, pages/project/project
 
 ## e2e
@@ -50,7 +50,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: data.test.ts
 
 ## src/components/Footer
-- **Footer.css** (41) — Room around the 13px links, so each is a 24px-plus touch target
+- **Footer.css** (52) — Wrapped rows sit 16px apart: with 28px links, their 44px targets meet without overlapping
   - ← 404.html, cv.html, index.html, legal.html, project.html
 - **render.ts** (20) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
@@ -93,7 +93,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (300) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
+- **Nav.css** (305) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
 - **Nav.ts** (186) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
   - exports: initNav
@@ -242,23 +242,23 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← 404.html
 
 ## src/pages/project
-- **gallery.ts** (36) — Gallery on a project page: arrows, dots, arrow keys and a "2 / 4" counter.
+- **gallery.ts** (61) — How far a finger must travel sideways, in CSS pixels, before a swipe turns the gallery.
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (336) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (493) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (26) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery
   - ← project.html
-- **render.ts** (117) — Fill the project page template (project.html) for one project, at build time.
+- **render.ts** (120) — Fill the project page template (project.html) for one project, at build time.
   - exports: projectDescription, sharedSkills, fillProjectPage
   - → data/projects, data/skills, core/text, core/translate, ui/icons, ui/video, core/time, components/NeuralMap/graph
   - ← vite-plugins/pages
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (467) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (466) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, legal.html, project.html
 - **tokens.css** (85) — Design tokens.

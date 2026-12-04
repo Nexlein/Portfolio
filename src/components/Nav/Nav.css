@@ -99,6 +99,11 @@
     position: relative;
 }
 
+/* Only the script opens the menu: without it the button would do nothing */
+html:not(.js) .nav-themes {
+    display: none;
+}
+
 /* The round buttons: the theme menu's and the pause */
 .nav-theme-btn,
 .nav-pause {

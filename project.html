@@ -21,7 +21,8 @@
                     <span aria-hidden="true">‹</span> <span data-i18n="projectPage.back"></span>
                 </a>
 
-                <header class="project-head reveal">
+                <!-- The header and the media are the first screen: they show at once, the LCP waits for no reveal -->
+                <header class="project-head">
                     <p id="project-eyebrow" class="eyebrow"></p>
                     <h1 id="project-title" class="project-title"></h1>
                     <p id="project-desc" class="project-desc"></p>
@@ -30,7 +31,7 @@
                     </a>
                 </header>
 
-                <div id="project-media" class="project-media surface reveal"></div>
+                <div id="project-media" class="project-media surface"></div>
 
                 <dl id="project-specs" class="specs reveal"></dl>
                 <dl id="project-story" class="story reveal"></dl>
