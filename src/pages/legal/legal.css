@@ -1,0 +1,51 @@
+/* Legal page: one column of text at a reading width, and the measurement's switch under the paragraph that offers it. */
+.legal {
+    max-width: calc(680px + 2 * var(--gutter));
+    padding-top: clamp(40px, 8vh, 80px);
+}
+
+.legal section {
+    margin-top: 44px;
+}
+
+.legal h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.legal p,
+.legal ul {
+    margin: 0 0 14px;
+    line-height: 1.6;
+}
+
+.legal ul {
+    padding-left: 1.25em;
+}
+
+.legal li + li {
+    margin-top: 6px;
+}
+
+/* Links inside a sentence: underlined, not told apart by colour alone; a long address breaks instead of overflowing */
+.legal p a {
+    color: var(--signal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+}
+
+.opt-out {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 24px;
+}
+
+.legal .opt-out-status {
+    margin: 0;
+    color: var(--muted);
+}

@@ -68,8 +68,12 @@ Required check names are job `name:` strings: see the warning in [checks.md](che
 | Project settings   | framework preset, build command and output directory (`dist/`) are dashboard values (Project → Settings → Build and Deployment), not in the repo: `vercel.json` holds only headers and redirects |
 | Node version       | `engines.node` in `package.json`, which overrides the project setting ([Vercel docs](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions))                                       |
 | Headers, redirects | `vercel.json` ([architecture.md](architecture.md#security-headers-and-csp))                                                                                                                      |
-| Analytics          | Vercel Web Analytics, turned on in the dashboard (Project → Analytics). Cookie-free, so no consent banner.                                                                                       |
+| Analytics          | Vercel Web Analytics, turned on in the dashboard (Project → Analytics). Cookie-free, so no consent banner; a visitor can object ([below](#analytics-opt-out)).                                   |
 | Deploy Hook        | one for `main` (Project → Settings → Git → Deploy Hooks); its URL is the repo secret `VERCEL_DEPLOY_HOOK`                                                                                        |
+
+### Analytics opt-out
+
+A visitor who objects to the measurement (the button on the legal page, `legal.html`) gets the localStorage key `analytics-opt-out` (value `1`, `OPT_OUT_KEY` in `src/core/analytics.ts`). From then on `initAnalytics` loads nothing on any page in that browser: no Vercel script, so no page view is sent. Withdrawing removes the key. A browser that blocks storage counts as one that objected. Every page loads analytics through `initAnalytics` only (`src/core/analytics.test.ts`).
 
 ## CV release
 

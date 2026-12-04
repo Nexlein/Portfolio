@@ -13,7 +13,7 @@ flowchart LR
     data["src/data/<br/>profile.ts, projects.ts"] --> blocks["blocks.ts per page"]
     blocks --> render["src/pages/content/render.ts<br/>fills data-render slots"]
     dict["src/i18n/<br/>en.ts, fr.ts"] --> plugin
-    tpl["Templates<br/>index.html, cv.html,<br/>project.html, 404.html"] --> plugin
+    tpl["Templates<br/>index.html, cv.html, legal.html,<br/>project.html, 404.html"] --> plugin
     render --> plugin["vite-plugins/pages.ts<br/>sitePages, once per language"]
     plugin --> en["dist/ English pages"]
     plugin --> fr["dist/fr/ French pages"]
@@ -35,14 +35,16 @@ flowchart LR
 
 ## Pages
 
-| Page    | Template       | Script                           | English               | French                   |
-| ------- | -------------- | -------------------------------- | --------------------- | ------------------------ |
-| Home    | `index.html`   | `src/pages/home/home.ts`         | `/`                   | `/fr/`                   |
-| CV      | `cv.html`      | `src/pages/cv/cv.ts`             | `/cv.html`            | `/fr/cv.html`            |
-| Project | `project.html` | `src/pages/project/project.ts`   | `/projects/<id>.html` | `/fr/projects/<id>.html` |
-| 404     | `404.html`     | `src/pages/notfound/notfound.ts` | any unknown URL       | `/fr/404.html`           |
+| Page                     | Template       | Script                           | English               | French                   |
+| ------------------------ | -------------- | -------------------------------- | --------------------- | ------------------------ |
+| Home                     | `index.html`   | `src/pages/home/home.ts`         | `/`                   | `/fr/`                   |
+| CV                       | `cv.html`      | `src/pages/cv/cv.ts`             | `/cv.html`            | `/fr/cv.html`            |
+| Legal notice and privacy | `legal.html`   | `src/pages/legal/legal.ts`       | `/legal.html`         | `/fr/legal.html`         |
+| Project                  | `project.html` | `src/pages/project/project.ts`   | `/projects/<id>.html` | `/fr/projects/<id>.html` |
+| 404                      | `404.html`     | `src/pages/notfound/notfound.ts` | any unknown URL       | `/fr/404.html`           |
 
 - One project page per entry in `src/data/projects.ts`. `project.html` itself is not published.
+- The legal page holds the switch that stops the audience measurement ([operations.md](operations.md#analytics-opt-out)); the footer links to it on every page (`src/components/Footer/render.ts`).
 - The 404 is not in the sitemap and is `noindex`. Vercel serves the one English `404.html`; under `/fr/` the head script moves on to `/fr/404.html`.
 
 Redirects (`vercel.json`):
@@ -88,13 +90,13 @@ Runtime data: the charts and the project map do not download the project data. T
 
 `renderPage` (`vite-plugins/pages.ts`) writes every SEO tag; templates keep only what is not SEO.
 
-| Tag                   | Source                                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| Title, description    | `meta.<page>.*` in `src/i18n/{en,fr}.ts`; projects: their data                                      |
-| Canonical, `hreflang` | the page path, per language                                                                         |
-| Open Graph, X image   | `public/og-image.png` / `og-image-fr.png` (home, CV, 404); `public/projects/<id>/og.jpg` (projects) |
-| JSON-LD               | `src/core/structured-data.ts`                                                                       |
-| Sitemap               | `PAGES` (the 404 is left out); `public/robots.txt` points to it                                     |
+| Tag                   | Source                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Title, description    | `meta.<page>.*` in `src/i18n/{en,fr}.ts`; projects: their data                                             |
+| Canonical, `hreflang` | the page path, per language                                                                                |
+| Open Graph, X image   | `public/og-image.png` / `og-image-fr.png` (home, CV, legal, 404); `public/projects/<id>/og.jpg` (projects) |
+| JSON-LD               | `src/core/structured-data.ts`                                                                              |
+| Sitemap               | `PAGES` (the 404 is left out); `public/robots.txt` points to it                                            |
 
 Site URL and owner: `src/core/site.ts`.
 
@@ -146,7 +148,7 @@ Rules for HTML and scripts:
 
 - Fonts: Schibsted Grotesk (variable) and IBM Plex Mono, self-hosted with Fontsource, so pages make no third-party requests ([ADR 0004](adr/0004-no-third-party-requests.md)).
 - Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay.
-- Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`).
+- Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
 
 ## Recipes

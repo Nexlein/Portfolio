@@ -8,9 +8,11 @@
                 "http://localhost:4173/index.html",
                 "http://localhost:4173/cv.html",
                 "http://localhost:4173/projects/zappy.html",
+                "http://localhost:4173/legal.html",
                 "http://localhost:4173/fr/index.html",
                 "http://localhost:4173/fr/cv.html",
-                "http://localhost:4173/fr/projects/zappy.html"
+                "http://localhost:4173/fr/projects/zappy.html",
+                "http://localhost:4173/fr/legal.html"
             ]
         },
         "assert": {
