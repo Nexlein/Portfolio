@@ -48,7 +48,7 @@ Where each thing is configured. Source files, with their exports and users, are 
 | `scripts/codemap.ts`        | `codemap`                | writes `.claude/codemap.md` from each file's first comment, exports and imports |
 | `scripts/cv-pdf.ts`         | `cv:pdf`                 | prints the CV from `dist/` to `cv-pdf/` (port 4174)                             |
 | `scripts/media.ts`          | `media`                  | posters, card copies, project social images (ffmpeg)                            |
-| `scripts/brand-images.ts`   | `media:brand`            | home social images and icons (Chromium)                                         |
+| `scripts/brand-images.ts`   | `media:brand`            | home social images, icons and `favicon.ico` (Chromium)                          |
 | `scripts/optimize-video.sh` | `media:video`            | re-encodes one video in place (ffmpeg, bash)                                    |
 
 ## Editor and AI assistant

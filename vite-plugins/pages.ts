@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
 import { PROJECTS, projectImage, projectPath } from '../src/data/projects.ts';
 import { OWNER, SITE } from '../src/core/site.ts';
 import { clampWords, jsonBlock, typesetTree } from '../src/core/text.ts';
-import { cvPerson, profilePage, projectSource } from '../src/core/structured-data.ts';
+import { cvPerson, profilePage, projectBreadcrumbs, projectSource } from '../src/core/structured-data.ts';
 import {
     clientStrings,
     DEFAULT_LANG,
@@ -33,7 +33,8 @@ export interface PageSpec {
     imageAlt: (lang: Lang) => string;
     /** Open Graph type: 'website' unless a page says otherwise. */
     ogType?: 'website' | 'article';
-    jsonLd?: (lang: Lang) => object;
+    /** One JSON-LD block, or several (each becomes its own script). */
+    jsonLd?: (lang: Lang) => object | object[];
     /** Served as the 404: no canonical or language alternates, not in the sitemap. */
     unlisted?: boolean;
     /** Fill template-specific content before translation (project pages). */
@@ -79,7 +80,10 @@ export const PAGES: PageSpec[] = [
             image: () => image,
             imageAlt: () => project.title,
             ogType: 'article',
-            jsonLd: (lang) => projectSource(project, lang, projectDescription(project, lang), image),
+            jsonLd: (lang) => [
+                projectSource(project, lang, projectDescription(project, lang), image),
+                projectBreadcrumbs(project, lang)
+            ],
             fill: (document, lang) => {
                 renderContent(document, lang, projectPath(project.id)); // nav and footer
                 fillProjectPage(document, project, lang);
@@ -172,8 +176,9 @@ export function renderPage(html: string, page: PageSpec, lang: Lang): string {
     }
 
     if (page.jsonLd) {
-        // A data block, never executed, so the CSP's script-src does not apply
-        appendHead('script', { type: 'application/ld+json' }).textContent = jsonBlock(page.jsonLd(lang));
+        // Data blocks, never executed, so the CSP's script-src does not apply
+        for (const block of [page.jsonLd(lang)].flat())
+            appendHead('script', { type: 'application/ld+json' }).textContent = jsonBlock(block);
     }
 
     if (page.strings) {

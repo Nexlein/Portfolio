@@ -95,3 +95,15 @@ describe('retired pages', () => {
         expect(redirects[source]).toMatchObject({ destination, permanent: true });
     });
 });
+
+describe('the French home', () => {
+    it('/fr moves for good to /fr/, the canonical URL, and /fr/ itself is never redirected', () => {
+        const sources = vercel.redirects.map((r) => r.source);
+        expect(vercel.redirects.find((r) => r.source === '/fr')).toMatchObject({
+            destination: '/fr/',
+            permanent: true
+        });
+        expect(sources).not.toContain('/fr/'); // no loop with the trailing slash
+        expect('trailingSlash' in vercel).toBe(false); // an exact match: Vercel adds no slash of its own
+    });
+});

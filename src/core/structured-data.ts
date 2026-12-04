@@ -25,13 +25,15 @@ const SKILL_NAMES = [
     ...new Set(SKILLS.flatMap((group) => group.items.flatMap((item) => SKILL_ENTITIES[item] ?? [item])))
 ];
 
+/** The Person is one entity in both languages: its url never depends on the language. No `image`: the site has no
+ * photo of the owner, and Google asks for none rather than an icon. */
 function person(lang: Lang): JsonLd {
     return {
         '@type': 'Person',
         '@id': `${SITE}/#person`,
         name: OWNER.name,
         alternateName: NAME_VARIANTS,
-        url: SITE + localizedPath('/', lang),
+        url: SITE + '/',
         jobTitle: lookup(lang, 'cv.hero.role'),
         knowsAbout: SKILL_NAMES,
         affiliation: { '@type': 'CollegeOrUniversity', name: OWNER.school },
@@ -75,6 +77,29 @@ export function projectSource(project: ProjectEntry, lang: Lang, description: st
         dateCreated: project.date, // 'YYYY-MM', a valid partial ISO date
         keywords: project.tags.join(', '),
         ...(project.github ? { codeRepository: project.github } : {}),
-        author: { '@type': 'Person', '@id': `${SITE}/#person`, name: OWNER.name, url: SITE + localizedPath('/', lang) }
+        // The same Person as the home page (same @id), named here so this page stands on its own
+        author: { '@type': 'Person', '@id': `${SITE}/#person`, name: OWNER.name, url: SITE + '/' }
+    };
+}
+
+/** Home, then the project, in the page's language. */
+export function projectBreadcrumbs(project: ProjectEntry, lang: Lang): JsonLd {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            {
+                '@type': 'ListItem',
+                position: 1,
+                name: lookup(lang, 'meta.breadcrumbHome'),
+                item: SITE + localizedPath('/', lang)
+            },
+            {
+                '@type': 'ListItem',
+                position: 2,
+                name: project.title,
+                item: SITE + localizedPath(projectPath(project.id), lang)
+            }
+        ]
     };
 }
