@@ -154,6 +154,14 @@ Rules for HTML and scripts:
 - Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
 
+### Nav
+
+The bar is HTML from the build (`src/components/Nav/render.ts`); `Nav.ts` adds the behaviour, `Nav.css` the layout.
+
+| Piece        | How                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| Current page | `aria-current="page"` on a nav or footer link to the page itself (`src/components/Footer/render.ts` too) |
+
 ### Motion
 
 A pause button in the nav, on every page, holds still everything that moves by itself (WCAG 2.2.2). The hero's own pause button switches the same pause. The choice is remembered (`PAUSE_KEY` in `src/ui/motion.ts`); the head script reads it and adds `html.still` before the first paint.

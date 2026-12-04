@@ -183,6 +183,19 @@ test.describe('nav', () => {
         await expect(button).toBeFocused();
         await expect(button).toHaveAttribute('aria-expanded', 'false');
     });
+
+    test('marks the page itself as current where the nav or the footer links to it', async ({ page }) => {
+        await page.goto('/cv.html');
+        await expect(page.locator('.nav-cv')).toHaveAttribute('aria-current', 'page');
+        await expect(page.locator('.footer a[href="/cv.html"]')).toHaveAttribute('aria-current', 'page');
+        await page.goto('/legal.html');
+        await expect(page.locator('.footer a[href="/legal.html"]')).toHaveAttribute('aria-current', 'page');
+        await expect(page.locator('.nav-cv')).not.toHaveAttribute('aria-current');
+        await page.goto('/fr/legal.html');
+        await expect(page.locator('.footer a[href="/fr/legal.html"]')).toHaveAttribute('aria-current', 'page');
+        await page.goto('/');
+        await expect(page.locator('[aria-current="page"]')).toHaveCount(0);
+    });
 });
 
 test.describe('without JavaScript, the theme', () => {

@@ -35,7 +35,7 @@ export function renderNav(lang: Lang, path: string): string {
       <div class="nav-theme-menu" role="menu">${themes}</div>
     </div>
     <button type="button" class="nav-pause press" aria-pressed="false" aria-label="${t('pause')}" title="${t('pause')}"></button>
-    <a class="nav-cv press" href="${localizedPath('/cv.html', lang)}">${t('cv')}</a>
+    <a class="nav-cv press" href="${localizedPath('/cv.html', lang)}"${path === '/cv.html' ? ' aria-current="page"' : ''}>${t('cv')}</a>
   </nav>
   <span class="nav-progress" aria-hidden="true"></span>
 </header>`;

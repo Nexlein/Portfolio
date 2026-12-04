@@ -52,7 +52,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Footer
 - **Footer.css** (52) — Wrapped rows sit 16px apart: with 28px links, their 44px targets meet without overlapping
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **render.ts** (20) — Site footer, rendered at build time (data-render="footer").
+- **render.ts** (24) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
   - → core/translate, core/site
   - ← pages/content/render

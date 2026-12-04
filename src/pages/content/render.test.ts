@@ -11,9 +11,9 @@ const used = new Set(
     Object.values(templates).flatMap((html) => [...html.matchAll(/data-render="([^"]+)"/g)].map((m) => m[1]))
 );
 
-function render(block: string, lang: (typeof LANGS)[number]) {
+function render(block: string, lang: (typeof LANGS)[number], path = '/') {
     document.body.innerHTML = `<div data-render="${block}"></div>`;
-    renderContent(document, lang);
+    renderContent(document, lang, path);
     return document.body.firstElementChild!;
 }
 
@@ -73,6 +73,20 @@ describe('content blocks', () => {
         it('links the footer to the legal notice in its language', () => {
             const link = render('footer', lang).querySelector(`a[href="${localizedPath('/legal.html', lang)}"]`);
             expect(link?.textContent).toBe(lookup(lang, 'site.footer.legal'));
+        });
+
+        it('marks the links to the page itself, in the nav and the footer, as the current page', () => {
+            const current = (block: string, path: string) =>
+                [...render(block, lang, path).querySelectorAll('[aria-current="page"]')].map((a) =>
+                    a.getAttribute('href')
+                );
+            const cv = localizedPath('/cv.html', lang);
+            const legal = localizedPath('/legal.html', lang);
+            expect(current('nav', '/cv.html')).toEqual([cv]);
+            expect(current('footer', '/cv.html')).toEqual([cv]);
+            expect(current('footer', '/legal.html')).toEqual([legal]);
+            for (const path of ['/', '/legal.html', '/projects/zappy.html']) expect(current('nav', path)).toEqual([]);
+            expect(current('footer', '/')).toEqual([]);
         });
 
         it('prints the QR code to the home page in the CV language', () => {
