@@ -8,13 +8,13 @@ Portfolio of Nielsen COMBE--BRACCIALE (Nexlein), AI & full-stack developer. Vani
 
 ![The site's social preview: name, role and availability](public/og-image.png)
 
-| What     | How                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------- |
-| Pages    | home, one page per project, CV, 404; each in English and in French under `/fr/`                   |
-| Build    | vanilla TypeScript and Vite, no framework; every page rendered at build time from `src/data/`     |
-| Hosting  | Vercel: production from `main`, a preview per PR                                                  |
-| Checks   | Git hooks, `npm run check`, browser tests, Lighthouse, CV PDF; the CI ones are required on `main` |
-| Versions | Node and tools: [`mise.toml`](mise.toml). Packages: [`package.json`](package.json)                |
+| What     | How                                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Pages    | home, one page per project, CV, legal notice, 404; each in English and in French under `/fr/`                           |
+| Build    | vanilla TypeScript and Vite, no framework; every page rendered at build time from `src/data/`                           |
+| Hosting  | Vercel: production from `main`, a preview per PR                                                                        |
+| Checks   | Git hooks, `npm run check`, browser and visual tests, Lighthouse, CV PDF; the CI ones but visual are required on `main` |
+| Versions | Node and tools: [`mise.toml`](mise.toml). Packages: [`package.json`](package.json)                                      |
 
 ## Quick start
 
@@ -35,6 +35,7 @@ Only for some tasks:
 | bash with GNU `mktemp`                   | `npm run media:video` (Git Bash on Windows) |
 | [uv](https://docs.astral.sh/uv/) (`uvx`) | redrawing the QR codes                      |
 | Brave                                    | the VS Code F5 browser config               |
+| Docker                                   | `npm run test:visual`, `test:visual:update` |
 
 ## Commands
 
@@ -47,6 +48,7 @@ Only for some tasks:
 | `npm run check:fast`            | the same without `npm audit` (no network): what the pre-push hook runs                             |
 | `npm test`                      | unit tests (Vitest)                                                                                |
 | `npm run test:e2e`              | build, then browser tests (Playwright)                                                             |
+| `npm run test:visual`           | build, then compare screenshots with the baselines, in Docker; `test:visual:update` rewrites them  |
 | `npm run typecheck`             | `tsc` on the site, then on scripts and configs                                                     |
 | `npm run lint`                  | Oxlint and Stylelint; `lint:fix` fixes what it can                                                 |
 | `npm run lint:tooling`          | workflows and actions (actionlint, zizmor), hooks and shell scripts (shellcheck)                   |
@@ -56,7 +58,7 @@ Only for some tasks:
 | `npm run cv:pdf`                | print the CV to `cv-pdf/`, after a build; fails past one A4 page                                   |
 | `npm run codemap`               | refresh `.claude/codemap.md` (the pre-commit hook does it)                                         |
 | `npm run media`                 | missing posters, card copies and project social images                                             |
-| `npm run media:brand`           | redraw the home social images and the icons                                                        |
+| `npm run media:brand`           | redraw the home social images, the icons and `favicon.ico`                                         |
 | `npm run media:video -- <file>` | re-encode one video for the web, in place                                                          |
 
 ## Docs

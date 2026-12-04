@@ -47,6 +47,80 @@
     will-change: transform;
 }
 
+/* The field never takes a word under 4.5:1, whatever crosses it (an orange flock under orange text). Phones: the words
+   fill the screen, so a soft scrim of the page colour sits behind them, above the pager's band; below 82% the worst
+   frames fall under 4.5:1 */
+@media (width <= 600px) {
+    .hero-copy::before {
+        --scrim: color-mix(in sRGB, var(--bg) 82%, transparent);
+
+        content: '';
+        position: absolute;
+        inset: 0 var(--gutter) 64px;
+        z-index: -1;
+        border-radius: 32px;
+        background: var(--scrim);
+        box-shadow: 0 0 32px 24px var(--scrim);
+        pointer-events: none;
+    }
+}
+
+/* Wider screens: no panel but a halo of the page colour around the letters, so the field stays visible around and
+   between the lines. Copies of each letter, in place and shifted --halo in 16 directions and half as far in 8, lay a
+   solid band of that width around it; two glows soften its edge */
+@media (width > 600px) {
+    .hero .eyebrow,
+    .hero .display,
+    .hero .lede,
+    .hero .actions .link {
+        --halo: max(3px, 0.1em);
+        --glow: calc(var(--halo) * 2);
+
+        text-shadow:
+            0 0 var(--bg),
+            var(--halo) 0 var(--bg),
+            calc(var(--halo) * 0.924) calc(var(--halo) * 0.383) var(--bg),
+            calc(var(--halo) * 0.707) calc(var(--halo) * 0.707) var(--bg),
+            calc(var(--halo) * 0.383) calc(var(--halo) * 0.924) var(--bg),
+            0 var(--halo) var(--bg),
+            calc(var(--halo) * -0.383) calc(var(--halo) * 0.924) var(--bg),
+            calc(var(--halo) * -0.707) calc(var(--halo) * 0.707) var(--bg),
+            calc(var(--halo) * -0.924) calc(var(--halo) * 0.383) var(--bg),
+            calc(var(--halo) * -1) 0 var(--bg),
+            calc(var(--halo) * -0.924) calc(var(--halo) * -0.383) var(--bg),
+            calc(var(--halo) * -0.707) calc(var(--halo) * -0.707) var(--bg),
+            calc(var(--halo) * -0.383) calc(var(--halo) * -0.924) var(--bg),
+            0 calc(var(--halo) * -1) var(--bg),
+            calc(var(--halo) * 0.383) calc(var(--halo) * -0.924) var(--bg),
+            calc(var(--halo) * 0.707) calc(var(--halo) * -0.707) var(--bg),
+            calc(var(--halo) * 0.924) calc(var(--halo) * -0.383) var(--bg),
+            calc(var(--halo) * 0.5) 0 var(--bg),
+            calc(var(--halo) * 0.354) calc(var(--halo) * 0.354) var(--bg),
+            0 calc(var(--halo) * 0.5) var(--bg),
+            calc(var(--halo) * -0.354) calc(var(--halo) * 0.354) var(--bg),
+            calc(var(--halo) * -0.5) 0 var(--bg),
+            calc(var(--halo) * -0.354) calc(var(--halo) * -0.354) var(--bg),
+            0 calc(var(--halo) * -0.5) var(--bg),
+            calc(var(--halo) * 0.354) calc(var(--halo) * -0.354) var(--bg),
+            0 0 var(--glow) var(--bg),
+            0 0 calc(var(--glow) * 2) var(--bg);
+    }
+
+    /* The title's lines clip what they paint (they slide in from behind a mask), 0.047em under a descender: its halo
+       keeps to about that, so no edge of it shows */
+    .hero .display {
+        --halo: max(3px, 0.045em);
+        --glow: var(--halo);
+    }
+
+    /* Sideways the lines make room for it: the widest wording fills its line, and its first and last letters would
+       lose half their halo */
+    .hero .display .line {
+        margin-inline: -0.15em;
+        padding-inline: 0.15em;
+    }
+}
+
 /* The title's lines already slide in: the block around them does not also fade, so the words are never half-seen */
 .js .hero-copy.reveal:not(.in) {
     opacity: 1;
@@ -68,13 +142,21 @@
         transform 160ms var(--ease-out);
 }
 
+/* Its letters are too thin for a halo to cover what lies between them: a small scrim behind its one line instead */
 .hero-hint {
+    --scrim: color-mix(in sRGB, var(--bg) 82%, transparent);
+
     position: absolute;
     bottom: 40px;
     left: 0;
     right: 0;
     z-index: 1;
-    margin: 0;
+    width: fit-content;
+    margin: 0 auto;
+    padding-inline: 12px;
+    border-radius: 999px;
+    background: var(--scrim);
+    box-shadow: 0 0 8px 4px var(--scrim);
     color: var(--muted);
     font-size: 12px;
 }
@@ -97,18 +179,22 @@
     cursor: pointer;
 }
 
+/* A ring per simulation; the running one is filled and larger, so it does not rely on colour alone */
 .hero-dot::before {
     content: '';
+    box-sizing: border-box;
     width: 7px;
     height: 7px;
+    border: 1.5px solid color-mix(in sRGB, var(--muted) 80%, transparent);
     border-radius: 50%;
-    background: color-mix(in sRGB, var(--muted) 80%, transparent);
     transition:
         background 200ms ease,
+        border-color 200ms ease,
         scale 200ms var(--ease-out);
 }
 
 .hero-dot[aria-pressed='true']::before {
+    border-color: var(--signal);
     background: var(--signal);
     scale: 1.45;
 }
@@ -142,8 +228,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .hero-dot:hover::before {
-        background: var(--muted);
+    .hero-dot:not([aria-pressed='true']):hover::before {
+        border-color: var(--muted);
     }
 
     .hero-pause:hover {
@@ -155,10 +241,31 @@
     }
 }
 
+/* Touch: each dot and the pause is a 44px square, side by side, so no target reaches into the next. The scroll cue
+   (tablets) grows its hit area instead: it stands alone */
 @media (pointer: coarse) {
     .hero-dot,
     .hero-pause {
-        padding: 18px 12px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .scroll-cue::after {
+        content: '';
+        position: absolute;
+        inset: -9px -11px;
+    }
+
+    /* The availability pill is 36px tall: its hit area reaches 44px into the room around it */
+    .avail {
+        position: relative;
+    }
+
+    .avail::after {
+        content: '';
+        position: absolute;
+        inset: -4.5px 0;
     }
 }
 
@@ -178,10 +285,32 @@
     translate: 0 105%;
 }
 
-/* On narrow screens the variants wrap differently: reserve two lines so the text below never jumps */
-@media (width <= 600px) {
-    .hero .line:nth-child(2) {
-        min-height: 2lh;
+/* Every wording of that line shares one cell, the others out of sight (.title-room): the line keeps the height of the
+   longest at any width, and the one shown, as wide as the line, stays centred in place, so nothing around it moves */
+.hero .line:nth-child(2),
+.hero .title-room {
+    display: grid;
+}
+
+.hero .title-room > span,
+.hero .line:nth-child(2) > span {
+    grid-area: 1 / 1;
+}
+
+.hero .title-room {
+    visibility: hidden;
+}
+
+/* The wording itself, drawn from its attribute; "/ ''" keeps it out of what assistive tech reads */
+.hero .title-room > span::before {
+    content: attr(data-room) / '';
+}
+
+/* Under 384 px the title scales with the screen (46px at 384), so even the longest wording keeps to two lines there
+   and the room kept for it adds no empty line */
+@media (width < 384px) {
+    .hero .display {
+        font-size: 12vw;
     }
 }
 
@@ -195,7 +324,14 @@
     color: var(--muted);
     font-size: 26px;
     line-height: 1;
-    animation: bob 2.2s ease-in-out infinite;
+}
+
+/* It bobs only while motion is welcome: not with reduced motion, not while the visitor paused animations (html.still,
+   set before the first paint), so the loop never starts in either case */
+@media (prefers-reduced-motion: no-preference) {
+    :root:not(.still) .scroll-cue {
+        animation: bob 2.2s ease-in-out infinite;
+    }
 }
 
 @keyframes bob {
@@ -205,12 +341,35 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scroll-cue {
-        animation: none;
-    }
-
     /* Nothing moves, so nothing to pause; it comes back if the setting is turned off mid-visit */
     .hero-pause {
+        display: none;
+    }
+}
+
+/* Forced colours (Windows contrast themes) would blank the dots: rings and fill in the system's own colours */
+@media (forced-colors: active) {
+    .hero-dot::before {
+        border-color: ButtonText;
+        forced-color-adjust: none;
+    }
+
+    .hero-dot[aria-pressed='true']::before {
+        border-color: Highlight;
+        background: Highlight;
+    }
+
+    /* They paint the pause's transparent borders too, which turns its play triangle into a square */
+    .hero-pause::before {
+        color: ButtonText;
+        forced-color-adjust: none;
+    }
+}
+
+/* The cue stands 78px above the hero's foot: on a window under 860px tall it can reach the buttons under the words
+   (the French ones sit lowest, lower still in Safari), and a click there would scroll to the next section instead */
+@media (height < 860px) {
+    .scroll-cue {
         display: none;
     }
 }

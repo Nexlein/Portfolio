@@ -169,6 +169,39 @@ jobs:
                   path: cv-pdf
                   retention-days: 7
 
+    # Screenshots of the main pages against e2e/visual.spec.ts-snapshots/, in Playwright's Docker image (no browser to
+    # install). Not a required check on main (docs/checks.md)
+    visual:
+        name: Visual
+        needs: check
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: ./.github/actions/setup
+
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: dist
+                  path: dist
+
+            # The same command as locally, minus the build (npm run test:visual)
+            - name: Compare screenshots
+              run: node scripts/visual.ts
+
+            # Per failed shot: expected, actual and diff images, also side by side in the HTML report
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              if: failure()
+              with:
+                  name: visual-diff
+                  path: |
+                      test-results
+                      playwright-report
+                  retention-days: 7
+
     # Apart from cv-pdf so that the write token never sits next to npm ci or a third-party action
     publish-cv:
         name: Publish CV

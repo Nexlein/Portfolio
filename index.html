@@ -29,7 +29,10 @@
                     <p class="eyebrow" data-i18n="home.hero.role"></p>
                     <h1 class="display">
                         <span class="line"><span data-i18n="home.hero.title1"></span></span>
-                        <span class="line"><span class="recede" data-i18n="home.hero.title2"></span></span>
+                        <span class="line"
+                            ><span class="recede" data-i18n="home.hero.title2"></span
+                            ><span class="title-room" aria-hidden="true" data-render="hero-title-room"></span
+                        ></span>
                     </h1>
                     <p class="lede" data-i18n="home.hero.lede"></p>
                     <div class="actions">
@@ -39,7 +42,7 @@
                         >
                     </div>
                 </div>
-                <p class="hero-hint" aria-live="polite"></p>
+                <p class="hero-hint"></p>
                 <a class="scroll-cue" href="#method"
                     ><span aria-hidden="true">⌄</span><span class="sr-only" data-i18n="home.hero.scroll"></span
                 ></a>
@@ -68,15 +71,15 @@
                     </p>
                     <p class="features-label mono" data-i18n="home.featured.label"></p>
                     <div class="features" data-render="featured"></div>
-                    <span class="sr-only" id="ask-label" data-i18n="home.work.ask"></span>
-                    <div class="work-tools desk-only">
+                    <div class="work-tools" hidden>
+                        <span class="sr-only" id="ask-label" data-i18n="home.work.ask"></span>
                         <div
                             class="segmented query"
                             role="group"
                             aria-labelledby="ask-label"
                             data-render="domain-query"
                         ></div>
-                        <span class="sr-only" id="view-label" data-i18n="home.work.viewLabel"></span>
+                        <span id="view-label" data-i18n="home.work.viewLabel" hidden></span>
                         <div class="segmented work-view" role="group" aria-labelledby="view-label" hidden>
                             <button type="button" data-view="map" data-i18n="home.work.viewMap"></button>
                             <button type="button" data-view="list" data-i18n="home.work.viewList"></button>
@@ -112,7 +115,7 @@
                         <span class="line"><span class="recede" data-i18n="home.contact.title2"></span></span>
                     </h2>
                 </div>
-                <div class="talk reveal">
+                <div class="talk wrap reveal">
                     <p data-i18n="home.contact.talk"></p>
                     <div class="actions" data-render="contact"></div>
                     <p class="mono talk-mail" data-render="email"></p>

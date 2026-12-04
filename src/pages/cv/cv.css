@@ -300,6 +300,11 @@
         text-align: left;
     }
 
+    /* The surname is kept on one line (src/core/text.ts, keepWhole): it scales with a narrow screen to fit there */
+    .sheet h1 {
+        font-size: min(30px, 7.6vw);
+    }
+
     .sheet-side {
         padding-left: 0;
         border-left: 0;
@@ -310,6 +315,19 @@
     .cv-aside,
     .sheet-contact ul {
         font-size: 11px;
+    }
+}
+
+/* Touch: "Print" is 33px wide; its hit area reaches 44px into the room around it (24px to the PDF button) */
+@media (pointer: coarse) {
+    .cv-actions button.link {
+        position: relative;
+    }
+
+    .cv-actions button.link::after {
+        content: '';
+        position: absolute;
+        inset: -12px -6px;
     }
 }
 

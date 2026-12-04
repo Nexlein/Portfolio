@@ -1,6 +1,6 @@
 // Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
 import type { ProjectEntry } from '../data/projects.ts';
-import { prefersReducedMotion } from './motion.ts';
+import { holdStill, onStillChange, prefersReducedMotion } from './motion.ts';
 
 /** MIME type for a project video, from its extension. */
 export function videoType(src: string): string {
@@ -56,9 +56,12 @@ function stop(video: HTMLVideoElement): void {
     video.pause();
 }
 
-/** Autoplay can be refused (e.g. data saver): the poster stays. Reduced motion asked for during the visit stops it. */
+/**
+ * Autoplay can be refused (e.g. data saver): the poster stays. The visitor's pause, or reduced motion asked for during
+ * the visit, stops it.
+ */
 function start(video: HTMLVideoElement): void {
-    if (prefersReducedMotion()) stop(video);
+    if (holdStill()) stop(video);
     else if (!heldByVisitor.has(video)) video.play().catch(() => {});
 }
 
@@ -75,17 +78,21 @@ function watchVisitor(video: HTMLVideoElement): void {
 /**
  * Play the videos under `root` only while they are on (or near) screen and the tab is shown, and pause them otherwise.
  * Videos are rendered with preload="none", so nothing downloads until a video first comes into view.
- * With reduced motion, videos never autoplay and keep showing their poster. A video the visitor paused stays paused.
+ * With reduced motion, videos never autoplay and keep showing their poster. While animations are paused (a pause
+ * button, src/ui/motion.ts) they stop, and play again once the pause is lifted. A video the visitor paused stays
+ * paused.
  * Called once per page: a second call would watch the same videos twice.
  */
 export function playVideosWhenVisible(root: ParentNode): void {
     if (prefersReducedMotion()) return;
     const onScreen = new Set<HTMLVideoElement>();
-    document.addEventListener('visibilitychange', () => {
+    const again = () => {
         for (const video of onScreen)
             if (document.hidden) stop(video);
             else start(video);
-    });
+    };
+    document.addEventListener('visibilitychange', again);
+    onStillChange(again);
 
     const observer = new IntersectionObserver(
         (entries) => {

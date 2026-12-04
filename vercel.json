@@ -2,6 +2,11 @@
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "redirects": [
         {
+            "source": "/fr",
+            "destination": "/fr/",
+            "permanent": true
+        },
+        {
             "source": "/cv.pdf",
             "destination": "https://github.com/Nexlein/Portfolio/releases/download/cv/Nielsen-Combe-Bracciale-CV-EN.pdf",
             "permanent": false
@@ -38,7 +43,7 @@
             "headers": [
                 {
                     "key": "Content-Security-Policy",
-                    "value": "default-src 'self'; script-src 'self' 'sha256-e+/1YY6y/DLfqg1XZGYoNy7d9XFXXAItjz/zqdSC50I='; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+                    "value": "default-src 'self'; script-src 'self' 'sha256-sfsAOcTDU5Q1Roj7fgAz1BsmeJQojbPdS8ERwIUsJCY='; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
                 },
                 {
                     "key": "X-Content-Type-Options",

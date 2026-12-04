@@ -1,12 +1,11 @@
 import { i18n } from '@/core/i18n';
-import { prefersReducedMotion } from '@/ui/motion';
+import { holdStill, motionPaused, onStillChange, pauseMotion, prefersReducedMotion } from '@/ui/motion';
 import { runSim, SIMS } from './sims';
-import { pauseSims } from './sims/stage';
 
 /**
  * Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button
- * for everything that moves on its own here (WCAG 2.2.2), and a gentle exit as the page scrolls (the field recedes,
- * the words lift away).
+ * for everything that moves on its own (WCAG 2.2.2: the site-wide pause in src/ui/motion.ts), and a gentle exit as
+ * the page scrolls (the field recedes, the words lift away).
  */
 export function initHero(): void {
     const hero = document.querySelector<HTMLElement>('.hero');
@@ -55,22 +54,24 @@ export function initHero(): void {
     };
     initCue(hero);
     show(current, false);
+    // Screen readers hear the hint when the visitor switches, not when the page loads: it turns live once it holds the
+    // first text, so it is a live region already when a switch changes it (one made live and changed at once often
+    // goes unheard)
+    hint.setAttribute('aria-live', 'polite');
     pager.hidden = false;
 
-    let paused = false;
     const pause = document.createElement('button');
     pause.type = 'button';
     pause.className = 'hero-pause';
     pause.title = i18n.t('home.hero.pause');
     pause.setAttribute('aria-label', i18n.t('home.hero.pause'));
-    pause.setAttribute('aria-pressed', 'false');
-    pause.addEventListener('click', () => {
-        paused = !paused;
-        pause.setAttribute('aria-pressed', String(paused));
-        pauseSims(paused);
-    });
+    // The pause is site-wide: switched from another button, this one follows
+    const sync = () => pause.setAttribute('aria-pressed', String(motionPaused()));
+    pause.addEventListener('click', () => pauseMotion(!motionPaused()));
+    onStillChange(sync);
+    sync();
     pager.append(pause);
-    rotateTitle(hero, () => paused);
+    rotateTitle(hero);
     let ticking = false;
     let progress = 0;
     window.addEventListener('resize', () => (height = hero.offsetHeight), { passive: true });
@@ -105,10 +106,11 @@ export function initHero(): void {
 }
 
 /**
- * The title's second line cycles through a few ways to finish the sentence (not while paused, the tab is hidden or the
- * hero is scrolled away). Screen readers keep the first wording: a heading that changes under them is confusing.
+ * The title's second line cycles through a few ways to finish the sentence (not while paused or with reduced motion,
+ * the tab is hidden or the hero is scrolled away). Screen readers keep the first wording: a heading that changes under
+ * them is confusing.
  */
-function rotateTitle(hero: HTMLElement, paused: () => boolean): void {
+function rotateTitle(hero: HTMLElement): void {
     const line = hero.querySelector<HTMLElement>('[data-i18n="home.hero.title2"]');
     if (!line) return;
     const spoken = document.createElement('span');
@@ -119,7 +121,7 @@ function rotateTitle(hero: HTMLElement, paused: () => boolean): void {
     const keys = ['title2', 'title2b', 'title2c'];
     let index = 0;
     window.setInterval(() => {
-        if (paused() || prefersReducedMotion() || document.hidden || scrollY > hero.offsetHeight / 2) return;
+        if (holdStill() || document.hidden || scrollY > hero.offsetHeight / 2) return;
         line.classList.add('cycling', 'out');
         window.setTimeout(() => {
             index = (index + 1) % keys.length;

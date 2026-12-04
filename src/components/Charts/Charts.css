@@ -51,6 +51,11 @@
     font-size: 12px;
 }
 
+/* Only the script redraws the chart for a range: without it the chart keeps its first one, and the buttons go */
+html:not(.js) .path-range {
+    display: none;
+}
+
 .path-plot {
     position: relative;
     margin-top: 10px;
@@ -81,6 +86,12 @@
     text-anchor: start;
 }
 
+/* One at the very end reads up to it; the page script moves it half a character short (Charts.ts, fitLabels), so the
+   values on the right keep their room */
+.path-svg .tick.last {
+    text-anchor: end;
+}
+
 /* Where the visitor was: a band along the bottom of the plot, one block per school year (before Epitech first) */
 .path-svg .phase rect {
     fill: var(--ink);
@@ -91,10 +102,38 @@
     fill-opacity: 0.1;
 }
 
+/* A school year stays legible whatever runs under it: the curve stops across the band where its name is (a gap in the
+   line's mask, as wide as the name in the same font size: render.ts), and the name, drawn over everything, keeps a
+   halo of its band's colour (the band above, made opaque) where a checkpoint or the crosshair passes under it */
+.path-svg :is(.phase-label, .phase-gap) {
+    font-size: max(11px, calc(10px / var(--k, 1)));
+}
+
+.path-svg .phase-gap {
+    transform-box: fill-box;
+    translate: -50% 0;
+}
+
+/* Measured by the page script (Charts.ts, fitLabels): it gives the gap its name's real edges */
+.path-svg .phase-gap.fitted {
+    translate: none;
+}
+
 .path-svg .phase-label {
     text-anchor: middle;
-    font-size: max(11px, calc(10px / var(--k, 1)));
     letter-spacing: 0.04em;
+    stroke: color-mix(in sRGB, var(--ink) 5%, var(--surface));
+    stroke-width: calc(3px / var(--k, 1));
+    stroke-linejoin: round;
+    paint-order: stroke;
+}
+
+.path-svg .phase-label.odd {
+    stroke: color-mix(in sRGB, var(--ink) 10%, var(--surface));
+}
+
+.path-svg .labels text {
+    pointer-events: none;
 }
 
 .path-svg .mark line {
@@ -703,9 +742,33 @@
         font-size: max(15px, calc(11px / var(--k, 1)));
     }
 
-    .path-svg .phase-label {
+    .path-svg :is(.phase-label, .phase-gap) {
         font-size: max(14px, calc(10px / var(--k, 1)));
     }
+}
+
+/* Names laid out for a tablet only (render.ts): the ones for wider screens would not fit there. Likewise the years a
+   phone shows instead of months on a long range */
+.path-svg :is(.tablet, .phone) {
+    display: none;
+}
+
+/* Labels this size need room (render.ts): about six month labels stay (fewerTicks), a school year keeps the name that
+   fits its band, and the checkpoint names take rows further apart. A phone keeps its own few below */
+@media (600px < width <= 900px) {
+    .path-svg .wider {
+        display: none;
+    }
+
+    .path-svg .tablet {
+        display: inline;
+    }
+}
+
+/* A label the page script found touching another, or out of its room, once drawn (Charts.ts, fitLabels). After the
+   rules above, and more specific than them: it stays hidden on every screen until the next measure */
+.path-svg :is(text, line, rect).unfit {
+    display: none;
 }
 
 /* On a phone the checkpoint names would be 5px tall: the story under the chart tells them, the dots stay */
@@ -750,13 +813,26 @@
     }
 
     .path-svg .mark text,
-    .path-svg .phase-label {
+    .path-svg :is(.phase-label, .phase-gap) {
         display: none; /* the tooltip on a tap names the checkpoint and the school year */
     }
 
-    /* Too many labels for a phone: about three month labels stay (render.ts, narrowTicks), and every other value */
+    /* Too many labels for a phone: about three month labels stay (render.ts, fewerTicks), and every other value */
     .path-svg :is(.tick.wide, .value-minor) {
         display: none;
+    }
+
+    /* A range longer than about a year is named by its years here, not its months (render.ts) */
+    .path-svg .phone {
+        display: inline;
+    }
+
+    /* Labels this tall reach up into the plot: drawn over it (render.ts), on a halo of the card's colour */
+    .path-svg .labels .tick {
+        stroke: var(--surface);
+        stroke-width: calc(8px / var(--k, 1));
+        stroke-linejoin: round;
+        paint-order: stroke;
     }
 }
 
@@ -769,6 +845,47 @@
     .columns .bar,
     .bars .fill {
         transition: none;
+    }
+}
+
+/* Touch: the range buttons and the deck's arrows get a 44px hit area. Side by side, a range button reaches only
+   halfway into the 2px gap, where the next one's area starts, so it is made 42px wide instead */
+@media (pointer: coarse) {
+    .path-range button,
+    .numbers-nav button {
+        position: relative;
+    }
+
+    .path-range button::after,
+    .numbers-nav button::after {
+        content: '';
+        position: absolute;
+        inset: var(--hit);
+    }
+
+    .path-range button {
+        --hit: -8px -1px;
+
+        min-width: 42px;
+    }
+
+    /* 36px round, inset from inside its 1px border: a square of 44 */
+    .numbers-nav button {
+        --hit: -5px;
+    }
+}
+
+/* A phone has no room for four of them beside the total: the range takes its own row under it, the buttons sharing
+   its width */
+@media (width <= 600px) and (pointer: coarse) {
+    .path-range {
+        display: flex;
+        grid-area: 3 / 1 / auto / -1;
+        margin-top: 14px;
+    }
+
+    .path-range button {
+        flex: 1;
     }
 }
 
@@ -798,4 +915,40 @@
 .heat text.n {
     fill: var(--ink);
     font-weight: 500;
+}
+
+/* Forced colours (Windows contrast themes) leave SVG paint as authored, and the theme's greys fade into the system's
+   background: the charts' words take the system's text colour, their halos its background. The data and the faint
+   guide lines keep their own */
+@media (forced-colors: active) {
+    .path-svg text,
+    .chart-card text,
+    .heat text,
+    .path-svg .mark text,
+    .donut .big,
+    .columns .value,
+    .bars .name,
+    .heat text.n {
+        fill: CanvasText;
+    }
+
+    .path-svg .mark.on text {
+        fill: Highlight;
+    }
+
+    .path-svg .phase-label,
+    .path-svg .phase-label.odd {
+        stroke: Canvas;
+    }
+
+    .path-svg .mark-dot {
+        fill: Canvas;
+    }
+}
+
+/* The phone's month labels, drawn over the plot, have a halo too */
+@media (forced-colors: active) and (width <= 600px) {
+    .path-svg .labels .tick {
+        stroke: Canvas;
+    }
 }

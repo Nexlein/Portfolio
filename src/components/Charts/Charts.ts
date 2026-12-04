@@ -5,7 +5,7 @@
 import { fill } from '@/core/lang';
 import { f1 } from '@/core/text';
 import { monthLabel, nearestMonth } from '@/core/time';
-import { prefersReducedMotion as reduced, reflow } from '@/ui/motion';
+import { holdStill, onStillChange, reflow } from '@/ui/motion';
 import { countUp } from '@/ui/reveal';
 import { trackScale } from '@/ui/svg-scale';
 import { PATH, pathSamples, schoolYear, valueAt, yDomain, type PathData } from './series';
@@ -21,6 +21,80 @@ function textEl(tag: string, text: string, className?: string): HTMLElement {
 /** How far (in chart units) the crosshair reaches for a checkpoint. */
 const SNAP = 14;
 
+const shown = (el: Element) => getComputedStyle(el).display !== 'none';
+const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize); // px: chart units inside the svg
+const drop = (...els: (Element | null | undefined)[]) => els.forEach((el) => el?.classList.add('unfit'));
+
+/**
+ * The build lays the plot's labels out from estimated text widths (render.ts), and text can come out wider than
+ * estimated (another engine, a fallback font, a minimum font size). This measures what is drawn, once the plot is on
+ * screen and whenever its size changes: a month label, school year or checkpoint name that would touch one drawn
+ * before it, leave its band or reach into the values is hidden (.unfit), and the curve's gap under each school year
+ * takes its name's measured width (.fitted) instead of the build's estimate.
+ */
+function fitLabels(svg: SVGSVGElement | null): void {
+    if (!svg?.isConnected) return;
+    svg.querySelectorAll('.unfit').forEach((el) => el.classList.remove('unfit'));
+    const frame = svg.getBoundingClientRect(),
+        k = frame.width / PATH.W;
+    if (!k) return;
+    /** An element's left and right edges, in chart units, transforms included. */
+    const span = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { l: (r.left - frame.left) / k, r: (r.right - frame.left) / k };
+    };
+
+    // School years: inside their band, or not at all. Labels and gaps come in the same order (render.ts)
+    const bands = [...svg.querySelectorAll('.phase rect')].map(span);
+    const gaps = svg.querySelectorAll<SVGRectElement>('.phase-gap');
+    svg.querySelectorAll<SVGTextElement>('.phase-label').forEach((label, i) => {
+        if (!shown(label)) return;
+        const { l, r } = span(label),
+            mid = (l + r) / 2;
+        const band = bands.find((b) => b.l <= mid && mid <= b.r);
+        if (!band || l < band.l || r > band.r) return drop(label, gaps[i]);
+        const pad = (r - l) / (label.textContent?.length || 1) / 2; // half a character on each side
+        gaps[i]?.setAttribute('x', f1(l - pad));
+        gaps[i]?.setAttribute('width', f1(r - l + 2 * pad));
+        gaps[i]?.classList.add('fitted');
+    });
+
+    // Checkpoint names, oldest first: apart from any name on their line, inside the picture. A hidden one takes its rule
+    const names: { y: number; size: number; l: number; r: number }[] = [];
+    for (const name of svg.querySelectorAll<SVGTextElement>('.mark text')) {
+        if (!shown(name)) continue;
+        const { l, r } = span(name),
+            y = Number(name.getAttribute('y')),
+            size = fontSize(name);
+        const clash = names.some(
+            (o) => Math.abs(o.y - y) < 1.2 * Math.max(size, o.size) && l < o.r + size / 2 && o.l < r + size / 2
+        );
+        if (clash || l < 0 || r > PATH.W) drop(name, name.previousElementSibling);
+        else names.push({ y, size, l, r });
+    }
+
+    // Month labels, left to right: half a character apart, and short of the values on the right. The one at the very
+    // end (render.ts, .last) is moved by its x, in chart units: no engine-specific offset (an em dx, a CSS translate)
+    // to rely on. It stops half a character before its month, further left only if the values need it
+    const values = [...svg.querySelectorAll('.grid text')].filter(shown).map(span);
+    const limit = Math.min(PATH.W, ...values.map((v) => v.l));
+    let end = -Infinity;
+    for (const tick of svg.querySelectorAll<SVGTextElement>('.tick')) {
+        if (!shown(tick)) continue;
+        const room = fontSize(tick) / 2;
+        if (tick.classList.contains('last')) {
+            tick.dataset.x ??= tick.getAttribute('x') ?? '0'; // where the build put it, kept for the next measure
+            const at = Number(tick.dataset.x);
+            tick.setAttribute('x', f1(at - room));
+            const over = span(tick).r - (limit - room);
+            if (over > 0) tick.setAttribute('x', f1(at - room - over));
+        }
+        const { l, r } = span(tick);
+        if (l < end + room || r > limit - room + 0.1) drop(tick);
+        else end = r;
+    }
+}
+
 export function initPathChart(): void {
     const host = document.querySelector<HTMLElement>('.path-chart');
     const json = host?.querySelector('.path-data')?.textContent;
@@ -33,7 +107,9 @@ export function initPathChart(): void {
     // One plot per range: the page draws the first, the others come out of their <template> the first time
     const views = new Map<string, SVGSVGElement>([[pressed, plot.querySelector('svg')!]]);
     const bound = new WeakSet<SVGSVGElement>();
-    trackScale(plot, PATH.W); // every range's plot is drawn the same width
+    // Every range's plot is drawn the same width; its labels are measured again whenever their size changes
+    trackScale(plot, PATH.W, () => fitLabels(plot.querySelector('svg')));
+    void document.fonts.ready.then(() => fitLabels(plot.querySelector('svg'))); // the sizes the web fonts give
 
     const bind = (svg: SVGSVGElement, t0: number) => {
         if (bound.has(svg)) return;
@@ -61,7 +137,7 @@ export function initPathChart(): void {
             while (i < samples.length - 1 && samples[i]![0] < sx) i++; // i stays below the last index
             const before = samples[i - 1],
                 after = samples[i];
-            if (!before || !after) return hide(); // a series of one step draws no line
+            if (!before || !after) return hide(); // type guard only: pathSamples always gives 15 samples or more
             const [x0, y0] = before,
                 [x1, y1] = after;
             const py = x1 === x0 ? y1 : y0 + (y1 - y0) * Math.min(1, Math.max(0, (sx - x0) / (x1 - x0)));
@@ -123,14 +199,35 @@ export function initPathChart(): void {
             svg.querySelector('.cross')!.setAttribute('visibility', 'hidden');
             tip.hidden = true;
             plot.querySelector('svg')!.replaceWith(svg);
+            fitLabels(svg);
             host.classList.remove('drawn');
             reflow(host); // restart the draw-in
             host.classList.add('drawn');
             bind(svg, range.t0);
         })
     );
+    // Escape puts the tooltip and the crosshair away, like the map's preview (WCAG 1.4.13): the next move brings them back
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || tip.hidden) return;
+        plot.querySelector('.cross')?.setAttribute('visibility', 'hidden');
+        tip.hidden = true;
+    });
     const initial = data.ranges[pressed];
     if (initial) bind(views.get(pressed)!, initial.t0);
+}
+
+/**
+ * A polite live region at the end of `host`, for what the visitor's own click changed: a screen reader says it once.
+ * Never for the autoplay's turns, which would talk over the rest of the page every few seconds.
+ */
+function announcer(host: HTMLElement): (text: string) => void {
+    const region = document.createElement('p');
+    region.className = 'sr-only';
+    region.setAttribute('aria-live', 'polite');
+    host.append(region);
+    return (text) => {
+        region.textContent = text;
+    };
 }
 
 /** True when `el` is inside something that matches `selector` (the parts that pause a timer while the pointer is on them). */
@@ -142,8 +239,9 @@ const STEP_MS = 6500;
 
 /**
  * Something that turns by itself (the path story, the numbers deck): `step` runs every STEP_MS while `host` is at
- * least `threshold` on screen and untouched. A mouse on a `hold` part, the keyboard inside `host`, a hidden tab and
- * reduced motion all pause it. `host` carries the class `playing` while it runs (the fill line is animated from it).
+ * least `threshold` on screen and untouched. A mouse on a `hold` part, the keyboard inside `host`, a hidden tab, the
+ * visitor's pause and reduced motion all pause it (the last two at once, even mid-step). `host` carries the class
+ * `playing` while it runs (the fill line is animated from it).
  * `arm(true)` starts a fresh step (call it when one begins); `arm()` only reacts to a change in what pauses it, so
  * calls that change nothing (alt-tab, focus moving inside, the pointer moving about) leave the timer running.
  */
@@ -164,7 +262,7 @@ function autoplay(o: {
         hover = false, // the pointer is on a part that pauses it
         focus = false; // the keyboard is on one
     const arm = (restart = false) => {
-        const run = visible && !hover && !focus && !document.hidden && !reduced();
+        const run = visible && !hover && !focus && !document.hidden && !holdStill();
         if (run && !restart && host.classList.contains('playing')) return;
         clearTimeout(timer);
         host.classList.remove('playing');
@@ -192,6 +290,7 @@ function autoplay(o: {
         arm();
     });
     document.addEventListener('visibilitychange', () => arm());
+    onStillChange(() => arm());
     new IntersectionObserver(
         ([e]) => {
             if (!e) return;
@@ -207,7 +306,8 @@ function autoplay(o: {
  * The story under the path chart: one checkpoint is selected at a time, lit on the chart and told in the panel
  * below. It moves on by itself while it is on screen and untouched; a mouse over a checkpoint selects it for as
  * long as it stays there, and leaving resumes from that point with a full step. Taps, the arrows and the range buttons work too
- * (marks come and go with the range, so they are looked up each time). Never moves on its own with reduced motion.
+ * (marks come and go with the range, so they are looked up each time). Never moves on its own while paused or with
+ * reduced motion.
  */
 export function initPathStory(): void {
     const section = document.getElementById('path');
@@ -228,7 +328,9 @@ export function initPathStory(): void {
         threshold: 0.5,
         step: () => step(1)
     });
-    function select(id: string, force = false) {
+    const say = announcer(card);
+    /** `user`: a click or a tap asked for it, so a screen reader hears the new step (see announcer). */
+    function select(id: string, force = false, user = false) {
         const all = ids();
         card!.hidden = !all.length; // a range with no checkpoint (a quiet year) has nothing to tell
         const next = all.includes(id) ? id : (all[0] ?? '');
@@ -239,12 +341,18 @@ export function initPathStory(): void {
             n.classList.toggle('on', n.dataset.cp === current);
         });
         count.textContent = `${all.indexOf(current) + 1} / ${all.length}`;
+        if (user) {
+            const panel = card!.querySelector(`.exp[data-cp="${current}"]`);
+            say(
+                `${count.textContent}, ${panel?.querySelector('.exp-when')?.textContent}, ${panel?.querySelector('strong')?.textContent}`
+            );
+        }
         arm(true);
     }
-    function step(dir: number) {
+    function step(dir: number, user = false) {
         const all = ids();
         if (!all.length) return; // a quiet range: nothing to step through
-        select(all[(all.indexOf(current) + dir + all.length) % all.length]!);
+        select(all[(all.indexOf(current) + dir + all.length) % all.length]!, false, user);
     }
 
     section.addEventListener('pointerover', (e) => {
@@ -254,10 +362,10 @@ export function initPathStory(): void {
     });
     section.addEventListener('click', (e) => {
         const mark = (e.target as Element).closest<SVGElement>('.mark[data-cp]');
-        if (mark) select(mark.dataset.cp!);
+        if (mark) select(mark.dataset.cp!, false, true);
     });
-    nav.querySelector('.exp-prev')!.addEventListener('click', () => step(-1));
-    nav.querySelector('.exp-next')!.addEventListener('click', () => step(1));
+    nav.querySelector('.exp-prev')!.addEventListener('click', () => step(-1, true));
+    nav.querySelector('.exp-next')!.addEventListener('click', () => step(1, true));
     new MutationObserver(() => select(current, true)).observe(section.querySelector('.path-plot')!, {
         childList: true
     });
@@ -266,8 +374,8 @@ export function initPathStory(): void {
 
 /**
  * The numbers as a deck: one chart in front, two peeking behind. Arrows, the index on the left and a click on
- * the deck bring another one forward; it also turns by itself while it is on screen and untouched (never with
- * reduced motion). Without JS the cards stay a plain grid.
+ * the deck bring another one forward; it also turns by itself while it is on screen and untouched (never while paused
+ * or with reduced motion). Without JS the cards stay a plain grid.
  */
 export function initNumbers(): void {
     const root = document.querySelector<HTMLElement>('.numbers');
@@ -295,6 +403,11 @@ export function initNumbers(): void {
         })
     );
     const items = [...index.children] as HTMLButtonElement[];
+    // What a chart is called, read now: its count-up rewrites the number later
+    const names = cards.map(
+        (c) => `${c.querySelector('.card-k')!.textContent}, ${c.querySelector('.card-v')!.textContent}`
+    );
+    const say = announcer(root);
     let cur = -1;
     const arm = autoplay({
         host: root,
@@ -324,6 +437,7 @@ export function initNumbers(): void {
         items.forEach((b, i) =>
             i === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')
         );
+        if (user) say(`${cur + 1} / ${n}, ${names[cur]}`); // `user`: a click asked for it (see announcer)
         arm(true);
     }
     nav.querySelector('.numbers-prev')!.addEventListener('click', () => show(cur - 1, true));

@@ -44,6 +44,22 @@
     color-scheme: light;
 }
 
+/* Without JavaScript the head script never sets data-theme: a light system preference still gets Daylight, the same
+   values as its block above (themes.test.ts checks they match) */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        --bg: #fafaf9;
+        --surface: #fff;
+        --ink: #111827;
+        --signal: #4f46e5;
+        --cold: #64748b;
+        --third: #047857;
+        --depth: 0.06;
+
+        color-scheme: light;
+    }
+}
+
 /* Derived, identically for every theme, on every element that carries a theme */
 :root,
 [data-theme] {
@@ -78,5 +94,8 @@
     --max: 1080px;
     --gutter: 20px;
     --nav-h: 52px;
-    --map-h: max(760px, 94vh); /* the project map, and its placeholder on the home page */
+
+    /* The project map, and its placeholder on the home page: no taller than the window under the nav, and no shorter
+       than the smallest board its layout places every card on (graph.test.ts) */
+    --map-h: clamp(716px, 94vh, 100vh - var(--nav-h));
 }

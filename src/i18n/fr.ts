@@ -1,6 +1,7 @@
 // Interface text in French (keys mirror en.ts). Facts live in src/data/.
 export const fr = {
     meta: {
+        breadcrumbHome: 'Accueil',
         imageAlt: 'Nielsen COMBE--BRACCIALE, développeur IA et full-stack',
         home: {
             title: 'Nielsen COMBE--BRACCIALE — Développeur IA et full-stack',
@@ -11,6 +12,11 @@ export const fr = {
             title: 'Nielsen COMBE--BRACCIALE — CV · Développeur IA et full-stack',
             description:
                 "CV de Nielsen COMBE--BRACCIALE, développeur IA et full-stack : agents IA locaux, RAG, applications web, Kubernetes, tests d'abord."
+        },
+        legal: {
+            title: 'Mentions légales et confidentialité — Nielsen COMBE--BRACCIALE',
+            description:
+                'Qui édite et héberge ce site, comment il compte ses visites sans cookie, et comment vous opposer à cette mesure.'
         },
         notFound: {
             title: 'Page introuvable — Nielsen COMBE--BRACCIALE',
@@ -26,7 +32,9 @@ export const fr = {
             contact: 'Contact',
             cv: 'CV',
             language: 'Langue',
-            theme: 'Choisir un thème'
+            sections: 'Aller à une section',
+            theme: 'Choisir un thème',
+            pause: 'Mettre les animations en pause'
         },
         themes: {
             midnight: 'Minuit',
@@ -35,7 +43,8 @@ export const fr = {
         footer: {
             made: 'Fait avec du café, du temps et des tokens',
             email: 'E-mail',
-            source: 'Voir le code source'
+            source: 'Voir le code source',
+            legal: 'Mentions légales'
         }
     },
     home: {
@@ -49,24 +58,24 @@ export const fr = {
             work: 'Voir les projets',
             contact: 'Me contacter',
             switch: 'Changer de simulation',
-            pause: "Mettre l'animation en pause",
+            pause: 'Mettre les animations en pause',
             scroll: 'Faire défiler',
             sims: {
                 valueIteration: {
                     name: 'Itération sur les valeurs',
-                    hint: 'Itération sur les valeurs en direct. Votre curseur est la récompense. Cliquez pour poser un mur.'
+                    hint: 'Itération sur les valeurs en direct. Votre pointeur est la récompense. Touchez ou cliquez pour poser un mur.'
                 },
                 flocking: {
                     name: 'Agents en essaim',
-                    hint: 'Essaim en direct. Les agents suivent votre curseur. Cliquez pour les disperser.'
+                    hint: 'Essaim en direct. Les agents suivent votre pointeur. Touchez ou cliquez pour les disperser.'
                 },
                 descent: {
                     name: 'Descente de gradient',
-                    hint: 'Descente de gradient en direct. Votre curseur est le minimum. Cliquez pour ajouter une colline.'
+                    hint: 'Descente de gradient en direct. Votre pointeur est le minimum. Touchez ou cliquez pour ajouter une colline.'
                 },
                 neural: {
                     name: 'Réseau de neurones',
-                    hint: 'Réseau de neurones en direct. Votre curseur active les neurones. Cliquez pour envoyer une impulsion.'
+                    hint: 'Réseau de neurones en direct. Votre pointeur active les neurones. Touchez ou cliquez pour envoyer une impulsion.'
                 }
             }
         },
@@ -122,7 +131,14 @@ export const fr = {
             beforeEpitech: 'Avant Epitech',
             range: 'Période',
             ranges: { '1m': '1M', '6m': '6M', '1y': '1A', max: 'Max' },
+            rangeNames: { '1m': '1 mois', '6m': '6 mois', '1y': '1 an', max: 'Depuis le début' },
             aria: "Compétences distinctes au fil du temps : {n} aujourd'hui.",
+            table: {
+                caption: 'Compétences distinctes à chaque étape',
+                month: 'Mois',
+                skills: 'Compétences',
+                step: 'Étape'
+            },
             skills: '{n} compétences',
             shipped: 'Début de {p}',
             prevStep: 'Étape précédente',
@@ -224,6 +240,43 @@ export const fr = {
             ai: 'Projets IA',
             education: 'Formation',
             certs: 'Certifications'
+        }
+    },
+    // The owner's approved text: change it with him, in both languages (docs/content.md)
+    legal: {
+        title: 'Mentions légales et confidentialité',
+        publisher: {
+            title: 'Éditeur',
+            text: 'Nielsen COMBE--BRACCIALE, à titre personnel. Contact : {email}.'
+        },
+        hosting: {
+            title: 'Hébergement',
+            text: 'Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. {contact}'
+        },
+        audience: {
+            title: "Mesure d'audience",
+            text: "Ce site compte ses visites avec Vercel Web Analytics, sans cookie. Chaque visite est reconnue par un identifiant anonyme calculé à partir de la requête. Il change chaque jour et ne permet de suivre personne d'un jour à l'autre ni d'un site à l'autre. Pour chaque page vue sont enregistrés : la page, la page d'origine, le pays, la région et la ville, le système, le navigateur et le type d'appareil. Aucune adresse IP n'est conservée.",
+            controller: 'Responsable du traitement : Nielsen COMBE--BRACCIALE (contact ci-dessus).',
+            purpose: 'But : savoir quelles pages sont lues, pour améliorer le site.',
+            basis: "Base légale : l'intérêt légitime (RGPD, article 6.1.f).",
+            processor:
+                "Sous-traitant : Vercel Inc., aux États-Unis, certifié au Data Privacy Framework entre l'Union européenne et les États-Unis.",
+            retention:
+                "Durée : l'identifiant du jour est supprimé au bout de 24 heures ; les statistiques agrégées sont conservées par Vercel.",
+            rights: "Vous pouvez vous opposer à cette mesure avec le bouton ci-dessous. Pour vos droits d'accès, de rectification et d'effacement, écrivez à l'adresse ci-dessus. Vous pouvez aussi saisir la CNIL ({cnil})."
+        },
+        optOut: {
+            stop: 'Ne plus compter mes visites',
+            stopped: 'Vos visites ne sont plus comptées sur ce navigateur.',
+            resume: 'Compter à nouveau'
+        },
+        data: {
+            title: 'Autres données',
+            text: "Le site n'a pas de formulaire et ne collecte rien d'autre. Vos choix (thème, langue, pause des animations, vue en carte ou en liste, et votre opposition à la mesure d'audience) restent dans votre navigateur et ne sont envoyés nulle part."
+        },
+        content: {
+            title: 'Contenus',
+            text: 'Sauf mention contraire, les textes, images et vidéos appartiennent à leur auteur.'
         }
     }
 };

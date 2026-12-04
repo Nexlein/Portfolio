@@ -20,7 +20,7 @@ async function sha256(text: string): Promise<string> {
 }
 
 describe('Content-Security-Policy', () => {
-    it('allows the inline head script (theme + language) by hash, and nothing else inline', async () => {
+    it('allows the inline head script (theme, motion, language) by hash, and nothing else inline', async () => {
         expect(csp['script-src']).toEqual(["'self'", await sha256(HEAD_SCRIPT)]);
         expect(csp['style-src']).toEqual(["'self'"]);
     });
@@ -93,5 +93,17 @@ describe('retired pages', () => {
         ['/fr/availability.html', '/fr/#contact']
     ])('%s moves for good to %s', (source, destination) => {
         expect(redirects[source]).toMatchObject({ destination, permanent: true });
+    });
+});
+
+describe('the French home', () => {
+    it('/fr moves for good to /fr/, the canonical URL, and /fr/ itself is never redirected', () => {
+        const sources = vercel.redirects.map((r) => r.source);
+        expect(vercel.redirects.find((r) => r.source === '/fr')).toMatchObject({
+            destination: '/fr/',
+            permanent: true
+        });
+        expect(sources).not.toContain('/fr/'); // no loop with the trailing slash
+        expect('trailingSlash' in vercel).toBe(false); // an exact match: Vercel adds no slash of its own
     });
 });

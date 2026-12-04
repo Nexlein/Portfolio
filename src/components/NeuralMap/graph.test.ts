@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
-import { CARD, fitFor, layout, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
+import { CARD, fitFor, layout, layoutSteps, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
 
 /** The first real project. */
 const FIRST = PROJECTS[0]!;
@@ -52,9 +52,11 @@ describe('similarity', () => {
     });
 });
 
+// The board of a 1440x900, 1280x800, 1366x768 and 1920x1080 window (--map-h in tokens.css)
 describe.each([
     [1440, 846],
-    [1280, 760],
+    [1280, 748],
+    [1366, 716],
     [1920, 1015]
 ])('layout on a %ix%i board', (W, H) => {
     const fit = fitFor(W, H);
@@ -74,23 +76,23 @@ describe.each([
     });
 });
 
-describe('layout at every window width the map is shown at (900px and up; the board is at least 760px tall)', () => {
+describe('layout at every window width the map is shown at (900px and up; the board is at least 716px tall)', () => {
     // A board where the ellipse is too tight used to leave a few cards overlapping (up to 25px at 1303x800)
     it("never overlaps today's projects, nor the Now block", () => {
         const bad: string[] = [];
         for (let W = 901; W <= 1700; W += 10)
-            for (const H of [760, 800, 900, 1000]) {
+            for (const H of [716, 748, 800, 900, 1000]) {
                 const stars = layout(W, H, fitFor(W, H), PROJECTS);
                 if (overlaps(stars) || onNow(W, H, stars)) bad.push(`${W}x${H}`);
             }
         expect(bad).toEqual([]);
-    }, 30_000); // 320 layouts; coverage instrumentation makes it several times slower
+    }, 30_000); // 400 layouts; coverage instrumentation makes it several times slower
 
     it('keeps every card on the board', () => {
         for (const [W, H] of [
-            [901, 760],
-            [1024, 768],
-            [1303, 800]
+            [901, 716],
+            [1024, 716],
+            [1303, 748]
         ] as const)
             for (const s of layout(W, H, fitFor(W, H), PROJECTS)) {
                 expect(s.x - CARD.w / 2).toBeGreaterThanOrEqual(-1);
@@ -98,6 +100,18 @@ describe('layout at every window width the map is shown at (900px and up; the bo
                 expect(s.y - CARD.h / 2).toBeGreaterThanOrEqual(-1);
                 expect(s.y + CARD.h / 2).toBeLessThanOrEqual(H + 1);
             }
+    });
+});
+
+describe('layout a step at a time', () => {
+    it('stops often along the way (the map spreads it over idle time) and ends with the same places', () => {
+        const fit = fitFor(1440, 846);
+        const steps = layoutSteps(1440, 846, fit, PROJECTS);
+        let stops = 0;
+        let step = steps.next();
+        for (; !step.done; step = steps.next()) stops++;
+        expect(stops).toBeGreaterThan(100);
+        expect(step.value).toEqual(layout(1440, 846, fit, PROJECTS));
     });
 });
 

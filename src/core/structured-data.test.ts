@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
-import { OWNER } from './site';
-import { cvPerson, profilePage, projectSource, SKILL_ENTITIES } from './structured-data';
+import { OWNER, SITE } from './site';
+import { cvPerson, profilePage, projectBreadcrumbs, projectSource, SKILL_ENTITIES } from './structured-data';
 
 /** Any real project. */
 const PROJECT = PROJECTS[0]!;
@@ -37,7 +37,46 @@ describe('the structured data adds', () => {
     });
 });
 
+describe('the structured data adds (continued)', () => {
+    it('the Person of the home page as the author of a project, the same in both languages', () => {
+        for (const lang of ['en', 'fr'] as const)
+            expect(projectSource(PROJECT, lang, 'd', 'https://example.test/og.jpg').author).toEqual({
+                '@type': 'Person',
+                '@id': (profilePage(lang).mainEntity as Record<string, unknown>)['@id'],
+                name: OWNER.name,
+                url: `${SITE}/`
+            });
+    });
+
+    it('a trail of Home then the project, in the language of the page', () => {
+        const items = (lang: 'en' | 'fr') =>
+            (projectBreadcrumbs(PROJECT, lang).itemListElement as Record<string, unknown>[]).map((i) => [
+                i.position,
+                i.name,
+                i.item
+            ]);
+        expect(items('en')).toEqual([
+            [1, 'Home', `${SITE}/`],
+            [2, PROJECT.title, `${SITE}/projects/${PROJECT.id}.html`]
+        ]);
+        expect(items('fr')).toEqual([
+            [1, 'Accueil', `${SITE}/fr/`],
+            [2, PROJECT.title, `${SITE}/fr/projects/${PROJECT.id}.html`]
+        ]);
+    });
+});
+
 describe('the Person block', () => {
+    it('is one entity: the same id and url in both languages, and no stand-in picture', () => {
+        const [en, fr] = (['en', 'fr'] as const).map((lang) => profilePage(lang).mainEntity as Record<string, unknown>);
+        expect(en?.['@id']).toBeTruthy();
+        expect(fr?.['@id']).toBe(en?.['@id']);
+        expect(fr?.url).toBe(en?.url);
+        expect(en?.url).toBe(`${SITE}/`);
+        expect('image' in (en ?? {})).toBe(false);
+        expect(cvPerson('fr').url).toBe(en?.url);
+    });
+
     const people = (['en', 'fr'] as const).flatMap((lang) => [
         profilePage(lang).mainEntity as Record<string, unknown>,
         cvPerson(lang)

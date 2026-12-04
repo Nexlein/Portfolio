@@ -1,11 +1,13 @@
-// Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).
+// Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme, motion and language script).
 import type { HtmlTagDescriptor, Plugin } from 'vite';
+import { THEME_COLORS } from '../src/components/Nav/themes.ts';
 
 /**
  * Runs in <head> before first paint, on every page:
  * 1. Theme: apply the visitor's stored theme (any lowercase name, so adding a theme never changes this script),
  *    else Daylight for a light system preference, else Midnight. CSS keys every theme on html[data-theme].
- *    Also marks html.js, so content waiting for a scroll reveal stays visible without JavaScript.
+ *    Also marks html.js, so content waiting for a scroll reveal stays visible without JavaScript, and html.still
+ *    when the visitor paused animations (key 'motion-paused', src/ui/motion.ts), so CSS loops never start.
  * 2. Language: first visit from a French browser to an English page redirects to the French page. It never runs
  *    on French pages (a shared /fr/ link stays French), on data-static pages (the 404: /fr/<bad path> would be a
  *    404 again), once the visitor picked a language with the toggle (stored in localStorage), or when they come from
@@ -18,13 +20,14 @@ import type { HtmlTagDescriptor, Plugin } from 'vite';
  */
 export const HEAD_SCRIPT = `(function () {
     var root = document.documentElement;
-    var theme, chosen;
-    try { theme = localStorage.getItem('theme'); chosen = localStorage.getItem('lang'); } catch (e) {}
+    var theme, chosen, still;
+    try { theme = localStorage.getItem('theme'); chosen = localStorage.getItem('lang'); still = localStorage.getItem('motion-paused'); } catch (e) {}
     if (!/^[a-z-]{1,24}$/.test(theme || '')) {
         theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'daylight' : 'midnight';
     }
     root.setAttribute('data-theme', theme);
     root.classList.add('js');
+    if (still) root.classList.add('still');
     if (root.hasAttribute('data-static') && root.lang === 'en' && /^\\/fr(\\/|$)/.test(location.pathname)) {
         root.style.visibility = 'hidden';
         location.replace('/fr/404.html');
@@ -39,20 +42,33 @@ export const HEAD_SCRIPT = `(function () {
 /** Inject the <head> tags every page needs, so they live in one place. */
 export function sharedHead(): Plugin {
     const tags: HtmlTagDescriptor[] = [
+        // /favicon.ico is what browsers ask for by default; Google wants a multiple of 48, Android 192
+        { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32 48x48' }, injectTo: 'head' },
         {
             tag: 'link',
             attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon.png' },
             injectTo: 'head'
         },
-        // Browser chrome follows the system scheme, like the theme the head script picks on a first visit
+        {
+            tag: 'link',
+            attrs: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/icon-48.png' },
+            injectTo: 'head'
+        },
+        {
+            tag: 'link',
+            attrs: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
+            injectTo: 'head'
+        },
+        // Browser chrome follows the system scheme, like the theme the head script picks on a first visit; the nav
+        // repaints it once the visitor chooses a theme (paintBar)
         {
             tag: 'meta',
-            attrs: { name: 'theme-color', content: '#0a0e14', media: '(prefers-color-scheme: dark)' },
+            attrs: { name: 'theme-color', content: THEME_COLORS.midnight, media: '(prefers-color-scheme: dark)' },
             injectTo: 'head'
         },
         {
             tag: 'meta',
-            attrs: { name: 'theme-color', content: '#fafaf9', media: '(prefers-color-scheme: light)' },
+            attrs: { name: 'theme-color', content: THEME_COLORS.daylight, media: '(prefers-color-scheme: light)' },
             injectTo: 'head'
         },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }, injectTo: 'head' },

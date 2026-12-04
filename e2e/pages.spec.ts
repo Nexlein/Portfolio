@@ -6,6 +6,7 @@ const pages = ['', '/fr'].flatMap((prefix) => [
     { path: `${prefix}/`, heading: (prefix ? fr : en).home.hero.title2 },
     { path: `${prefix}/cv.html`, heading: 'Nielsen' },
     { path: `${prefix}/projects/zappy.html`, heading: 'Zappy' },
+    { path: `${prefix}/legal.html`, heading: (prefix ? fr : en).legal.title },
     { path: `${prefix}/404.html`, heading: prefix ? 'Rien' : 'Nothing' }
 ]);
 
@@ -56,7 +57,8 @@ test('no request leaves our own origin', async ({ page, baseURL }) => {
     expect(external).toEqual([]);
 });
 
-test('the CV links to the PDF in its own language, in a new tab', async ({ page }) => {
+// The PDF downloads (the release serves it as an attachment), so the link stays in the tab: a new one would open blank
+test('the CV links to the PDF in its own language, in the same tab', async ({ page }) => {
     for (const [path, pdf] of [
         ['/cv.html', '/cv.pdf'],
         ['/fr/cv.html', '/fr/cv.pdf']
@@ -64,7 +66,7 @@ test('the CV links to the PDF in its own language, in a new tab', async ({ page 
         await page.goto(path);
         const link = page.locator('#cv-pdf-link');
         await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).not.toHaveAttribute('target');
         expect(new URL(await link.evaluate((a) => (a as HTMLAnchorElement).href)).pathname).toBe(pdf);
     }
 });

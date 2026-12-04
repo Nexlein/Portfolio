@@ -20,6 +20,14 @@ const MAP_MIN_WIDTH = 900;
 const LIST_PAGE = 6;
 const VIEW_KEY = 'work-view';
 
+/** Runs `fn` once the page has loaded and the browser is idle (or after a moment, where it cannot tell). */
+function whenIdle(fn: () => void): void {
+    const idle = () =>
+        'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1000);
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+}
+
 const savedView = () => {
     try {
         return localStorage.getItem(VIEW_KEY);
@@ -30,7 +38,8 @@ const savedView = () => {
 
 /**
  * The work section: a map (wide windows) or a list (phones, or by choice), a domain filter for both, and a list
- * that shows a few rows and then "Show more". Without JS every row is in the HTML and nothing is hidden.
+ * that shows a few rows and then "Show more". Without JS every row is in the HTML, nothing is hidden and the filter,
+ * which could not work, stays out of sight.
  */
 function initWork(): void {
     const section = document.querySelector<HTMLElement>('.work');
@@ -42,7 +51,7 @@ function initWork(): void {
     const moreBtn = more.querySelector<HTMLButtonElement>('.more-btn')!;
     const switcher = section.querySelector<HTMLElement>('.work-view')!;
     const chips = [...section.querySelectorAll<HTMLButtonElement>('.query button')];
-    const wide = matchMedia(`(min-width: ${MAP_MIN_WIDTH + 1}px)`);
+    const wide = matchMedia(`(width > ${MAP_MIN_WIDTH}px)`); // the exact opposite of home.css's (width <= 900px)
 
     let domain: string | null = null,
         shown = LIST_PAGE,
@@ -146,6 +155,11 @@ function initWork(): void {
             { rootMargin: '300px 0px' }
         );
         io.observe(section);
+        // Meanwhile it is prepared in idle time, a slice at a time (it holds still until it is in view): drawn all at
+        // once as it came into view, it blocked the page for over 0.2 s on a slow computer
+        whenIdle(() => {
+            if (wide.matches && savedView() !== 'list') mountMap().catch(() => (mounting = undefined));
+        });
     };
     wide.addEventListener('change', sync);
     switcher.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
@@ -178,6 +192,8 @@ function initWork(): void {
 
     renderList();
     sync();
+    // The chips filter the list on every screen, and the map too where there is one; without JS they would do nothing
+    section.querySelector<HTMLElement>('.work-tools')!.hidden = false;
 }
 
 /** Copy the email address, and say so; if the clipboard is blocked, show the address instead. */

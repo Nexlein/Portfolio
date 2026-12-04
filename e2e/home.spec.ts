@@ -16,9 +16,12 @@ test.describe('without JavaScript', () => {
         await expect(page.locator('.feature')).toHaveCount(PROJECTS.filter((p) => p.featured).length);
         await expect(page.locator('.path-svg')).toBeVisible();
         await expect(page.locator('.chart-card')).toHaveCount(CHARTS);
-        await expect(page.locator('#contact .copy-email')).toHaveCount(1);
+        await expect(page.locator('#contact .talk-mail')).toContainText('@'); // the address, to copy by hand
         await expect(page.locator('#method .method-item')).toHaveCount(METHOD_ITEMS);
         await expect(page.locator('.hero-copy')).toHaveCSS('opacity', '1'); // reveals never hide content without JS
+        // Controls that could do nothing: domain chips, chart ranges, the copy button
+        for (const control of ['.work-tools', '.path-range', '#contact .copy-email'])
+            await expect(page.locator(control)).toBeHidden();
     });
 });
 
@@ -99,14 +102,22 @@ test('reduced motion: cards and rows change state at once', async ({ page, isMob
 });
 
 test.describe('scroll polish', () => {
-    test('the hero button glides to its section and keeps the hash', async ({ page }) => {
-        await page.goto('/');
-        await page.locator('.hero .btn[href="#work"]').click();
-        const top = () => page.locator('#work').evaluate((el) => Math.round(el.getBoundingClientRect().top));
-        await expect.poll(top, { timeout: 5000 }).toBeLessThanOrEqual(60);
-        expect(page.url()).toContain('#work');
-        await expect(page.locator('#work')).toBeFocused();
-    });
+    // With motion or without, an in-page link lands the same way: the hash in place of the current history entry, the
+    // focus on the section
+    for (const reducedMotion of ['no-preference', 'reduce'] as const)
+        test(`the hero button takes the page to its section and keeps the hash (motion: ${reducedMotion})`, async ({
+            page
+        }) => {
+            await page.emulateMedia({ reducedMotion });
+            await page.goto('/');
+            const entries = await page.evaluate(() => history.length);
+            await page.locator('.hero .btn[href="#work"]').click();
+            const top = () => page.locator('#work').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+            await expect.poll(top, { timeout: 5000 }).toBeLessThanOrEqual(60);
+            expect(page.url()).toContain('#work');
+            await expect(page.locator('#work')).toBeFocused();
+            expect(await page.evaluate(() => history.length)).toBe(entries);
+        });
 
     test('a wheel turn during a glide hands the page back to the visitor', async ({ page }) => {
         await page.goto('/');

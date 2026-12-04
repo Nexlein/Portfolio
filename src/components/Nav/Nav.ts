@@ -1,4 +1,5 @@
-import { THEMES, type Theme } from './themes';
+import { motionPaused, onStillChange, pauseMotion, storedPause } from '@/ui/motion';
+import { paintBar, THEMES, type Theme } from './themes';
 
 const stored = (key: string) => {
     try {
@@ -17,18 +18,105 @@ const store = (key: string, value: string) => {
 };
 
 /**
- * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view,
- * the theme menu, and remembering a language picked by hand (it turns off the first-visit redirect).
+ * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the
+ * section menu of narrow screens, the theme menu, the pause button, and the language switch: it remembers a language
+ * picked by hand (that turns off the first-visit redirect) and opens the other language where the visitor is.
  */
 export function initNav(): void {
     const nav = document.querySelector<HTMLElement>('#nav nav');
     if (!nav) return;
     initPill(nav);
+    initSections(nav);
     initThemes(nav);
+    initPause(nav);
     initProgress();
     nav.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
-        a.addEventListener('click', () => store('lang', a.dataset.lang!))
+        a.addEventListener('click', () => {
+            store('lang', a.dataset.lang!);
+            a.hash = placeHash();
+        })
     );
+}
+
+/**
+ * Where the visitor is, as a #hash the same page in another language understands (both share their ids): the section
+ * across the middle of the screen, else the address's own #target. The first section (the hero) is the top of the
+ * page and needs none.
+ */
+export function placeHash(doc: Document = document): string {
+    const middle = innerHeight / 2;
+    const sections = [...doc.querySelectorAll<HTMLElement>('main section[id]')];
+    const here = sections.find((s) => {
+        const { top, bottom } = s.getBoundingClientRect();
+        return top <= middle && bottom > middle;
+    });
+    if (!here) return doc.location.hash;
+    return here === sections[0] ? '' : `#${here.id}`;
+}
+
+/**
+ * At 768px and below the section links fold into a drop-down under a button (Nav.css): a disclosure, so the links stay
+ * links and Tab walks them. Escape or a press outside closes it and gives the focus back to the button; following a
+ * link closes it too. Wider screens never show the button, and without JavaScript the links stay in the bar.
+ */
+function initSections(nav: HTMLElement): void {
+    const button = nav.querySelector<HTMLButtonElement>('.nav-menu-btn');
+    const panel = nav.querySelector<HTMLElement>('.nav-sections');
+    if (!button || !panel) return;
+    const inside = (node: EventTarget | null) =>
+        node instanceof Node && (button.contains(node) || panel.contains(node));
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+        button.setAttribute('aria-expanded', String(open));
+        panel.classList.toggle('open', open);
+    };
+
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    panel.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a')) setOpen(false); // the glide (or the next page) takes it from here
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !isOpen()) return;
+        setOpen(false);
+        button.focus();
+    });
+    // A press outside closes the menu. If the focus was in it and the press put it nowhere (on text, say), it goes
+    // back to the button rather than to the top of the page; a press on a link or a button keeps its own focus
+    let refocus = false;
+    document.addEventListener('pointerdown', (e) => {
+        refocus = false;
+        if (!isOpen() || inside(e.target)) return;
+        refocus = inside(document.activeElement);
+        setOpen(false);
+    });
+    document.addEventListener('click', () => {
+        if (refocus && (!document.activeElement || document.activeElement === document.body)) button.focus();
+        refocus = false;
+    });
+    // Tab past the last link, or Shift+Tab before the button: the menu has nothing left to offer
+    nav.addEventListener('focusout', (e) => {
+        if (isOpen() && e.relatedTarget && !inside(e.relatedTarget)) setOpen(false);
+    });
+    // Widened past 768px, the links are back in the bar: nothing stays open behind a hidden button
+    matchMedia('(width > 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+    window.addEventListener('pageshow', (e) => e.persisted && setOpen(false));
+}
+
+/**
+ * The pause button: holds every animation on the site still, on this page and the next ones (src/ui/motion.ts). Its
+ * name stays; aria-pressed tells whether the pause is on. The hero's own button switches the same pause.
+ */
+function initPause(nav: HTMLElement): void {
+    const button = nav.querySelector<HTMLButtonElement>('.nav-pause');
+    if (!button) return;
+    const sync = () => button.setAttribute('aria-pressed', String(motionPaused()));
+    button.addEventListener('click', () => pauseMotion(!motionPaused()));
+    onStillChange(sync);
+    // The back button can restore a page as it was left: it missed a pause switched on another page
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted && storedPause() !== motionPaused()) pauseMotion(storedPause());
+    });
+    sync();
 }
 
 /** A thin line under the bar: how far down the page the visitor is. */
@@ -98,8 +186,13 @@ function initThemes(nav: HTMLElement): void {
     const wrap = nav.querySelector<HTMLElement>('.nav-themes')!,
         button = wrap.querySelector<HTMLButtonElement>('.nav-theme-btn')!,
         items = [...wrap.querySelectorAll<HTMLButtonElement>('[data-theme-id]')];
+    // Roving tabindex: the checked theme is the menu's one Tab stop, the arrows reach the others
     const sync = () =>
-        items.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeId === currentTheme())));
+        items.forEach((b) => {
+            const checked = b.dataset.themeId === currentTheme();
+            b.setAttribute('aria-checked', String(checked));
+            b.tabIndex = checked ? 0 : -1;
+        });
     const setOpen = (open: boolean) => {
         wrap.classList.toggle('open', open);
         button.setAttribute('aria-expanded', String(open));
@@ -108,6 +201,7 @@ function initThemes(nav: HTMLElement): void {
 
     const apply = (theme: Theme) => {
         document.documentElement.dataset.theme = theme;
+        paintBar(theme);
         window.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
         sync();
     };
@@ -152,6 +246,9 @@ function initThemes(nav: HTMLElement): void {
         setOpen(false);
         button.focus();
     });
+    // A stored choice already shaped the page (head script): the browser bar follows it too. Without one, the
+    // metas keep following the system scheme
+    paintBar(stored('theme'));
     // The back button can restore a page as it was left: it missed a theme picked on another page
     window.addEventListener('pageshow', (e) => {
         if (!e.persisted) return;

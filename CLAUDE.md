@@ -10,7 +10,7 @@ Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.
 
 ## How the site works
 
-- Every page is rendered at build time, once per language (`vite-plugins/pages.ts`: `PAGES`, plus `NOT_FOUND` for the 404). Templates (`index.html`, `cv.html`, `project.html`, `404.html`) mark slots with `data-render="<block>"` (filled by `src/pages/content/render.ts` from `src/pages/<page>/blocks.ts`) and `data-i18n="<key>"`. Page scripts (`src/pages/<page>/<page>.ts`) only add motion and interaction.
+- Every page is rendered at build time, once per language (`vite-plugins/pages.ts`: `PAGES`, plus `NOT_FOUND` for the 404). Templates (`index.html`, `cv.html`, `project.html`, `legal.html`, `404.html`) mark slots with `data-render="<block>"` (filled by `src/pages/content/render.ts` from `src/pages/<page>/blocks.ts`) and `data-i18n="<key>"`. Page scripts (`src/pages/<page>/<page>.ts`) only add motion and interaction.
 - Everything `vite-plugins/*.ts` imports, transitively, runs in Node: relative `.ts` imports only, never `@/` (`node-safe.test.ts`).
 - Facts live in `src/data/` as `{ en, fr }`; interface words in `src/i18n/{en,fr}.ts`. Real data only: charts and the map compute everything from the data.
 - Design: tokens and themes in `src/styles/tokens.css` (ids in `src/components/Nav/themes.ts`), shared pieces in `base.css`. Amber `--signal` = activity, used sparingly.
@@ -23,7 +23,7 @@ Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.
 
 - Content: EN and FR together. Rules and recipes: `docs/content.md`. A new project can trip `graph.test.ts` (map layout): see "Add a project" there.
 - Strict CSP (`vercel.json`): no inline `style=` / scripts / handlers in HTML; set styles from JS via the CSSOM. Editing the head script means a new hash (`headers.test.ts` prints it). Preview differences: `docs/architecture.md`.
-- Content must stay readable without JS (reveals only hide under `html.js`); respect `prefers-reduced-motion`.
+- Content must stay readable without JS (reveals only hide under `html.js`); respect `prefers-reduced-motion` and the visitor's pause (`holdStill()` in `src/ui/motion.ts`, `html.still`).
 - Oxlint bans `Array#sort` (use `toSorted`), shadowed names, and inner functions that capture nothing.
 - Don't edit generated output: `dist/`, `cv-pdf/`, `test-results/`, `.claude/codemap.md`.
 - Prettier: 4 spaces, 120 cols, single quotes, no trailing commas. Format touched files only.
