@@ -30,9 +30,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → data/projects, ui/video
 
 ## src/components/Charts
-- **Charts.css** (801) — Path chart and the numbers deck.
+- **Charts.css** (872) — Path chart and the numbers deck.
   - ← index.html
-- **Charts.ts** (339) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
+- **Charts.ts** (450) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
   - → core/lang, core/text, core/time, ui/motion, ui/reveal, ui/svg-scale, components/Charts/series
   - ← pages/home/home
@@ -40,7 +40,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: spelling, Point, Series, skillSeries, Range, RANGES, rangeStart, changeSince, EPITECH_START, Phase, phasesIn, Tick, timeTicks, yTicks, learnedSince, periodsIn, INFRA, OTHER, languageOf, languageBuckets, domainAxes, topSkills, newSkillsPerPeriod, distinctSkills
   - → data/profile, core/time, data/projects, data/skills, components/Charts/series
   - ← components/Charts/render, pages/home/blocks
-- **render.ts** (410) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
+- **render.ts** (563) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
   - exports: phaseLabel, changeText, pathSvg, pathChart, numbers
   - → data/profile, data/projects, core/text, core/time, core/translate, components/Charts/data, components/Charts/series
   - ← pages/home/blocks
@@ -183,10 +183,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (274) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (276) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (274) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (281) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
@@ -283,7 +283,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: countUp, initReveals
   - → ui/motion
   - ← components/Charts/Charts, pages/home/home, pages/project/project
-- **svg-scale.ts** (11) — SVG text scales with its drawing: a chart drawn 1080 wide and shown 300px wide has labels 3.6 times smaller.
+- **svg-scale.ts** (13) — SVG text scales with its drawing: a chart drawn 1080 wide and shown 300px wide has labels 3.6 times smaller.
   - exports: trackScale
   - ← components/Charts/Charts
 - **video.ts** (116) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.

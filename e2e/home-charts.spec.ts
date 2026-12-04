@@ -1,6 +1,74 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { monthName, yearOf } from '../src/core/time';
 import { CHECKPOINTS } from '../src/data/profile';
+import { en } from '../src/i18n/en';
+import { fr } from '../src/i18n/fr';
+
+/**
+ * Every range of the path chart, as drawn on this screen: no two checkpoint names on one line closer than 4 px (a line:
+ * baselines closer than the names are tall; baselines, not boxes, since each engine pads a text's box its own way),
+ * every name inside the card, every school year inside its band, the month labels 4 px apart and 4 px short of the
+ * values on the right. `ticks`: how many month labels at least (0: leave them out).
+ */
+async function expectLabelsApart(page: Page, where: string, ticks = 2): Promise<void> {
+    const chart = page.locator('.path-chart');
+    await chart.scrollIntoViewIfNeeded();
+    for (const range of ['1m', '6m', '1y', 'max']) {
+        const at = `${where} ${range}`;
+        await chart.locator(`.path-range [data-range="${range}"]`).click(); // the page script measures them then
+        const drawn = await chart.locator('.path-svg').evaluate((svg) => {
+            // What is drawn: each part's box on screen, its baseline and size in chart units
+            const boxes = (selector: string) =>
+                [...svg.querySelectorAll(selector)]
+                    .filter((el) => getComputedStyle(el).display !== 'none')
+                    .map((el) => {
+                        const { left, right } = el.getBoundingClientRect();
+                        const y = Number(el.getAttribute('y')),
+                            size = parseFloat(getComputedStyle(el).fontSize);
+                        return { text: el.textContent, left, right, y, size };
+                    });
+            const bands = boxes('.phase rect');
+            return {
+                names: boxes('.mark text'),
+                ticks: boxes('.tick').toSorted((a, b) => a.left - b.left),
+                values: boxes('.grid text'),
+                card: svg.closest('.path-chart')!.getBoundingClientRect().toJSON() as DOMRect,
+                // Each school year's name with the band under its middle
+                years: boxes('.phase-label').map((name) => {
+                    const mid = (name.left + name.right) / 2;
+                    return { name, band: bands.find((b) => b.left <= mid && mid <= b.right)! };
+                })
+            };
+        });
+        const { names, card, years } = drawn;
+        names.forEach((a, i) =>
+            names.slice(i + 1).forEach((b) => {
+                if (Math.abs(a.y - b.y) >= 1.2 * Math.max(a.size, b.size)) return;
+                expect(
+                    Math.max(b.left - a.right, a.left - b.right),
+                    `${at}: ${a.text} | ${b.text}`
+                ).toBeGreaterThanOrEqual(4);
+            })
+        );
+        for (const n of names) {
+            expect(n.left, `${at}: ${n.text}`).toBeGreaterThanOrEqual(card.left);
+            expect(n.right, `${at}: ${n.text}`).toBeLessThanOrEqual(card.right);
+        }
+        for (const { name, band } of years) {
+            expect(name.left, `${at}: ${name.text}`).toBeGreaterThanOrEqual(band.left);
+            expect(name.right, `${at}: ${name.text}`).toBeLessThanOrEqual(band.right);
+        }
+        if (!ticks) continue;
+        expect(drawn.ticks.length, at).toBeGreaterThanOrEqual(ticks);
+        drawn.ticks.slice(1).forEach((tk, i) => {
+            const before = drawn.ticks[i]!; // i stops one short of the end
+            expect(tk.left - before.right, `${at}: ${before.text} | ${tk.text}`).toBeGreaterThanOrEqual(4);
+        });
+        // No month reaches into the column of values on the right, whatever the values are that month
+        expect(drawn.ticks.at(-1)!.right + 4, at).toBeLessThanOrEqual(Math.min(...drawn.values.map((v) => v.left)));
+    }
+}
 
 test.describe('charts', () => {
     test('a point is explained on hover, and again after switching 1y to max and back', async ({ page, isMobile }) => {
@@ -26,6 +94,52 @@ test.describe('charts', () => {
         await expect(chart.locator('.path-svg')).toHaveCount(1);
         await chart.locator('.hit').hover({ position: { x: box.width * 0.3, y: box.height / 2 }, force: true });
         await expect(chart.locator('.path-tip')).toBeVisible();
+    });
+
+    test('each range button is named by what it shows, then by the words for it (WCAG 2.5.3)', async ({ page }) => {
+        for (const [path, dict] of [
+            ['/', en],
+            ['/fr/', fr]
+        ] as const) {
+            await page.goto(path);
+            for (const id of ['1m', '6m', '1y', 'max'] as const) {
+                const button = page.locator(`.path-range [data-range="${id}"]`);
+                const shown = dict.home.path.ranges[id];
+                await expect(button).toHaveAccessibleName(`${shown} (${dict.home.path.rangeNames[id]})`);
+                await expect(button).not.toHaveAttribute('aria-label');
+                // The words are for screen readers only: the button still shows its short text alone
+                expect(
+                    await button.evaluate((b) =>
+                        [...b.childNodes].map((n) => (n instanceof Element ? '' : n.textContent)).join('')
+                    )
+                ).toBe(shown);
+                expect(await button.locator('.sr-only').boundingBox()).toMatchObject({ width: 1, height: 1 });
+            }
+        }
+    });
+
+    test("a screen reader gets the path chart's values as a table", async ({ page }) => {
+        await page.goto('/');
+        const table = page.getByRole('table', { name: 'Distinct skills at each step' });
+        await expect(table).toBeAttached();
+        expect(await table.getByRole('row').count()).toBeGreaterThan(3);
+        // Visually hidden (the chart shows the same values), by a wrapper: pages.spec.ts checks it widens no phone
+        await expect(page.locator('.sr-only:has(> table)')).toHaveCSS('position', 'absolute');
+    });
+
+    test('Escape puts the tooltip and the crosshair away', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'needs a mouse');
+        await page.goto('/');
+        const chart = page.locator('.path-chart');
+        await chart.scrollIntoViewIfNeeded();
+        await expect(chart).toHaveClass(/\bin\b/);
+        const hit = chart.locator('.hit');
+        const box = (await hit.boundingBox())!;
+        await hit.hover({ position: { x: box.width * 0.6, y: box.height / 2 }, force: true });
+        await expect(chart.locator('.path-tip')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(chart.locator('.path-tip')).toBeHidden();
+        await expect(chart.locator('.cross')).toHaveAttribute('visibility', 'hidden');
     });
 
     test('a tap explains a point, and a tap elsewhere puts it away', async ({ page, isMobile }) => {
@@ -120,6 +234,101 @@ test.describe('charts', () => {
         expect(await tip.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
     });
 
+    // One test per screen width: each loads the page and walks the ranges, well inside a slow engine's time limit
+    for (const width of [1280, 768, 320])
+        test(`at ${width} px the school years and the months stay clear of the curve and the checkpoints`, async ({
+            page,
+            isMobile
+        }) => {
+            test.skip(isMobile, 'sets its own width');
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('/');
+            await page.evaluate(() => document.fonts.ready.then(() => {})); // the page script measures the names then
+            await page.locator('.path-chart').scrollIntoViewIfNeeded();
+            const labels = await page.locator('.path-svg').evaluate((el) => {
+                const gaps = [...el.querySelectorAll<SVGRectElement>('.phase-gap')],
+                    years = [...el.querySelectorAll('.phase-label')];
+                const frame = el.getBoundingClientRect(),
+                    k = frame.width / (el as SVGSVGElement).viewBox.baseVal.width; // screen px per chart unit
+                return [...el.querySelectorAll<SVGTextElement>('.phase-label, .tick')].flatMap((t) => {
+                    if (getComputedStyle(t).display === 'none') return [];
+                    const css = getComputedStyle(t),
+                        box = t.getBoundingClientRect();
+                    // Its gap in the curve comes in the same order (render.ts), sized by the page script from the
+                    // name as drawn: x and width attributes in chart units, no translate left. Compared on screen
+                    const gap = gaps[years.indexOf(t)];
+                    const from = frame.left + Number(gap?.getAttribute('x')) * k,
+                        to = from + Number(gap?.getAttribute('width')) * k;
+                    return [
+                        {
+                            text: t.textContent,
+                            phase: years.includes(t),
+                            last: t.closest('g') === el.lastElementChild, // drawn over everything else
+                            halo: css.stroke !== 'none' && css.paintOrder.startsWith('stroke'),
+                            inGap:
+                                !!gap?.classList.contains('fitted') && from <= box.left + 0.5 && box.right - 0.5 <= to
+                        }
+                    ];
+                });
+            });
+            expect(labels.length).toBeGreaterThan(0);
+            for (const l of labels) {
+                expect(l.last, l.text).toBe(true);
+                // A school year cuts the curve and keeps a halo; a month needs one only where it reaches into the plot
+                if (l.phase) expect({ halo: l.halo, inGap: l.inGap }, l.text).toEqual({ halo: true, inGap: true });
+                if (width === 320) expect(l.halo, l.text).toBe(true);
+            }
+        });
+
+    for (const width of [320, 601, 700, 768, 900, 901, 1280])
+        for (const path of ['/', '/fr/'])
+            test(`at ${width} px on ${path} checkpoint names never touch and school-year names stay in their band`, async ({
+                page,
+                isMobile
+            }) => {
+                test.skip(isMobile, 'sets its own width');
+                await page.setViewportSize({ width, height: 900 });
+                await page.goto(path);
+                await page.evaluate(() => document.fonts.ready.then(() => {})); // the names are measured in their font
+                await expectLabelsApart(page, path, 0);
+            });
+
+    for (const [width, path] of [
+        [320, '/'],
+        [320, '/fr/'],
+        [601, '/'],
+        [601, '/fr/']
+    ] as const)
+        test(`at ${width} px on ${path} the month labels keep apart, and clear of the values, in every range`, async ({
+            page,
+            isMobile
+        }) => {
+            test.skip(isMobile, 'sets its own width');
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto(path);
+            await page.evaluate(() => document.fonts.ready.then(() => {})); // the labels are measured in Plex Mono
+            await expectLabelsApart(page, path);
+        });
+
+    // The build lays the labels out from estimated widths. Text drawn wider (another engine, a fallback font, a minimum
+    // font size) must not make two touch: the page script measures them and hides the later one
+    for (const width of [320, 601, 1280])
+        for (const path of ['/', '/fr/'])
+            test(`at ${width} px on ${path} labels drawn wider than the build expects are hidden, never left touching`, async ({
+                page,
+                isMobile
+            }) => {
+                test.skip(isMobile, 'sets its own width');
+                await page.setViewportSize({ width, height: 900 });
+                await page.goto(path);
+                await page.evaluate(() => document.fonts.ready.then(() => {}));
+                // A tenth of a letter more per character: through the CSSOM, which the page's CSP allows
+                await page.evaluate(() =>
+                    document.styleSheets[0]!.insertRule('.path-svg text { letter-spacing: 0.1em !important }')
+                );
+                await expectLabelsApart(page, path); // still two month or year labels at least
+            });
+
     test('the numbers are a deck: one chart in front, the arrows and the index bring another one forward', async ({
         page,
         isMobile
@@ -187,6 +396,23 @@ test.describe('charts', () => {
         await expect(page.locator('.exp.on')).toHaveAttribute('data-cp', 'climb2c');
         await expect(page.locator('.path-svg .mark.on')).toHaveAttribute('data-cp', 'climb2c');
     });
+
+    // One test per block: each waits for a turn of its own autoplay
+    for (const [what, block, item, next] of [
+        ['story', '.exp-card', '.exp.on', '.exp-next'],
+        ['deck', '.numbers', '.chart-card[data-pos="0"] .card-k', '.numbers-next']
+    ] as const)
+        test(`a screen reader hears the ${what} turn when the visitor turns it, never by itself`, async ({ page }) => {
+            await page.goto('/');
+            const live = page.locator(`${block} > [aria-live="polite"]`);
+            await page.locator(block).scrollIntoViewIfNeeded();
+            await page.mouse.move(2, 2);
+            const first = await page.locator(item).evaluate((el) => el.outerHTML);
+            await expect(page.locator(item)).not.toHaveJSProperty('outerHTML', first, { timeout: 12000 }); // it turned
+            await expect(live).toHaveText('');
+            await page.locator(next).click();
+            await expect(live).toHaveText(/^\d+ \/ \d+, .+, .+/);
+        });
 
     test('the story turns by itself, and a range change keeps a valid selection', async ({ page }) => {
         await page.goto('/');

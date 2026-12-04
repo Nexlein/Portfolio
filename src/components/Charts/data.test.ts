@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CHECKPOINTS, EXPERIENCES } from '@/data/profile';
-import { thisMonth, yearOf } from '@/core/time';
+import { stripTags } from '@/core/text';
+import { monthName, thisMonth, yearOf } from '@/core/time';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
 import { skillsOf } from '@/data/skills';
 import { changeText, numbers, pathChart, pathSvg, phaseLabel } from './render';
-import { schoolYear, valueAt, yDomain } from './series';
+import { PATH, schoolYear, valueAt, yDomain } from './series';
 import {
     distinctSkills,
     EPITECH_START,
@@ -336,6 +337,63 @@ describe('the axes of the path chart', () => {
         expect(flat.hi - flat.lo).toBeGreaterThan(0); // a window where nothing changed still has a height
     });
 
+    it('keeps the month labels a phone or a tablet shows a character apart, and short of the values, at any date', () => {
+        // At 320 px a label is 53 chart units tall, at 601 px 24; a Plex Mono character is 0.6 of that (render.ts).
+        // A phone's own year labels (.phone) are not drawn on a tablet
+        for (const [hidden, em] of [
+            [['wide'], 53],
+            [['wider', 'phone'], 24]
+        ] as const)
+            for (const lang of ['en', 'fr'] as const)
+                for (let now = 2025; now < 2028; now += 1 / 12) {
+                    const points = skillSeries(PROJECTS, now);
+                    for (const r of RANGES) {
+                        const svg = pathSvg(lang, points, rangeStart(r, points, now), now);
+                        const spans = [...svg.matchAll(/<text class="tick([^"]*)" x="([\d.]+)"[^>]*>([^<]+)</g)]
+                            .filter(
+                                ([, cls = '']) => !cls.split(' ').some((c) => (hidden as readonly string[]).includes(c))
+                            )
+                            .map(([, cls = '', at = '', text = '']) => {
+                                const x = Number(at),
+                                    w = text.length * 0.6 * em;
+                                if (cls.includes('first')) return [x, x + w];
+                                if (cls.includes('last')) return [x - em / 2 - w, x - em / 2];
+                                return [x - w / 2, x + w / 2];
+                            });
+                        spans
+                            .slice(1)
+                            .forEach(([left = 0], i) => expect(left - spans[i]![1]!).toBeGreaterThanOrEqual(0.6 * em));
+                        expect(spans.at(-1)![1]).toBeLessThanOrEqual(PATH.W - PATH.R);
+                    }
+                }
+    });
+
+    it('names only the years on a phone when a range is longer than about a year, the months otherwise', () => {
+        for (const lang of ['en', 'fr'] as const)
+            for (let now = 2025; now < 2028; now += 1 / 12) {
+                const points = skillSeries(PROJECTS, now);
+                for (const r of RANGES) {
+                    const t0 = rangeStart(r, points, now);
+                    const onPhone = [
+                        ...pathSvg(lang, points, t0, now).matchAll(/<text class="tick([^"]*)"[^>]*>([^<]+)</g)
+                    ]
+                        .filter(([, cls = '']) => !cls.split(' ').includes('wide'))
+                        .map(([, , text]) => text);
+                    if (now - t0 > 13 / 12) {
+                        expect(
+                            onPhone.every((text) => /^\d{4}$/.test(text ?? '')),
+                            onPhone.join()
+                        ).toBe(true);
+                        expect(onPhone.length).toBeGreaterThanOrEqual(now - t0 >= 2 ? 2 : 1);
+                    } else
+                        expect(
+                            onPhone.some((text) => /\D/.test(text ?? '')),
+                            onPhone.join()
+                        ).toBe(true);
+                }
+            }
+    });
+
     it('draws a handful of round gridlines inside the height', () => {
         for (const [lo, hi] of [
             [0, 62.6],
@@ -359,16 +417,74 @@ describe('the charts for a screen reader', () => {
         expect(languages).toMatch(/: \S+ \d/);
         expect(heat).toMatch(/: \S+.* \d/);
     });
+
+    it('give the path chart its values as a table, every step with its month and count, in the page language', () => {
+        const steps = skillSeries(PROJECTS, TODAY).filter((p) => p.m);
+        for (const [lang, caption] of [
+            ['en', 'Distinct skills at each step'],
+            ['fr', 'Compétences distinctes à chaque étape']
+        ] as const) {
+            const html = pathChart(lang, PROJECTS, TODAY);
+            const table = /<div class="sr-only"><table>.*?<\/table><\/div>/s.exec(html)?.[0] ?? '';
+            expect(table).toContain(`<caption>${caption}</caption>`);
+            expect(html.indexOf('<table')).toBeLessThan(html.indexOf('<template')); // in the page, not a later range
+            const rows = [
+                ...table.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(\d+)<\/td><td>([^<]+)<\/td><\/tr>/g)
+            ];
+            expect(rows.map(([, month]) => month)).toEqual(steps.map((p) => monthName(p.t, lang)));
+            expect(rows.map(([, , n]) => Number(n))).toEqual(steps.map((p) => p.v));
+        }
+    });
+
+    it('give every range button its state from the build, Max pressed, and a name that starts with what it shows', () => {
+        for (const [lang, names] of [
+            ['en', ['1M (1 month)', '6M (6 months)', '1Y (1 year)', 'Max (All time)']],
+            ['fr', ['1M (1 mois)', '6M (6 mois)', '1A (1 an)', 'Max (Depuis le début)']]
+        ] as const) {
+            const buttons = [
+                ...pathChart(lang, PROJECTS, TODAY).matchAll(
+                    /<button type="button" data-range="[^"]+"([^>]*)>(.*?)<\/button>/g
+                )
+            ];
+            // WCAG 2.5.3: no aria-label, so the name is the content: the visible text, then the words for it
+            expect(
+                buttons.map(([, attrs = '', content = '']) => (attrs.includes('aria-label') ? '' : stripTags(content)))
+            ).toEqual(names);
+            expect(buttons.map(([, attrs = '']) => /aria-pressed="(true|false)"/.exec(attrs)?.[1])).toEqual(
+                RANGES.map((r) => String(r.id === 'max'))
+            );
+        }
+    });
+});
+
+describe('labels over the plot', () => {
+    it('draws the months and the school years last, and cuts the curve where each school year is named', () => {
+        const points = skillSeries(PROJECTS, TODAY);
+        for (const lang of ['en', 'fr'] as const) {
+            const svg = pathSvg(lang, points, points[0].t, TODAY);
+            const [, labels = ''] = /<g class="labels">(.*?)<\/g><\/svg>$/s.exec(svg) ?? [];
+            const named = svg.match(/class="phase-label/g)?.length ?? 0;
+            expect(named).toBeGreaterThanOrEqual(3);
+            expect(labels.match(/class="phase-label/g)).toHaveLength(named); // every one, over the marks
+            expect(labels.match(/class="tick/g)?.length).toBe(svg.match(/class="tick/g)?.length);
+            expect(svg).toMatch(/<path class="line"[^>]* mask="url\(#path-gaps\)"/);
+            expect(/<mask id="path-gaps">(.*?)<\/mask>/s.exec(svg)?.[1]?.match(/class="phase-gap/g)).toHaveLength(
+                named
+            );
+        }
+    });
 });
 
 describe('checkpoint names on the plot', () => {
     it('never share a row when a name starting at the left edge runs into the next one', () => {
         for (const date of CHECKPOINTS.map((c) => yearOf(c.date) + 5 / 12)) {
             const rows = new Map<string, { left: number; right: number }[]>();
+            // The names wider screens show: a tablet's own are checked below
             for (const m of sixMonthsTo(date).matchAll(
-                /<text class="(start|end|)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
+                /<text class="((?:start|end|wider| )*)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
             )) {
-                const [, anchor, x, y = '', label = ''] = m; // the pattern requires every group
+                const [, classes = '', x, y = '', label = ''] = m; // the pattern requires every group
+                const anchor = classes.split(' ').find((c) => c === 'start' || c === 'end');
                 const width = (label.length * 3.3 + 8) * 2;
                 const left =
                     anchor === 'start' ? Number(x) : anchor === 'end' ? Number(x) - width : Number(x) - width / 2;
@@ -389,5 +505,47 @@ describe('checkpoint names on the plot', () => {
             new RegExp(`<text class="start"[^>]*>${latest.label.en}</text>`)
         );
         expect(pathSvg('en', points, points[0].t, now)).not.toContain('class="start"'); // nothing sticks out on Max
+    });
+
+    it('on a tablet, keep apart in rows of their own, inside the picture, and keep a name that fits its band', () => {
+        // 11 px tall there: 24 chart units at 601 px, a name's character at most 0.55 of that (render.ts)
+        const em = 24;
+        for (const lang of ['en', 'fr'] as const)
+            for (let now = 2025; now < 2028; now += 1 / 12) {
+                const points = skillSeries(PROJECTS, now);
+                for (const r of RANGES) {
+                    const svg = pathSvg(lang, points, rangeStart(r, points, now), now);
+                    const rows = new Map<string, [number, number][]>();
+                    for (const [, classes = '', at = '', y = '', label = ''] of svg.matchAll(
+                        /<text class="((?:start|end|tablet| )*)" x="([\d.]+)" y="([\d.]+)">([^<]+)</g
+                    )) {
+                        const x = Number(at),
+                            w = label.length * 0.55 * em;
+                        const left = classes.includes('start') ? x : classes.includes('end') ? x - w : x - w / 2;
+                        expect(['12', '42', '72'], label).toContain(y); // rows 30 units apart
+                        expect(left).toBeGreaterThanOrEqual(0);
+                        expect(left + w).toBeLessThanOrEqual(PATH.W);
+                        const row = rows.get(y) ?? [];
+                        for (const [l, rt] of row)
+                            expect(left >= rt + em / 2 || left + w + em / 2 <= l, label).toBe(true);
+                        row.push([left, left + w]);
+                        rows.set(y, row);
+                    }
+                    // A school year's name a tablet shows fits its band there (10 px: 0.64 of 22 units a character)
+                    const bands = [
+                        ...svg.matchAll(/<g class="phase(?: odd)?"><rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)
+                    ];
+                    for (const [, at = '', label = ''] of svg.matchAll(
+                        /<text class="phase-label(?: odd)?(?: tablet)?" x="([\d.]+)" y="[\d.]+">([^<]+)</g
+                    )) {
+                        const [, x0 = '', room = ''] =
+                            bands.find(
+                                ([, b = '', wd = '']) => Math.abs(Number(b) + Number(wd) / 2 - Number(at)) < 0.2
+                            ) ?? [];
+                        expect(x0, label).not.toBe(''); // its band
+                        expect(label.length * 0.64 * em * (10 / 11), label).toBeLessThan(Number(room));
+                    }
+                }
+            }
     });
 });
