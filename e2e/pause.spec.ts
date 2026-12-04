@@ -166,8 +166,12 @@ test.describe('pause animations', () => {
         await expect(deck).toHaveClass(/playing/);
     });
 
-    test('the project map holds still while paused, and drifts again after', async ({ page, isMobile }) => {
+    test('the project map holds still while paused, stops asking for frames, and drifts again after', async ({
+        page,
+        isMobile
+    }) => {
         test.skip(isMobile, 'phones get the list');
+        const frames = await countFrames(page);
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
         await expect(page.locator('.nm.booted:not(.booting)')).toHaveCount(1, { timeout: 10_000 });
@@ -186,6 +190,17 @@ test.describe('pause animations', () => {
             return seen.size;
         });
         expect(places).toBe(1);
+        // Once the last glow has faded, nothing asks for a frame: the map in view, held still, costs nothing
+        await expect
+            .poll(
+                async () => {
+                    const before = await frames();
+                    await page.waitForTimeout(600);
+                    return (await frames()) - before;
+                },
+                { timeout: 15_000 }
+            )
+            .toBe(0);
         const where = () =>
             page
                 .locator('.nm-card')

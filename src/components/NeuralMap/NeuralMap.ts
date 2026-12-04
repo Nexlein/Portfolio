@@ -14,7 +14,7 @@
 import { i18n } from '@/core/i18n';
 import { f1 } from '@/core/text';
 import { PERIODS } from '@/data/projects';
-import { holdStill, prefersReducedMotion as reduced, reflow } from '@/ui/motion';
+import { holdStill, onStillChange, prefersReducedMotion as reduced, reflow } from '@/ui/motion';
 import { CARD, finish, fitFor, layoutSteps, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
     breeze,
@@ -389,6 +389,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         if (e.pointerType === 'touch') return;
         const r = web.getBoundingClientRect();
         pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+        wake(); // held still, the loop stops once nothing glows: the cursor lights neurons up again
     });
     web.addEventListener('pointerleave', () => (pointer = null));
 
@@ -540,6 +541,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
 
     let last = performance.now();
     let running = false; // a frame is queued
+    /** Nothing left to fade: every neuron and card glow has died down. */
+    const settled = () => neurons.every((n) => n.act < 0.01) && cards.every((c) => c.act < 0.01);
     const frame = (t: number) => {
         // Scrolled away, tab hidden or the page scrolling: stop asking for frames until `wake`
         if (!web.isConnected || !visible || document.hidden || scrolling) return void (running = false);
@@ -580,6 +583,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                 c.act *= decay;
                 put(c.el, '--act', c.act.toFixed(2));
             }
+            // Held still, with no cursor to follow and nothing left to fade: no frame to draw until `wake`
+            if (calm && !pointer && settled()) return void (running = false);
         }
         requestAnimationFrame(frame);
     };
@@ -700,6 +705,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
                 const next = `${web.clientWidth}x${web.clientHeight}`;
                 if (next === size) return; // e.g. a phone's address bar sliding away: nothing to redraw
                 finish(build());
+                wake(); // the new places are drawn by the frame loop, stopped if the map holds still
             }, 150);
         }).observe(web);
     function wake() {
@@ -716,6 +722,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         cards
             .filter((c) => c.star.p.category === domain)
             .forEach((c, i) => (holdStill() ? (c.act = 1) : spread(c, t + i * 140, 0.95, new Set())));
+        wake(); // the glow fades frame by frame
     };
 
     // The first drawing goes a slice at a time while the page goes on (it starts in idle time, before the map is in
@@ -730,6 +737,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         if (focused?.el.matches(':focus-visible')) open(focused);
         if (filter) light(filter);
         wake();
+        onStillChange(wake); // the pause lifted: the drift starts again
     });
 
     return {

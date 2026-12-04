@@ -184,7 +184,7 @@ A pause button in the nav, on every page, holds still everything that moves by i
 | CSS loops                 | opt-in: they run only under `@media (prefers-reduced-motion: no-preference)` and `:root:not(.still)` (the scroll cue in `Hero.css`)                 |
 | JS-started CSS animations | the story and deck lines run under the class `playing`, which their timer sets only when `holdStill()` is false (`src/components/Charts/Charts.ts`) |
 
-What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts, the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
+What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts (its frame loop stops once the last glow fades, and a cursor over it wakes it), the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
 
 Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
 
