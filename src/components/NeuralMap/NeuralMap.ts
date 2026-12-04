@@ -348,6 +348,16 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         bootEnd = t + 2300;
         setTimeout(() => web.classList.remove('booting'), 2500);
     };
+    // The map also measures itself, not only through the observer: on a slow machine Chromium can miss the observer's
+    // crossing of a threshold (the map comes into view, no callback follows), and the cards would stay hidden on screen
+    const bootIfInView = () => {
+        if (!ready || bootEnd !== Infinity) return;
+        const r = web.getBoundingClientRect(); // all 0 while the list is shown instead: never enough
+        if (!enoughInView(Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), r.height)) return;
+        visible = true;
+        boot(clock);
+        wake();
+    };
     const watchView = () =>
         new IntersectionObserver(
             ([e]) => {
@@ -364,13 +374,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     addEventListener(
         'scroll',
         () => {
-            // Until it boots, each scroll on it also looks for itself: on a slow machine Chromium can miss the
-            // observer's crossing of the last threshold (still reporting the map as in view), and the cards would
-            // stay hidden on screen
-            if (ready && visible && bootEnd === Infinity) {
-                const r = web.getBoundingClientRect();
-                if (enoughInView(Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), r.height)) boot(clock);
-            }
+            bootIfInView(); // until it boots
             clearTimeout(scrolling);
             scrolling = window.setTimeout(() => {
                 scrolling = 0;
@@ -719,6 +723,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     void unhurried(build()).then(() => {
         ready = true;
         watchView();
+        requestAnimationFrame(bootIfInView); // in view already, and the observer may say nothing
         watchSize(); // its first call compares the size now with the one drawn for
         // A card the keyboard reached meanwhile opens now, and a domain asked for meanwhile lights up
         const focused = cards.find((c) => c.el === document.activeElement);

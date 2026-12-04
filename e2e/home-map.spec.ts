@@ -93,6 +93,25 @@ async function scrollOntoMap(page: Page): Promise<number> {
     });
 }
 
+// What Chromium did on a slow machine: the map's observer stayed silent as the map came into view, so its cards
+// stayed hidden on screen. Here it never calls back at all: the map must find out by itself
+const silenceMapObserver = (page: Page) =>
+    page.addInitScript(() => {
+        const Native = IntersectionObserver;
+        const silenced = { maps: 0 };
+        Object.assign(window, { silenced });
+        class Silent extends Native {
+            constructor(fire: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+                const map = Array.isArray(options?.threshold) && options.threshold.includes(0.35);
+                if (map) silenced.maps++;
+                super(map ? () => {} : fire, options);
+            }
+        }
+        Object.assign(window, { IntersectionObserver: Silent });
+    });
+const silenced = (page: Page) =>
+    page.evaluate(() => (window as unknown as { silenced: { maps: number } }).silenced.maps);
+
 test.describe('project map', () => {
     test.beforeEach(({ isMobile }) => test.skip(isMobile, 'phones get the list'));
 
@@ -302,36 +321,23 @@ test.describe('project map', () => {
         await expect(page.locator('.nm.booted')).toHaveCount(1);
     });
 
-    test('the map boots even when the browser misses its observer crossing the last threshold', async ({ page }) => {
-        // What Chromium did on a slow machine: the map's observer reported it coming into view, then stayed silent once
-        // most of it was there, so its cards stayed hidden on screen
-        await page.addInitScript(() => {
-            const Native = IntersectionObserver;
-            const lossy = { dropped: 0 };
-            Object.assign(window, { lossy });
-            class Lossy extends Native {
-                constructor(fire: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-                    const map = Array.isArray(options?.threshold) && options.threshold.includes(0.35);
-                    let first = true;
-                    super((entries, observer) => {
-                        const late = map && !first && entries.some((e) => e.intersectionRatio >= 0.35);
-                        first = false;
-                        if (late) lossy.dropped++;
-                        else fire(entries, observer);
-                    }, options);
-                }
-            }
-            Object.assign(window, { IntersectionObserver: Lossy });
-        });
+    test('the map boots with a silent observer, drawn before it comes into view', async ({ page }) => {
+        await silenceMapObserver(page);
         await page.goto('/');
-        // The first drawing is done before the map comes near, so its observer starts with the map out of view
+        // The first drawing is done before the map comes near (it starts in idle time)
         await expect(page.locator('.nm .nm-neuron').first()).toBeAttached({ timeout: 10_000 });
         await page.waitForTimeout(500);
         expect(await scrollOntoMap(page)).toBe(0);
         await expect(page.locator('.nm.booted')).toHaveCount(1);
-        expect(
-            await page.evaluate(() => (window as unknown as { lossy: { dropped: number } }).lossy.dropped)
-        ).toBeGreaterThan(0);
+        expect(await silenced(page)).toBe(1);
+    });
+
+    test('the map boots with a silent observer, in view before it is drawn', async ({ page }) => {
+        await silenceMapObserver(page);
+        await page.goto('/');
+        await page.evaluate(() => document.querySelector('.map-host')!.scrollIntoView({ block: 'center' }));
+        await expect(page.locator('.nm.booted')).toHaveCount(1, { timeout: 10_000 }); // no scroll after the drawing
+        expect(await silenced(page)).toBe(1);
     });
 
     test('a short window still draws the map', async ({ page }) => {
