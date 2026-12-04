@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { NOT_FOUND, outputFile, PAGES, renderPage, sitemap, type PageSpec } from '../../vite-plugins/pages';
-import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
+import { HEAD_SCRIPT, sharedHead } from '../../vite-plugins/shared-head';
 import { PROJECTS, projectImage } from '@/data/projects';
 import { neighbours } from '@/components/NeuralMap/graph';
 import { OWNER, SITE } from '@/core/site';
@@ -53,6 +53,10 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             const text = stripTags(body.innerHTML); // the ranges in <template>s too, without attributes
             expect(text).not.toMatch(/ ± /);
             if (lang === 'fr') expect(text).not.toMatch(/ [;:!?%»]|« |\d \d{3}\b/);
+        });
+
+        it('has one h1', () => {
+            expect(doc.querySelectorAll('h1')).toHaveLength(1);
         });
 
         it('leaves no {slot} unfilled in what visitors read', () => {
@@ -129,11 +133,30 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
 
         if (page.jsonLd)
             it('embeds valid JSON-LD', () => {
-                const block = doc.querySelector('script[type="application/ld+json"]')!;
-                const data = JSON.parse(block.textContent);
-                expect(data['@context']).toBe('https://schema.org');
-                expect(data).toEqual(JSON.parse(JSON.stringify(page.jsonLd!(lang))));
+                const blocks = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((block) =>
+                    JSON.parse(block.textContent)
+                );
+                for (const data of blocks) expect(data['@context']).toBe('https://schema.org');
+                expect(blocks).toEqual(JSON.parse(JSON.stringify([page.jsonLd!(lang)].flat())));
             });
+    });
+});
+
+describe('shared head', () => {
+    it('links icons that exist: the ico browsers ask for, a 48 multiple for Google, 192 for Android', () => {
+        const hook = sharedHead().transformIndexHtml as (
+            html: string,
+            ctx: object
+        ) => { tag: string; attrs?: Record<string, string> }[];
+        const links = hook('', {}).filter((t) => t.tag === 'link' && /icon/.test(t.attrs?.rel ?? ''));
+        expect(links.map((l) => [l.attrs!.rel, l.attrs!.sizes ?? null, l.attrs!.href])).toEqual([
+            ['icon', '32x32 48x48', '/favicon.ico'],
+            ['icon', '32x32', '/favicon.png'],
+            ['icon', '48x48', '/icon-48.png'],
+            ['icon', '192x192', '/icon-192.png'],
+            ['apple-touch-icon', null, '/apple-touch-icon.png']
+        ]);
+        for (const { attrs } of links) expect(publicFiles, attrs!.href).toContain(attrs!.href);
     });
 });
 
@@ -186,8 +209,19 @@ describe('project pages', () => {
                 expect(href).toMatch(new RegExp(`^${lang === 'fr' ? '/fr' : ''}/projects/[\\w-]+\\.html$`));
         });
 
+        it.each(LANGS)('adds a breadcrumb trail, Home then the project, in %s', (lang) => {
+            const blocks = [...render(page, lang).querySelectorAll('script[type="application/ld+json"]')].map((b) =>
+                JSON.parse(b.textContent)
+            );
+            const trail = blocks.find((b) => b['@type'] === 'BreadcrumbList');
+            expect(trail.itemListElement.map((i: Record<string, unknown>) => [i.position, i.item])).toEqual([
+                [1, SITE + localizedPath('/', lang)],
+                [2, SITE + localizedPath(`/projects/${id}.html`, lang)]
+            ]);
+        });
+
         it('uses SoftwareSourceCode structured data pointing at the repository', () => {
-            const data = page.jsonLd!('en') as Record<string, unknown>;
+            const data = [page.jsonLd!('en')].flat()[0] as Record<string, unknown>;
             expect(data['@type']).toBe('SoftwareSourceCode');
             if (project.github) expect(data.codeRepository).toBe(project.github);
         });
@@ -243,6 +277,35 @@ describe('the CV page', () => {
             expect(publicFiles).toContain(QR_CODE[lang]);
         }
     );
+});
+
+describe('the legal page', () => {
+    const page = PAGES.find((p) => p.path === '/legal.html')!;
+
+    it.each(LANGS)('in %s, names its publisher and links his email, host and regulator', (lang) => {
+        const doc = render(page, lang);
+        expect(doc.querySelector('h1')!.textContent).toBe(lookup(lang, 'legal.title'));
+        expect(doc.querySelectorAll('#main h2')).toHaveLength(5);
+        expect(doc.querySelectorAll('#main li')).toHaveLength(5);
+        const links = [...doc.querySelectorAll('#main p a')].map((a) => [a.getAttribute('href'), a.textContent]);
+        expect(links).toEqual([
+            [`mailto:${OWNER.email}`, OWNER.email],
+            ['https://vercel.com/contact', 'vercel.com/contact'],
+            ['https://www.cnil.fr/', 'cnil.fr']
+        ]);
+    });
+
+    it.each(LANGS)('in %s, keeps the measurement switch out of sight until its script runs', (lang) => {
+        const doc = render(page, lang);
+        const box = doc.getElementById('opt-out')!;
+        expect(box.hidden).toBe(true); // without JavaScript nothing is measured: nothing to refuse
+        expect(doc.getElementById('opt-out-status')!.getAttribute('role')).toBe('status');
+        for (const id of ['stop', 'resume', 'stopped']) {
+            const words = doc.getElementById(`opt-out-${id}`)!;
+            expect(words.hidden, id).toBe(true);
+            expect(words.textContent, id).not.toBe('');
+        }
+    });
 });
 
 describe('templates', () => {

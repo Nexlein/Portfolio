@@ -10,7 +10,7 @@ Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.
 
 ## How the site works
 
-- Every page is rendered at build time, once per language (`vite-plugins/pages.ts`: `PAGES`, plus `NOT_FOUND` for the 404). Templates (`index.html`, `cv.html`, `project.html`, `404.html`) mark slots with `data-render="<block>"` (filled by `src/pages/content/render.ts` from `src/pages/<page>/blocks.ts`) and `data-i18n="<key>"`. Page scripts (`src/pages/<page>/<page>.ts`) only add motion and interaction.
+- Every page is rendered at build time, once per language (`vite-plugins/pages.ts`: `PAGES`, plus `NOT_FOUND` for the 404). Templates (`index.html`, `cv.html`, `project.html`, `legal.html`, `404.html`) mark slots with `data-render="<block>"` (filled by `src/pages/content/render.ts` from `src/pages/<page>/blocks.ts`) and `data-i18n="<key>"`. Page scripts (`src/pages/<page>/<page>.ts`) only add motion and interaction.
 - Everything `vite-plugins/*.ts` imports, transitively, runs in Node: relative `.ts` imports only, never `@/` (`node-safe.test.ts`).
 - Facts live in `src/data/` as `{ en, fr }`; interface words in `src/i18n/{en,fr}.ts`. Real data only: charts and the map compute everything from the data.
 - Design: tokens and themes in `src/styles/tokens.css` (ids in `src/components/Nav/themes.ts`), shared pieces in `base.css`. Amber `--signal` = activity, used sparingly.

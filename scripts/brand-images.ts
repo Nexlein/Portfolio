@@ -1,8 +1,9 @@
 // Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what
-// LinkedIn and X expect) and the icons (favicon.png 32x32, apple-touch-icon.png 180x180), drawn with the site's own
-// tokens and fonts, so they follow the design. Text comes from the profile data and the dictionaries.
+// LinkedIn and X expect) and the icons (favicon.png 32x32, icon-48.png, apple-touch-icon.png 180x180, icon-192.png,
+// and favicon.ico holding the 32 and 48 PNGs), drawn with the site's own tokens and fonts, so they follow the design.
+// Text comes from the profile data and the dictionaries.
 // Usage: npm run media:brand   (Node runs this TypeScript file as it is)
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from '@playwright/test';
 import { NOW } from '../src/data/profile.ts';
@@ -53,8 +54,29 @@ const SHOTS = [
     { html: og('en'), width: 1200, height: 630, path: 'public/og-image.png' },
     { html: og('fr'), width: 1200, height: 630, path: 'public/og-image-fr.png' },
     { html: icon(180), width: 180, height: 180, path: 'public/apple-touch-icon.png' },
-    { html: icon(32), width: 32, height: 32, path: 'public/favicon.png' }
+    { html: icon(32), width: 32, height: 32, path: 'public/favicon.png' },
+    { html: icon(48), width: 48, height: 48, path: 'public/icon-48.png' }, // Google wants a multiple of 48
+    { html: icon(192), width: 192, height: 192, path: 'public/icon-192.png' } // Android
 ];
+
+/** An ICO file: a 6-byte header, one 16-byte entry per image, then the PNG files themselves (any size up to 256). */
+const ico = (images: { size: number; png: Buffer }[]) => {
+    const header = Buffer.alloc(6 + 16 * images.length);
+    header.writeUInt16LE(1, 2); // type: icon
+    header.writeUInt16LE(images.length, 4);
+    let offset = header.length;
+    images.forEach(({ size, png }, i) => {
+        const entry = 6 + 16 * i;
+        header.writeUInt8(size, entry); // width and height, in pixels
+        header.writeUInt8(size, entry + 1);
+        header.writeUInt16LE(1, entry + 4); // colour planes
+        header.writeUInt16LE(32, entry + 6); // bits per pixel
+        header.writeUInt32LE(png.length, entry + 8);
+        header.writeUInt32LE(offset, entry + 12);
+        offset += png.length;
+    });
+    return Buffer.concat([header, ...images.map(({ png }) => png)]);
+};
 
 const browser = await chromium.launch();
 try {
@@ -65,6 +87,14 @@ try {
         await page.screenshot({ path });
         console.log(`media: ${path}`);
     }
+    writeFileSync(
+        'public/favicon.ico',
+        ico([
+            { size: 32, png: readFileSync('public/favicon.png') },
+            { size: 48, png: readFileSync('public/icon-48.png') }
+        ])
+    );
+    console.log('media: public/favicon.ico');
 } finally {
     await browser.close();
 }

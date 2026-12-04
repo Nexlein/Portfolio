@@ -13,7 +13,7 @@ flowchart LR
     data["src/data/<br/>profile.ts, projects.ts"] --> blocks["blocks.ts per page"]
     blocks --> render["src/pages/content/render.ts<br/>fills data-render slots"]
     dict["src/i18n/<br/>en.ts, fr.ts"] --> plugin
-    tpl["Templates<br/>index.html, cv.html,<br/>project.html, 404.html"] --> plugin
+    tpl["Templates<br/>index.html, cv.html, legal.html,<br/>project.html, 404.html"] --> plugin
     render --> plugin["vite-plugins/pages.ts<br/>sitePages, once per language"]
     plugin --> en["dist/ English pages"]
     plugin --> fr["dist/fr/ French pages"]
@@ -23,26 +23,28 @@ flowchart LR
     script["Page script<br/>src/pages/name/name.ts"] -. motion, interaction .-> browser
 ```
 
-| Step                                          | Where                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------ |
-| Facts, `{ en, fr }`                           | `src/data/` ([content.md](content.md))                                         |
-| Interface words                               | `src/i18n/{en,fr}.ts`                                                          |
-| Slots in templates                            | `data-render="<block>"`, `data-i18n="<key>"`                                   |
-| Block registry                                | `BLOCKS` in `src/pages/content/render.ts`                                      |
-| Page list (sitemap), the 404, head tags       | `PAGES`, `NOT_FOUND` and `renderPage` in `vite-plugins/pages.ts`               |
-| Tags every page shares (favicon, head script) | `vite-plugins/shared-head.ts`                                                  |
-| Dev server                                    | same plugin, renders every page in both languages and `sitemap.xml` on the fly |
+| Step                                                            | Where                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Facts, `{ en, fr }`                                             | `src/data/` ([content.md](content.md))                                         |
+| Interface words                                                 | `src/i18n/{en,fr}.ts`                                                          |
+| Slots in templates                                              | `data-render="<block>"`, `data-i18n="<key>"`                                   |
+| Block registry                                                  | `BLOCKS` in `src/pages/content/render.ts`                                      |
+| Page list (sitemap), the 404, head tags                         | `PAGES`, `NOT_FOUND` and `renderPage` in `vite-plugins/pages.ts`               |
+| Tags every page shares (icons, browser bar colour, head script) | `vite-plugins/shared-head.ts`                                                  |
+| Dev server                                                      | same plugin, renders every page in both languages and `sitemap.xml` on the fly |
 
 ## Pages
 
-| Page    | Template       | Script                           | English               | French                   |
-| ------- | -------------- | -------------------------------- | --------------------- | ------------------------ |
-| Home    | `index.html`   | `src/pages/home/home.ts`         | `/`                   | `/fr/`                   |
-| CV      | `cv.html`      | `src/pages/cv/cv.ts`             | `/cv.html`            | `/fr/cv.html`            |
-| Project | `project.html` | `src/pages/project/project.ts`   | `/projects/<id>.html` | `/fr/projects/<id>.html` |
-| 404     | `404.html`     | `src/pages/notfound/notfound.ts` | any unknown URL       | `/fr/404.html`           |
+| Page                     | Template       | Script                           | English               | French                   |
+| ------------------------ | -------------- | -------------------------------- | --------------------- | ------------------------ |
+| Home                     | `index.html`   | `src/pages/home/home.ts`         | `/`                   | `/fr/`                   |
+| CV                       | `cv.html`      | `src/pages/cv/cv.ts`             | `/cv.html`            | `/fr/cv.html`            |
+| Legal notice and privacy | `legal.html`   | `src/pages/legal/legal.ts`       | `/legal.html`         | `/fr/legal.html`         |
+| Project                  | `project.html` | `src/pages/project/project.ts`   | `/projects/<id>.html` | `/fr/projects/<id>.html` |
+| 404                      | `404.html`     | `src/pages/notfound/notfound.ts` | any unknown URL       | `/fr/404.html`           |
 
 - One project page per entry in `src/data/projects.ts`. `project.html` itself is not published.
+- The legal page holds the switch that stops the audience measurement ([operations.md](operations.md#analytics-opt-out)); the footer links to it on every page (`src/components/Footer/render.ts`).
 - The 404 is not in the sitemap and is `noindex`. Vercel serves the one English `404.html`; under `/fr/` the head script moves on to `/fr/404.html`.
 
 Redirects (`vercel.json`):
@@ -50,6 +52,7 @@ Redirects (`vercel.json`):
 | From                                                                         | To                            | Kind      |
 | ---------------------------------------------------------------------------- | ----------------------------- | --------- |
 | `/cv.pdf`, `/fr/cv.pdf`                                                      | the `cv` GitHub release files | temporary |
+| `/fr`                                                                        | `/fr/`, the canonical URL     | permanent |
 | `/availability.html`, `/fr/availability.html`                                | `/#contact`, `/fr/#contact`   | permanent |
 | retired project pages (the ids in the `/projects/:id(...)` rule, and `/fr/`) | `/#work`, `/fr/#work`         | permanent |
 
@@ -80,6 +83,8 @@ flowchart TD
 
 The same script applies the stored theme (else Daylight for a light system preference, else Midnight) and adds `html.js`.
 
+The browser bar colour (`theme-color`): two metas keyed on the system scheme, built from `THEME_COLORS` in `src/components/Nav/themes.ts`. Once the visitor has chosen a theme (stored at load, or picked in the nav), the nav script sets both metas to that theme's colour (`paintBar`). It is not in the head script, whose edits change the CSP hash.
+
 Runtime strings: scripts that write text at runtime (toasts, button labels) call `i18n.t('<key>')` (`src/core/i18n.ts`). The build embeds only the parts scripts read (the `hero` and `work` parts of `home`, and `home.contact.copied`: `clientStrings` in `src/core/translate.ts`), and only on pages whose `fixedPage(...)` entry in `PAGES` passes `true` as its fifth argument, `strings` (the home page today). `src/i18n/dictionaries.test.ts` checks that every key a script asks for is in those embedded strings, in both languages: write it as a literal, or add it to the test's list of built keys. It does not check which pages embed them (`strings`); a missing string shows as its key.
 
 Runtime data: the charts and the project map do not download the project data. The build embeds what their scripts need: the path chart's series as a `path-data` JSON block (`src/components/Charts/series.ts`), and the map's cards and "Now" in a `<template>` with the layout's inputs as an `nm-data` JSON block (`src/components/NeuralMap/render.ts`). `src/components/NeuralMap/bundle.test.ts` fails if the map's code grows past its budget or carries project text again.
@@ -88,13 +93,13 @@ Runtime data: the charts and the project map do not download the project data. T
 
 `renderPage` (`vite-plugins/pages.ts`) writes every SEO tag; templates keep only what is not SEO.
 
-| Tag                   | Source                                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| Title, description    | `meta.<page>.*` in `src/i18n/{en,fr}.ts`; projects: their data                                      |
-| Canonical, `hreflang` | the page path, per language                                                                         |
-| Open Graph, X image   | `public/og-image.png` / `og-image-fr.png` (home, CV, 404); `public/projects/<id>/og.jpg` (projects) |
-| JSON-LD               | `src/core/structured-data.ts`                                                                       |
-| Sitemap               | `PAGES` (the 404 is left out); `public/robots.txt` points to it                                     |
+| Tag                   | Source                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Title, description    | `meta.<page>.*` in `src/i18n/{en,fr}.ts`; projects: their data                                             |
+| Canonical, `hreflang` | the page path, per language                                                                                |
+| Open Graph, X image   | `public/og-image.png` / `og-image-fr.png` (home, CV, legal, 404); `public/projects/<id>/og.jpg` (projects) |
+| JSON-LD               | `src/core/structured-data.ts`                                                                              |
+| Sitemap               | `PAGES` (the 404 is left out); `public/robots.txt` points to it                                            |
 
 Site URL and owner: `src/core/site.ts`.
 
@@ -146,7 +151,7 @@ Rules for HTML and scripts:
 
 - Fonts: Schibsted Grotesk (variable) and IBM Plex Mono, self-hosted with Fontsource, so pages make no third-party requests ([ADR 0004](adr/0004-no-third-party-requests.md)).
 - Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay.
-- Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`).
+- Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
 
 ## Recipes
@@ -180,9 +185,9 @@ Rules for HTML and scripts:
 ### Add a theme
 
 1. Its `[data-theme='<id>']` block in `src/styles/tokens.css`, with the same custom properties as the others.
-2. Its id in `src/components/Nav/themes.ts`.
+2. Its id and its browser bar colour (its `--bg`) in `src/components/Nav/themes.ts`.
 3. Its name under `site.themes` in both dictionaries.
 
 The menu swatch is drawn from the token block.
 
-`src/components/Nav/themes.test.ts` checks the block, its properties, the id and both names.
+`src/components/Nav/themes.test.ts` checks the block, its properties, the id, the bar colour and both names.

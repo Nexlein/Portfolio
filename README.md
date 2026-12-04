@@ -56,7 +56,7 @@ Only for some tasks:
 | `npm run cv:pdf`                | print the CV to `cv-pdf/`, after a build; fails past one A4 page                                   |
 | `npm run codemap`               | refresh `.claude/codemap.md` (the pre-commit hook does it)                                         |
 | `npm run media`                 | missing posters, card copies and project social images                                             |
-| `npm run media:brand`           | redraw the home social images and the icons                                                        |
+| `npm run media:brand`           | redraw the home social images, the icons and `favicon.ico`                                         |
 | `npm run media:video -- <file>` | re-encode one video for the web, in place                                                          |
 
 ## Docs

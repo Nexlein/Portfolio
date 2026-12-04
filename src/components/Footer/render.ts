@@ -13,6 +13,7 @@ export function renderFooter(lang: Lang): string {
     <a href="${OWNER.github}">GitHub</a>
     <a href="${OWNER.linkedin}">LinkedIn</a>
     <a href="${localizedPath('/cv.html', lang)}">CV</a>
+    <a href="${localizedPath('/legal.html', lang)}">${t('legal')}</a>
     <a class="footer-source" href="${OWNER.source}">${t('source')} <span aria-hidden="true">›</span></a>
   </nav>
 </footer>`;

@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures';
 import { fill } from '../src/core/lang';
+import { THEME_COLORS } from '../src/components/Nav/themes';
 import { en } from '../src/i18n/en';
 import { fr } from '../src/i18n/fr';
 
@@ -11,6 +12,26 @@ test.describe('theme', () => {
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
         await page.reload();
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
+    });
+
+    test('the browser bar follows the chosen theme, even a stored one, and the system scheme before a choice', async ({
+        page
+    }) => {
+        const bar = () =>
+            page
+                .locator('meta[name="theme-color"]')
+                .evaluateAll((metas) => metas.map((m) => m.getAttribute('content')));
+        await page.goto('/');
+        expect(await bar()).toEqual([THEME_COLORS.midnight, THEME_COLORS.daylight]); // no choice: keyed on the scheme
+        await page.locator('.nav-theme-btn').click();
+        await page.locator('[data-theme-id="daylight"]').click();
+        expect(await bar()).toEqual(Array(2).fill(THEME_COLORS.daylight));
+        await page.locator('.nav-theme-btn').click();
+        await page.locator('[data-theme-id="midnight"]').click();
+        expect(await bar()).toEqual(Array(2).fill(THEME_COLORS.midnight));
+        await page.evaluate(() => localStorage.setItem('theme', 'daylight'));
+        await page.reload();
+        expect(await bar()).toEqual(Array(2).fill(THEME_COLORS.daylight));
     });
 
     test('a page the back button restores follows a theme picked since', async ({ page }) => {

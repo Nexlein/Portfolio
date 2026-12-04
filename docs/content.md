@@ -4,19 +4,20 @@ Facts live once, in `src/data/`, with English and French side by side (`{ en, fr
 
 ## What lives where
 
-| Content                                                       | Where                                  | Shows on                                                   |
-| ------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
-| Jobs                                                          | `EXPERIENCES` in `src/data/profile.ts` | CV, CV PDF, story under the path chart                     |
-| Education                                                     | `EDUCATION`                            | CV, home                                                   |
-| Path chart milestones                                         | `CHECKPOINTS`                          | path chart and its story                                   |
-| What is happening now, availability                           | `NOW`                                  | home, project map, social images                           |
-| City                                                          | `LOCATION`                             | CV                                                         |
-| CV skills                                                     | `SKILLS`                               | CV, JSON-LD                                                |
-| Projects the CV lists                                         | `CV_PROJECTS`                          | CV                                                         |
-| Projects                                                      | `PROJECTS` in `src/data/projects.ts`   | map, list, charts, counts, project pages, sitemap, JSON-LD |
-| How tags become skills                                        | `src/data/skills.ts`                   | map similarity, chart counts, "Shares..." on project pages |
-| Interface words (nav, headings, buttons)                      | `src/i18n/{en,fr}.ts`                  | every page                                                 |
-| Site URL; owner name, email, links, city and school (`OWNER`) | `src/core/site.ts`                     | every page, social images, JSON-LD                         |
+| Content                                                       | Where                                                                      | Shows on                                                   |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Jobs                                                          | `EXPERIENCES` in `src/data/profile.ts`                                     | CV, CV PDF, story under the path chart                     |
+| Education                                                     | `EDUCATION`                                                                | CV, home                                                   |
+| Path chart milestones                                         | `CHECKPOINTS`                                                              | path chart and its story                                   |
+| What is happening now, availability                           | `NOW`                                                                      | home, project map, social images                           |
+| City                                                          | `LOCATION`                                                                 | CV                                                         |
+| CV skills                                                     | `SKILLS`                                                                   | CV, JSON-LD                                                |
+| Projects the CV lists                                         | `CV_PROJECTS`                                                              | CV                                                         |
+| Projects                                                      | `PROJECTS` in `src/data/projects.ts`                                       | map, list, charts, counts, project pages, sitemap, JSON-LD |
+| How tags become skills                                        | `src/data/skills.ts`                                                       | map similarity, chart counts, "Shares..." on project pages |
+| Interface words (nav, headings, buttons)                      | `src/i18n/{en,fr}.ts`                                                      | every page                                                 |
+| Legal notice and privacy text                                 | `legal` in `src/i18n/{en,fr}.ts`; its links in `src/pages/legal/blocks.ts` | legal page ([below](#legal-notice-and-privacy))            |
+| Site URL; owner name, email, links, city and school (`OWNER`) | `src/core/site.ts`                                                         | every page, social images, JSON-LD                         |
 
 ## Rules
 
@@ -59,6 +60,13 @@ Its page, map node, list entry, counts, sitemap entry and JSON-LD follow. Then `
 - `src/data/projects.test.ts` checks ids, exactly 3 `featured`, the school-year date, a real past month, media files and formats, description lengths, both languages, the GitHub link, and the domain's name and map button.
 - `src/components/NeuralMap/graph.test.ts` fails if the map cannot place the new card without overlap. A valid project can trigger it, depending on its category and period. That is a layout limit: adjust `ORBIT` (rings per period), `CARD` (spacing) or `MAP_MAX` (cards shown) in `src/components/NeuralMap/graph.ts`, then rerun the test.
 
+### Legal notice and privacy
+
+The owner approved the text of `/legal.html` word for word: change it only with his sign-off, in both languages. Its structure (headings, list, the measurement switch) is in `legal.html`; the email comes from `OWNER`.
+
+- A change of host, or of what the analytics record or where, makes it wrong: update the hosting address, the measurement paragraph and its list (processor, Data Privacy Framework, retention) in the same change.
+- What it relies on: [LCEN art. 1-1](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614), [CNIL on audience measurement](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience) and [its cookie FAQ](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/FAQ) (objection under legitimate interest), [GDPR art. 13](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3#Article13), Vercel's [terms](https://vercel.com/legal/terms), [analytics privacy](https://vercel.com/docs/analytics/privacy-policy) and [DPF certification](https://vercel.com/kb/guide/is-vercel-certified-under-dpf).
+
 ### Add a job or a milestone
 
 1. A job: append it to `EXPERIENCES`. It shows on the CV and the CV PDF.
@@ -70,7 +78,7 @@ The path chart's ranges are `RANGES` in `src/components/Charts/data.ts`. Steps a
 ### Update the profile or the CV
 
 1. Edit `src/data/profile.ts`; city, school, email and links are `OWNER` in `src/core/site.ts`; interface words are in the dictionaries.
-2. `npm run media:brand` if availability, city, school or role changed: it redraws `public/og-image.png`, `og-image-fr.png`, `favicon.png` and `apple-touch-icon.png` from `NOW`, `OWNER`, `SITE` and the dictionaries. These files are committed outputs, not rebuilt on deploy.
+2. `npm run media:brand` if availability, city, school or role changed: it redraws `public/og-image.png`, `og-image-fr.png`, the icons (`favicon.png`, `icon-48.png`, `apple-touch-icon.png`, `icon-192.png`) and `favicon.ico` (the 32 and 48 PNGs in one file) from `NOW`, `OWNER`, `SITE` and the dictionaries. These files are committed outputs, not rebuilt on deploy.
 3. `npm run build`, then `npm run cv:pdf`: it fails if the CV no longer fits on one A4 page.
 
 ### Retire or rename a project

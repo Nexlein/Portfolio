@@ -1,5 +1,6 @@
 // Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).
 import type { HtmlTagDescriptor, Plugin } from 'vite';
+import { THEME_COLORS } from '../src/components/Nav/themes.ts';
 
 /**
  * Runs in <head> before first paint, on every page:
@@ -39,20 +40,33 @@ export const HEAD_SCRIPT = `(function () {
 /** Inject the <head> tags every page needs, so they live in one place. */
 export function sharedHead(): Plugin {
     const tags: HtmlTagDescriptor[] = [
+        // /favicon.ico is what browsers ask for by default; Google wants a multiple of 48, Android 192
+        { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32 48x48' }, injectTo: 'head' },
         {
             tag: 'link',
             attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon.png' },
             injectTo: 'head'
         },
-        // Browser chrome follows the system scheme, like the theme the head script picks on a first visit
+        {
+            tag: 'link',
+            attrs: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/icon-48.png' },
+            injectTo: 'head'
+        },
+        {
+            tag: 'link',
+            attrs: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
+            injectTo: 'head'
+        },
+        // Browser chrome follows the system scheme, like the theme the head script picks on a first visit; the nav
+        // repaints it once the visitor chooses a theme (paintBar)
         {
             tag: 'meta',
-            attrs: { name: 'theme-color', content: '#0a0e14', media: '(prefers-color-scheme: dark)' },
+            attrs: { name: 'theme-color', content: THEME_COLORS.midnight, media: '(prefers-color-scheme: dark)' },
             injectTo: 'head'
         },
         {
             tag: 'meta',
-            attrs: { name: 'theme-color', content: '#fafaf9', media: '(prefers-color-scheme: light)' },
+            attrs: { name: 'theme-color', content: THEME_COLORS.daylight, media: '(prefers-color-scheme: light)' },
             injectTo: 'head'
         },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }, injectTo: 'head' },
