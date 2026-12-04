@@ -62,11 +62,12 @@ describe('HTML pages', () => {
 });
 
 describe('old host', () => {
-    it('nexlein.vercel.app moves for good to SITE, path kept, before any other redirect runs', () => {
+    // `/:path*` misses `/` and `/fr/` (a path that ends in a slash) on Vercel: the regex group takes every path
+    it('nexlein.vercel.app moves for good to SITE, every path kept, before any other redirect runs', () => {
         expect(vercel.redirects[0]).toEqual({
-            source: '/:path*',
+            source: '/:path(.*)',
             has: [{ type: 'host', value: 'nexlein\\.vercel\\.app' }],
-            destination: `${SITE}/:path*`,
+            destination: `${SITE}/:path`,
             permanent: true
         });
     });
