@@ -82,6 +82,7 @@ test.describe('on a 375px touch screen', () => {
 
     // Each group: its targets side by side, scrolled into the middle of the screen together
     const groups = [
+        ['/', '.avail'],
         ['/', '.path-range button'],
         ['/', '.exp-nav button'],
         ['/', '.numbers-nav button'],
