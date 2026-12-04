@@ -2,6 +2,12 @@
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "redirects": [
         {
+            "source": "/:path*",
+            "has": [{ "type": "host", "value": "nexlein\\.vercel\\.app" }],
+            "destination": "https://nexlein.dev/:path*",
+            "permanent": true
+        },
+        {
             "source": "/fr",
             "destination": "/fr/",
             "permanent": true

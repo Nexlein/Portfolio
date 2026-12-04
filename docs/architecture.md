@@ -51,6 +51,7 @@ Redirects (`vercel.json`):
 
 | From                                                                         | To                            | Kind      |
 | ---------------------------------------------------------------------------- | ----------------------------- | --------- |
+| any path on `nexlein.vercel.app` (first rule, so it wins)                    | the same path on `SITE`       | permanent |
 | `/cv.pdf`, `/fr/cv.pdf`                                                      | the `cv` GitHub release files | temporary |
 | `/fr`                                                                        | `/fr/`, the canonical URL     | permanent |
 | `/availability.html`, `/fr/availability.html`                                | `/#contact`, `/fr/#contact`   | permanent |

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import vercel from '../../vercel.json';
 import { HEAD_SCRIPT } from '../../vite-plugins/shared-head';
+import { SITE } from '../core/site';
 import { PROJECTS } from '../data/projects';
 
 const siteHeaders = Object.fromEntries(
@@ -57,6 +58,17 @@ describe('HTML pages', () => {
         expect(html).not.toMatch(/\sstyle="/);
         expect(html).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>/);
         expect(html).not.toMatch(/\son[a-z]+="/); // inline event handlers
+    });
+});
+
+describe('old host', () => {
+    it('nexlein.vercel.app moves for good to SITE, path kept, before any other redirect runs', () => {
+        expect(vercel.redirects[0]).toEqual({
+            source: '/:path*',
+            has: [{ type: 'host', value: 'nexlein\\.vercel\\.app' }],
+            destination: `${SITE}/:path*`,
+            permanent: true
+        });
     });
 });
 
