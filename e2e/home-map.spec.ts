@@ -73,6 +73,26 @@ async function lowestTextContrast(page: Page): Promise<number> {
 /** The map has finished drawing itself in. */
 const mapDrawn = (page: Page) => expect(page.locator('.nm.booted:not(.booting)')).toHaveCount(1, { timeout: 10_000 });
 
+/**
+ * Scroll toward the map a little every frame, then back and forth on it, until it boots (600 frames at most): its
+ * frames are held all along. Moving on past it would lose a slow machine, where the first drawing (which the boot waits
+ * for) can end once the map is gone off the top. Returns how many cards and neurons of the booted map have no place.
+ */
+async function scrollOntoMap(page: Page): Promise<number> {
+    return page.evaluate(async () => {
+        const host = document.querySelector('.map-host')!;
+        for (let i = 0; i < 600 && !document.querySelector('.nm.booted'); i++) {
+            const top = host.getBoundingClientRect().top;
+            scrollBy(0, top > 10 ? Math.min(60, top) : i % 2 ? 4 : -4);
+            await new Promise(requestAnimationFrame);
+        }
+        return [
+            ...document.querySelectorAll<HTMLElement>('.nm.booted .nm-card'),
+            ...document.querySelectorAll<SVGElement>('.nm.booted .nm-neuron')
+        ].filter((el) => !el.style.translate && !el.getAttribute('cx')).length;
+    });
+}
+
 test.describe('project map', () => {
     test.beforeEach(({ isMobile }) => test.skip(isMobile, 'phones get the list'));
 
@@ -278,20 +298,40 @@ test.describe('project map', () => {
 
     test('the map boots in with everything in place while the page is still scrolling', async ({ page }) => {
         await page.goto('/');
-        // Scroll on toward the map, a little every frame, until it boots: its frames are held all along
-        const unplaced = await page.evaluate(async () => {
-            const host = document.querySelector('.map-host')!;
-            for (let i = 0; i < 600 && !document.querySelector('.nm.booted'); i++) {
-                scrollBy(0, Math.min(60, Math.max(10, host.getBoundingClientRect().top)));
-                await new Promise(requestAnimationFrame);
-            }
-            return [
-                ...document.querySelectorAll<HTMLElement>('.nm.booted .nm-card'),
-                ...document.querySelectorAll<SVGElement>('.nm.booted .nm-neuron')
-            ].filter((el) => !el.style.translate && !el.getAttribute('cx')).length;
-        });
+        expect(await scrollOntoMap(page)).toBe(0);
         await expect(page.locator('.nm.booted')).toHaveCount(1);
-        expect(unplaced).toBe(0);
+    });
+
+    test('the map boots even when the browser misses its observer crossing the last threshold', async ({ page }) => {
+        // What Chromium did on a slow machine: the map's observer reported it coming into view, then stayed silent once
+        // most of it was there, so its cards stayed hidden on screen
+        await page.addInitScript(() => {
+            const Native = IntersectionObserver;
+            const lossy = { dropped: 0 };
+            Object.assign(window, { lossy });
+            class Lossy extends Native {
+                constructor(fire: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+                    const map = Array.isArray(options?.threshold) && options.threshold.includes(0.35);
+                    let first = true;
+                    super((entries, observer) => {
+                        const late = map && !first && entries.some((e) => e.intersectionRatio >= 0.35);
+                        first = false;
+                        if (late) lossy.dropped++;
+                        else fire(entries, observer);
+                    }, options);
+                }
+            }
+            Object.assign(window, { IntersectionObserver: Lossy });
+        });
+        await page.goto('/');
+        // The first drawing is done before the map comes near, so its observer starts with the map out of view
+        await expect(page.locator('.nm .nm-neuron').first()).toBeAttached({ timeout: 10_000 });
+        await page.waitForTimeout(500);
+        expect(await scrollOntoMap(page)).toBe(0);
+        await expect(page.locator('.nm.booted')).toHaveCount(1);
+        expect(
+            await page.evaluate(() => (window as unknown as { lossy: { dropped: number } }).lossy.dropped)
+        ).toBeGreaterThan(0);
     });
 
     test('a short window still draws the map', async ({ page }) => {

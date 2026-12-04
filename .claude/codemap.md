@@ -111,7 +111,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (727) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (737) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
