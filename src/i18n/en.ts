@@ -267,7 +267,7 @@ export const en = {
         },
         data: {
             title: 'Other data',
-            text: 'The site has no form and collects nothing else. The theme and language you choose stay in your browser and are sent nowhere.'
+            text: 'The site has no form and collects nothing else. Your choices (theme, language, the animation pause, the map or list view, and your objection to the audience measurement) stay in your browser and are sent nowhere.'
         },
         content: {
             title: 'Content',

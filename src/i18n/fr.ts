@@ -272,7 +272,7 @@ export const fr = {
         },
         data: {
             title: 'Autres données',
-            text: "Le site n'a pas de formulaire et ne collecte rien d'autre. Le thème et la langue que vous choisissez restent dans votre navigateur et ne sont envoyés nulle part."
+            text: "Le site n'a pas de formulaire et ne collecte rien d'autre. Vos choix (thème, langue, pause des animations, vue en carte ou en liste, et votre opposition à la mesure d'audience) restent dans votre navigateur et ne sont envoyés nulle part."
         },
         content: {
             title: 'Contenus',
