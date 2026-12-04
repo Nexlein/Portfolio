@@ -1,6 +1,7 @@
 /**
- * In-page links glide to their section instead of jumping (about 0.7 s, eased). With reduced motion they jump,
- * as the browser would. The address bar still gets the #hash, and the section takes focus for keyboard users.
+ * In-page links glide to their section instead of jumping (about 0.7 s, eased). With reduced motion they jump
+ * there at once. Either way the address bar gets the #hash in place of the current entry (Back leaves the page, it
+ * does not step through sections), and the section takes focus for keyboard and screen reader users.
  */
 import { prefersReducedMotion } from './motion';
 
@@ -15,12 +16,23 @@ export function ease(t: number): number {
     return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
+/** The section takes the focus where it lies: the next Tab, and a screen reader, go on from there. */
+function land(target: HTMLElement): void {
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+}
+
 function glideTo(target: HTMLElement): void {
     const margin = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const from = scrollY;
     const to = Math.max(0, target.getBoundingClientRect().top + scrollY - margin);
     const start = performance.now();
     stopGlide?.();
+    if (prefersReducedMotion()) {
+        scrollTo(0, to);
+        land(target);
+        return;
+    }
     // The visitor takes over: a wheel, a touch or a key ends the glide where it is (it would fight them otherwise)
     let cancelled = false;
     const cancel = () => {
@@ -37,8 +49,7 @@ function glideTo(target: HTMLElement): void {
         if (t < 1) requestAnimationFrame(step);
         else {
             cancel(); // done: the same clean-up as a takeover
-            target.tabIndex = -1;
-            target.focus({ preventScroll: true });
+            land(target);
         }
     };
     requestAnimationFrame(step);
@@ -50,7 +61,7 @@ export function initGlide(root: ParentNode = document): void {
         const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
         const id = link?.getAttribute('href')?.slice(1);
         const target = id ? document.getElementById(id) : null;
-        if (!link || !target || e.defaultPrevented || prefersReducedMotion()) return;
+        if (!link || !target || e.defaultPrevented) return;
         e.preventDefault();
         history.replaceState(null, '', `#${id}`);
         glideTo(target);

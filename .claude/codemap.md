@@ -268,7 +268,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **boot.ts** (14) — Start a page's scripts in turn.
   - exports: boot
   - ← pages/home/home, pages/legal/legal, pages/project/project
-- **glide.ts** (58) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
+- **glide.ts** (69) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
   - exports: ease, initGlide
   - → ui/motion
   - ← pages/home/home

@@ -172,6 +172,8 @@ What the pause stops: the hero simulation and its title rotation, the project ma
 
 Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
 
+In-page links on the home page glide to their section (`src/ui/glide.ts`), or jump there at once under reduced motion. Either way the hash replaces the current history entry and the section takes the focus.
+
 ## Recipes
 
 ### Add a page
