@@ -337,6 +337,34 @@ test.describe('section menu, at 768px and below', () => {
             await expect(sectionLinks(page).first()).toBeVisible();
             await expect(sectionLinks(page).first()).toBeInViewport();
         });
+
+        test('a row cut short fades at its end, and the last link reached by keyboard shows its whole ring', async ({
+            page
+        }) => {
+            await page.goto('/'); // at 375px the English row misses a few pixels: too few for a browser to scroll
+            const row = page.locator('#nav-sections');
+            const mask = () => row.evaluate((el) => getComputedStyle(el).maskImage);
+            const fades = await page.evaluate(() => CSS.supports('animation-timeline: scroll()'));
+            expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+            if (fades) await expect.poll(mask).toContain('gradient');
+            await sectionLinks(page).nth(1).focus();
+            await page.keyboard.press('Tab');
+            await expect(sectionLinks(page).last()).toBeFocused();
+            await expect.poll(mask).toBe('none');
+            const ring = await sectionLinks(page)
+                .last()
+                .evaluate((a) => {
+                    const box = a.parentElement!;
+                    const style = getComputedStyle(a);
+                    const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                    const inner = box.getBoundingClientRect().left + box.clientLeft;
+                    return { right: a.getBoundingClientRect().right + reach, edge: inner + box.clientWidth };
+                });
+            expect(ring.right).toBeLessThanOrEqual(ring.edge);
+            await page.setViewportSize({ width: 414, height: 700 }); // the row fits: nothing to fade
+            await page.locator('.nav-name').focus();
+            await expect.poll(mask).toBe('none');
+        });
     });
 });
 
