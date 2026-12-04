@@ -296,10 +296,13 @@ button {
     transform: scale(0.97);
 }
 
+/* The pressed option wears a ring that stands out 3:1 from the fills around it (WCAG 1.4.11), as the nav's do */
 .segmented button[aria-pressed='true'] {
     background: var(--surface);
     color: var(--ink);
-    box-shadow: 0 1px 3px rgb(0 0 0 / calc(var(--depth) * 50%));
+    box-shadow:
+        inset 0 0 0 1px var(--muted),
+        0 1px 3px rgb(0 0 0 / calc(var(--depth) * 50%));
 }
 
 @media (hover: hover) and (pointer: fine) {

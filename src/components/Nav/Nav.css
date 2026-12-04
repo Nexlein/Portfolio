@@ -80,9 +80,13 @@
     color: var(--muted);
 }
 
-.nav-lang a[aria-current] {
+/* What is selected wears a ring that stands out 3:1 from the bar and the fill (WCAG 1.4.11): a raised fill alone is
+   too faint. The checked theme and the section in the drop-down wear it too */
+.nav-lang a[aria-current],
+.nav-theme-menu button[aria-checked='true'] {
     background: var(--raised);
     color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--muted);
 }
 
 .nav-cv {
@@ -171,10 +175,6 @@ html:not(.js) .nav-themes {
     font-size: 13px;
     text-align: left;
     cursor: pointer;
-}
-
-.nav-theme-menu button[aria-checked='true'] {
-    background: var(--raised);
 }
 
 /* Pause (src/ui/motion.ts): two bars; while animations are paused (html.still, set before the first paint), a play

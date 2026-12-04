@@ -158,9 +158,10 @@ Rules for HTML and scripts:
 
 The bar is HTML from the build (`src/components/Nav/render.ts`); `Nav.ts` adds the behaviour, `Nav.css` the layout.
 
-| Piece        | How                                                                                                      |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| Current page | `aria-current="page"` on a nav or footer link to the page itself (`src/components/Footer/render.ts` too) |
+| Piece          | How                                                                                                                                                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current page   | `aria-current="page"` on a nav or footer link to the page itself (`src/components/Footer/render.ts` too)                                                                                                               |
+| Selected state | A 1px ring in `--muted` (5:1 or more on its fills, WCAG 1.4.11) on the current language, the checked theme, the section in view in the drop-down and the pressed option of a segmented control (`src/styles/base.css`) |
 
 ### Motion
 
