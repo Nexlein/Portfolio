@@ -108,27 +108,30 @@ test.describe('on a 375px touch screen', () => {
             expect(apart(targets)).toBe(true);
         });
 
-    test('the contact row keeps the page gutter, in both languages and at 320px', async ({ page }) => {
-        for (const width of [375, 320]) {
-            await page.setViewportSize({ width, height: 740 });
-            for (const path of ['/', '/fr/']) {
-                await page.goto(`${path}#contact`);
-                await settle(page);
-                const { gutter, left, right } = await page.evaluate(() => {
-                    const boxes = [...document.querySelectorAll('#contact .talk :is(p, .actions > *)')].map((el) =>
-                        el.getBoundingClientRect()
-                    );
-                    return {
-                        gutter: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')),
-                        left: Math.min(...boxes.map((b) => b.left)),
-                        right: Math.max(...boxes.map((b) => b.right))
-                    };
-                });
-                expect(left, `${path} at ${width}px`).toBeGreaterThanOrEqual(gutter - 0.5);
-                expect(right, `${path} at ${width}px`).toBeLessThanOrEqual(width - gutter + 0.5);
-            }
-        }
-    });
+    // A block per width rather than page.setViewportSize: in Firefox, with isMobile on, that call can hang
+    for (const width of [375, 320])
+        test.describe(() => {
+            test.use({ viewport: { width, height: 740 } });
+
+            test(`the contact row keeps the page gutter at ${width}px, in both languages`, async ({ page }) => {
+                for (const path of ['/', '/fr/']) {
+                    await page.goto(`${path}#contact`);
+                    await settle(page);
+                    const { gutter, left, right } = await page.evaluate(() => {
+                        const boxes = [...document.querySelectorAll('#contact .talk :is(p, .actions > *)')].map((el) =>
+                            el.getBoundingClientRect()
+                        );
+                        return {
+                            gutter: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')),
+                            left: Math.min(...boxes.map((b) => b.left)),
+                            right: Math.max(...boxes.map((b) => b.right))
+                        };
+                    });
+                    expect(left, path).toBeGreaterThanOrEqual(gutter - 0.5);
+                    expect(right, path).toBeLessThanOrEqual(width - gutter + 0.5);
+                }
+            });
+        });
 
     for (const [path, dict] of [
         ['/', en],
