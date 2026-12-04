@@ -1,3 +1,4 @@
+import { motionPaused, onStillChange, pauseMotion, storedPause } from '@/ui/motion';
 import { paintBar, THEMES, type Theme } from './themes';
 
 const stored = (key: string) => {
@@ -18,17 +19,35 @@ const store = (key: string, value: string) => {
 
 /**
  * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view,
- * the theme menu, and remembering a language picked by hand (it turns off the first-visit redirect).
+ * the theme menu, the pause button, and remembering a language picked by hand (it turns off the first-visit redirect).
  */
 export function initNav(): void {
     const nav = document.querySelector<HTMLElement>('#nav nav');
     if (!nav) return;
     initPill(nav);
     initThemes(nav);
+    initPause(nav);
     initProgress();
     nav.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
         a.addEventListener('click', () => store('lang', a.dataset.lang!))
     );
+}
+
+/**
+ * The pause button: holds every animation on the site still, on this page and the next ones (src/ui/motion.ts). Its
+ * name stays; aria-pressed tells whether the pause is on. The hero's own button switches the same pause.
+ */
+function initPause(nav: HTMLElement): void {
+    const button = nav.querySelector<HTMLButtonElement>('.nav-pause');
+    if (!button) return;
+    const sync = () => button.setAttribute('aria-pressed', String(motionPaused()));
+    button.addEventListener('click', () => pauseMotion(!motionPaused()));
+    onStillChange(sync);
+    // The back button can restore a page as it was left: it missed a pause switched on another page
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted && storedPause() !== motionPaused()) pauseMotion(storedPause());
+    });
+    sync();
 }
 
 /** A thin line under the bar: how far down the page the visitor is. */

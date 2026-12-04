@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HEAD_SCRIPT, sharedHead } from '../../vite-plugins/shared-head';
+import { PAUSE_KEY } from '../ui/motion';
 
 /** Run the inline head script as a page would, with a made-up address, and report where it sent the visitor. */
 function run({
@@ -42,6 +43,7 @@ function visitor(stored: Record<string, string> | null, light = false) {
 }
 
 const theme = () => document.documentElement.getAttribute('data-theme');
+const still = () => document.documentElement.classList.contains('still');
 
 describe('the head script on every page', () => {
     beforeEach(() => vi.stubGlobal('navigator', { language: 'en-US' }));
@@ -66,6 +68,18 @@ describe('the head script on every page', () => {
         visitor(null, true);
         expect(() => run({ path: '/' })).not.toThrow();
         expect(theme()).toBe('daylight');
+        expect(still()).toBe(false);
+    });
+
+    it('marks html.still before the first paint when the visitor paused animations, and only then', () => {
+        document.documentElement.classList.remove('still');
+        visitor({});
+        run({ path: '/' });
+        expect(still()).toBe(false);
+        visitor({ [PAUSE_KEY]: '1' });
+        run({ path: '/' });
+        expect(still()).toBe(true);
+        document.documentElement.classList.remove('still');
     });
 
     it('sends a first visit from a French browser to the same address in French', () => {

@@ -5,7 +5,7 @@
 import { fill } from '@/core/lang';
 import { f1 } from '@/core/text';
 import { monthLabel, nearestMonth } from '@/core/time';
-import { prefersReducedMotion as reduced, reflow } from '@/ui/motion';
+import { holdStill, onStillChange, reflow } from '@/ui/motion';
 import { countUp } from '@/ui/reveal';
 import { trackScale } from '@/ui/svg-scale';
 import { PATH, pathSamples, schoolYear, valueAt, yDomain, type PathData } from './series';
@@ -239,8 +239,9 @@ const STEP_MS = 6500;
 
 /**
  * Something that turns by itself (the path story, the numbers deck): `step` runs every STEP_MS while `host` is at
- * least `threshold` on screen and untouched. A mouse on a `hold` part, the keyboard inside `host`, a hidden tab and
- * reduced motion all pause it. `host` carries the class `playing` while it runs (the fill line is animated from it).
+ * least `threshold` on screen and untouched. A mouse on a `hold` part, the keyboard inside `host`, a hidden tab, the
+ * visitor's pause and reduced motion all pause it (the last two at once, even mid-step). `host` carries the class
+ * `playing` while it runs (the fill line is animated from it).
  * `arm(true)` starts a fresh step (call it when one begins); `arm()` only reacts to a change in what pauses it, so
  * calls that change nothing (alt-tab, focus moving inside, the pointer moving about) leave the timer running.
  */
@@ -261,7 +262,7 @@ function autoplay(o: {
         hover = false, // the pointer is on a part that pauses it
         focus = false; // the keyboard is on one
     const arm = (restart = false) => {
-        const run = visible && !hover && !focus && !document.hidden && !reduced();
+        const run = visible && !hover && !focus && !document.hidden && !holdStill();
         if (run && !restart && host.classList.contains('playing')) return;
         clearTimeout(timer);
         host.classList.remove('playing');
@@ -289,6 +290,7 @@ function autoplay(o: {
         arm();
     });
     document.addEventListener('visibilitychange', () => arm());
+    onStillChange(() => arm());
     new IntersectionObserver(
         ([e]) => {
             if (!e) return;
@@ -304,7 +306,8 @@ function autoplay(o: {
  * The story under the path chart: one checkpoint is selected at a time, lit on the chart and told in the panel
  * below. It moves on by itself while it is on screen and untouched; a mouse over a checkpoint selects it for as
  * long as it stays there, and leaving resumes from that point with a full step. Taps, the arrows and the range buttons work too
- * (marks come and go with the range, so they are looked up each time). Never moves on its own with reduced motion.
+ * (marks come and go with the range, so they are looked up each time). Never moves on its own while paused or with
+ * reduced motion.
  */
 export function initPathStory(): void {
     const section = document.getElementById('path');
@@ -371,8 +374,8 @@ export function initPathStory(): void {
 
 /**
  * The numbers as a deck: one chart in front, two peeking behind. Arrows, the index on the left and a click on
- * the deck bring another one forward; it also turns by itself while it is on screen and untouched (never with
- * reduced motion). Without JS the cards stay a plain grid.
+ * the deck bring another one forward; it also turns by itself while it is on screen and untouched (never while paused
+ * or with reduced motion). Without JS the cards stay a plain grid.
  */
 export function initNumbers(): void {
     const root = document.querySelector<HTMLElement>('.numbers');
