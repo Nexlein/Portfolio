@@ -41,7 +41,7 @@ const runningCssAnimations = (page: Page) =>
 
 test.describe('pause animations', () => {
     test('a nav button on every page, named the same in each language, pressed while paused', async ({ page }) => {
-        for (const path of ['/', '/cv.html', `/projects/${video.id}.html`, '/404.html']) {
+        for (const path of ['/', '/cv.html', `/projects/${video.id}.html`, '/legal.html', '/404.html']) {
             await page.goto(path);
             await expect(navPause(page), path).toBeVisible();
             await expect(navPause(page), path).toHaveAccessibleName(en.site.nav.pause);
