@@ -110,7 +110,7 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 | `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print, in-page links (same history and focus without motion)                             |
 | `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize, steady title, quiet hint, dots in forced colours, contrast over the field                             |
 | `e2e/home-map.spec.ts`    | project map (desktop), phone list and its domain filter                                                                                            |
-| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards                                                                                                         |
+| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards, labels in forced colours                                                                               |
 | `e2e/home-nav.spec.ts`    | themes and the browser bar colour, language switch, first French visit                                                                             |
 | `e2e/project.spec.ts`     | project page: first paint, video focus, gallery (swipe, phones, contrast, no JS), title fit, touch targets, links                                  |
 | `e2e/not-found.spec.ts`   | English and French 404                                                                                                                             |

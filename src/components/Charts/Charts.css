@@ -911,3 +911,39 @@
     fill: var(--ink);
     font-weight: 500;
 }
+
+/* Forced colours (Windows contrast themes) leave SVG paint as authored, and the theme's greys fade into the system's
+   background: the charts' words take the system's text colour, their halos its background. The data and the faint
+   guide lines keep their own */
+@media (forced-colors: active) {
+    .path-svg text,
+    .chart-card text,
+    .heat text,
+    .path-svg .mark text,
+    .donut .big,
+    .columns .value,
+    .bars .name,
+    .heat text.n {
+        fill: CanvasText;
+    }
+
+    .path-svg .mark.on text {
+        fill: Highlight;
+    }
+
+    .path-svg .phase-label,
+    .path-svg .phase-label.odd {
+        stroke: Canvas;
+    }
+
+    .path-svg .mark-dot {
+        fill: Canvas;
+    }
+}
+
+/* The phone's month labels, drawn over the plot, have a halo too */
+@media (forced-colors: active) and (width <= 600px) {
+    .path-svg .labels .tick {
+        stroke: Canvas;
+    }
+}
