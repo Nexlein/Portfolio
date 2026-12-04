@@ -30,7 +30,9 @@ Facts live once, in `src/data/`, with English and French side by side (`{ en, fr
 - One spelling per skill across projects (`src/data/projects.test.ts`).
 - A `/` splits a tag into skills (`C/C++` is two), except the names in `WHOLE` (`CI/CD`). `ALIASES` maps other names (`RL`).
 - A CV skill label with `/` or `(` needs an entry in `SKILL_ENTITIES` (`src/core/structured-data.ts`), so search engines get real names.
-- Write plain spaces. The build adds the non-breaking ones to the text of every page (`typeset` in `src/core/text.ts`, run by `renderPage`): in French before `; : ! ? % »`, after `«` and inside numbers (`1 406`), and around `±` in every language. The strings scripts write at runtime get them too (`clientStrings`); attributes do not.
+- Write plain spaces and plain hyphens. The build adds the non-breaking spaces to the text of every page (`typeset` in `src/core/text.ts`, run by `renderPage`): in French before `; : ! ? % »`, after `«` and inside numbers (`1 406`); in every language around `±`, before a `·` separator, and inside a short date (`sept. 2026`, `9 October`). The strings scripts write at runtime get them too (`clientStrings`); attributes do not.
+- Hyphenated words that would strand a short part on a line (`e-mail`, `Écrivez-moi`, `5-week`), and the name with its double hyphen, never break: the same pass wraps them in `span.nowrap` (`keepsWhole`). The text itself is unchanged, so a copy and search engines read it as written. SVG text and runtime strings are left alone.
+- Titles balance their lines and paragraphs avoid a lone last word (`text-wrap-style` in `src/styles/base.css`). Two words that do not fit on one line still take a line each.
 
 ## Recipes
 

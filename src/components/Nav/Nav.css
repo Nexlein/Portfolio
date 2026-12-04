@@ -7,6 +7,8 @@
 }
 
 .nav {
+    --nav-gap: 28px;
+
     position: sticky;
     top: 0;
     z-index: 50;
@@ -22,17 +24,20 @@
 }
 
 .nav-name {
+    flex: none;
     padding-block: 2px;
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
+    transition: color 160ms ease;
 }
 
+/* Its gap (--nav-gap, set on .nav) is also where the controls' touch targets meet (base.css) */
 .nav nav {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: var(--nav-gap);
 }
 
 .nav-link {
@@ -43,6 +48,13 @@
 
 .nav-link[aria-current] {
     color: var(--ink);
+}
+
+/* The section links: a row in the bar, which narrow screens fold into a drop-down (see below) */
+.nav-sections {
+    display: flex;
+    align-items: center;
+    gap: inherit;
 }
 
 /* Soft pill under the hovered link, resting on the section in view */
@@ -78,11 +90,18 @@
     padding: 4px 10px;
     border-radius: 999px;
     color: var(--muted);
+    transition:
+        color 160ms ease,
+        background-color 160ms ease;
 }
 
-.nav-lang a[aria-current] {
+/* What is selected wears a ring that stands out 3:1 from the bar and the fill (WCAG 1.4.11): a raised fill alone is
+   too faint. The checked theme and the section in the drop-down wear it too */
+.nav-lang a[aria-current],
+.nav-theme-menu button[aria-checked='true'] {
     background: var(--raised);
     color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--muted);
 }
 
 .nav-cv {
@@ -91,7 +110,9 @@
     background: var(--ink);
     color: var(--bg);
     font-weight: 500;
-    transition: transform 160ms var(--ease-out);
+    transition:
+        transform 160ms var(--ease-out),
+        opacity 160ms ease;
 }
 
 /* Theme menu */
@@ -104,7 +125,8 @@ html:not(.js) .nav-themes {
     display: none;
 }
 
-/* The round buttons: the theme menu's and the pause */
+/* The round buttons: the section menu's, the theme menu's and the pause */
+.nav-menu-btn,
 .nav-theme-btn,
 .nav-pause {
     display: grid;
@@ -116,7 +138,38 @@ html:not(.js) .nav-themes {
     border-radius: 50%;
     background: transparent;
     cursor: pointer;
-    transition: transform 160ms var(--ease-out);
+    transition:
+        transform 160ms var(--ease-out),
+        background-color 160ms ease;
+}
+
+.nav-menu-btn[aria-expanded='true'],
+.nav-theme-btn[aria-expanded='true'] {
+    background: var(--raised);
+}
+
+/* Three lines, drawn with borders: forced colours keep borders and drop backgrounds */
+.nav-menu-btn {
+    color: var(--muted);
+}
+
+.nav-menu-icon {
+    position: relative;
+    width: 12px;
+    height: 10px;
+    border-block: 2px solid currentColor;
+}
+
+.nav-menu-icon::before {
+    content: '';
+    position: absolute;
+    inset: 2px 0 auto;
+    border-top: 2px solid currentColor;
+}
+
+/* Only the script opens the menu: without it the links stay in the bar (below) */
+html:not(.js) .nav-menu-btn {
+    display: none;
 }
 
 .swatch {
@@ -128,10 +181,20 @@ html:not(.js) .nav-themes {
     box-shadow: 0 0 0 1px var(--hair);
 }
 
-.nav-theme-menu {
+/* Forced colours drop the gradient and the shadow: a swatch shows colours, so it keeps its own, inside a line in the
+   system's text colour */
+@media (forced-colors: active) {
+    .swatch {
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+    }
+}
+
+/* Drop-downs under the bar: the theme menu, and the section links at 768px and below */
+.nav-theme-menu,
+.js .nav-sections {
     position: absolute;
     top: calc(100% + 10px);
-    right: 0;
     display: grid;
     gap: 2px;
     min-width: 170px;
@@ -151,13 +214,32 @@ html:not(.js) .nav-themes {
         visibility 0s 160ms;
 }
 
-.nav-themes.open .nav-theme-menu {
+/* The theme menu hangs from its button's right edge, the sections from their button's left edge */
+.nav-theme-menu {
+    right: 0;
+}
+
+.js .nav-sections {
+    left: 0;
+    transform-origin: top left;
+}
+
+.nav-themes.open .nav-theme-menu,
+.js .nav-sections.open {
     opacity: 1;
     visibility: visible;
     transform: none;
     transition:
         opacity 160ms ease-out,
         transform 160ms var(--ease-out);
+}
+
+/* Forced colours keep a background's transparency: the page would show through a drop-down */
+@media (forced-colors: active) {
+    .nav-theme-menu,
+    .js .nav-sections {
+        background: Canvas;
+    }
 }
 
 .nav-theme-menu button {
@@ -171,10 +253,6 @@ html:not(.js) .nav-themes {
     font-size: 13px;
     text-align: left;
     cursor: pointer;
-}
-
-.nav-theme-menu button[aria-checked='true'] {
-    background: var(--raised);
 }
 
 /* Pause (src/ui/motion.ts): two bars; while animations are paused (html.still, set before the first paint), a play
@@ -212,42 +290,141 @@ html:not(.js) .nav-pause {
     }
 }
 
+/* Hover, with a mouse: text steps up to ink (the name, already ink, steps back), pills and round buttons take the
+   raised fill the section links' sliding pill has, the CV fades a little like every filled button */
 @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover {
+    .nav-link:hover,
+    .nav-lang a:hover,
+    .nav-menu-btn:hover,
+    .nav-pause:hover {
         color: var(--ink);
     }
 
+    .nav-name:hover {
+        color: var(--muted);
+    }
+
+    .nav-lang a:not([aria-current]):hover,
+    .nav-menu-btn:hover,
+    .nav-theme-btn:hover,
+    .nav-pause:hover,
     .nav-theme-menu button:hover {
         background: var(--raised);
     }
 
-    .nav-pause:hover {
-        color: var(--ink);
+    .nav-cv:hover {
+        opacity: 0.88;
     }
 }
 
-/* Phones: sections go (the page is one scroll), language, theme and CV stay */
-@media (width <= 900px) {
-    .nav-link,
+/* Wide screens: the section links are part of the bar, the button that folds them is not needed */
+@media (width > 768px) {
+    .nav-menu-btn {
+        display: none;
+    }
+
+    .js .nav-sections {
+        display: contents;
+        visibility: visible;
+    }
+}
+
+/* Phones and tablets: the section links fold into the drop-down (Nav.ts); language, theme, pause and CV stay */
+@media (width <= 768px) {
+    .nav {
+        --nav-gap: 14px;
+    }
+
     .nav-pill {
         display: none;
     }
 
-    .nav nav {
-        gap: 14px;
+    .js .nav-sections .nav-link {
+        padding: 8px 10px;
+        border-radius: 9px;
+    }
+
+    .js .nav-sections .nav-link[aria-current] {
+        background: var(--raised);
+        box-shadow: inset 0 0 0 1px var(--muted);
+    }
+
+    /* Without JavaScript nothing opens the drop-down: the links stay in the bar, in a row that scrolls sideways if the
+       screen is too narrow for it (with room around for the focus rings, 2px + 3px, and the touch targets) */
+    html:not(.js) .nav nav {
+        min-width: 0;
+    }
+
+    html:not(.js) .nav-name {
+        margin-inline-end: var(--nav-gap);
+    }
+
+    html:not(.js) .nav-sections {
+        --edge: max(6px, var(--nav-gap) / 2);
+
+        min-width: 0;
+        margin: -12px calc(var(--edge) * -1);
+        padding: 12px var(--edge);
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-padding-inline: var(--edge);
+    }
+
+    /* Browsers do not scroll a focused link into view while most of it shows, so the last one, cut short, would keep a
+       clipped ring: with the keyboard on it, the row lines up on its end instead */
+    html:not(.js) .nav-sections:has(a:last-child:focus-visible) {
+        justify-content: flex-end;
+    }
+
+    /* A row cut short fades at the end that has more to show, so it reads as one that scrolls. The fade follows the
+       scroll; a row that fits has nothing to scroll, so the fade never applies. A link with the focus keeps its ring */
+    @supports (animation-timeline: scroll()) {
+        html:not(.js) .nav-sections {
+            animation: nav-row-edges linear both;
+            animation-timeline: scroll(self inline);
+        }
+
+        html:not(.js) .nav-sections:has(:focus-visible) {
+            animation: none;
+        }
     }
 }
 
-@media (width <= 480px) {
+/* The mask is 24px wider than the row: scrolled to the start its fade-in hangs off the left edge and its fade-out
+   covers the right one, scrolled to the end the other way round */
+@keyframes nav-row-edges {
+    from {
+        mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+        mask-position: -24px 0;
+        mask-size: calc(100% + 24px) 100%;
+    }
+
+    to {
+        mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+        mask-position: 0 0;
+        mask-size: calc(100% + 24px) 100%;
+    }
+}
+
+@media (width <= 520px) {
     .nav-last {
         display: none;
     }
 }
 
-/* The narrowest phones (down to 280px): closer together, so the name, language, theme, pause and CV keep one line */
-@media (width <= 340px) {
-    .nav nav {
-        gap: 8px;
+/* Small phones: the bar's margins shrink first, so the controls keep their room (and their 44px targets) down to
+   360px */
+@media (width < 375px) {
+    .nav {
+        padding-inline: 12px;
+    }
+}
+
+/* The narrowest phones (down to 280px): closer together, so the name, section menu, language, theme, pause and CV
+   keep one line */
+@media (width < 360px) {
+    .nav {
+        --nav-gap: 8px;
     }
 
     .nav-lang a {
@@ -256,6 +433,86 @@ html:not(.js) .nav-pause {
 
     .nav-cv {
         padding-inline: 10px;
+    }
+}
+
+@media (width <= 300px) {
+    .nav {
+        --nav-gap: 4px;
+    }
+
+    .nav-lang a {
+        padding-inline: 4px;
+    }
+}
+
+/* Touch: every control gets a target 44px tall and as wide as the room allows without reaching into a neighbour's,
+   half the gap on each side, without changing how it looks. From 360px wide that is 44px or more for each; narrower,
+   the row is full and the targets meet edge to edge */
+@media (pointer: coarse) {
+    .nav-name,
+    .nav-link,
+    .nav-lang a,
+    .nav-menu-btn,
+    .nav-theme-btn,
+    .nav-pause,
+    .nav-cv {
+        position: relative;
+    }
+
+    .nav-name::after,
+    .nav-link::after,
+    .nav-lang a::after,
+    .nav-menu-btn::after,
+    .nav-theme-btn::after,
+    .nav-pause::after,
+    .nav-cv::after {
+        content: '';
+        position: absolute;
+        inset: calc(50% - 22px) calc(var(--nav-gap) / -2);
+    }
+
+    /* The round buttons measure from inside their 1px border */
+    .nav-menu-btn::after,
+    .nav-theme-btn::after,
+    .nav-pause::after {
+        inset-inline: calc(var(--nav-gap) / -2 - 1px);
+    }
+
+    /* The ends reach into the page margin instead of towards their neighbour */
+    .nav-name::after {
+        inset-inline: -8px 0;
+    }
+
+    .nav-cv::after {
+        inset-inline-end: -8px;
+    }
+
+    /* The two languages share a pill: each reaches out over its own side only (the pill's padding and border, then
+       half the gap) */
+    .nav-lang a:first-child::after {
+        inset-inline: calc(var(--nav-gap) / -2 - 3px) 0;
+    }
+
+    .nav-lang a:last-child::after {
+        inset-inline: 0 calc(var(--nav-gap) / -2 - 3px);
+    }
+
+    /* In the drop-downs each row is its own target */
+    .nav-theme-menu button {
+        min-height: 44px;
+    }
+}
+
+@media (pointer: coarse) and (width <= 768px) {
+    .js .nav-sections .nav-link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .js .nav-sections .nav-link::after {
+        inset: 0;
     }
 }
 
@@ -294,7 +551,9 @@ html:not(.js) .nav-pause {
 @media (prefers-reduced-motion: reduce) {
     .nav-pill,
     .nav-theme-menu,
-    .nav-themes.open .nav-theme-menu {
+    .nav-themes.open .nav-theme-menu,
+    .js .nav-sections,
+    .js .nav-sections.open {
         transition: none;
     }
 

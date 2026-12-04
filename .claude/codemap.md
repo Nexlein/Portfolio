@@ -18,7 +18,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## e2e
 - **fixtures.ts** (34) — `page` that fails the test on any console error, uncaught exception or CSP violation, so every scenario also checks that nothing broke si...
   - exports: VideoOptions, test
-- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, project.spec.ts, visual.spec.ts
+- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, phone.spec.ts, project.spec.ts, visual.spec.ts
 
 ## scripts
 - **brand-images.ts** (100) — Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what LinkedIn and X expect) and the...
@@ -31,7 +31,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **visual.ts** (47) — Visual tests (e2e/visual.spec.ts) in Playwright's official Docker image, the one made for the installed @playwright/test: the same browse...
 
 ## src/components/Charts
-- **Charts.css** (872) — Path chart and the numbers deck.
+- **Charts.css** (949) — Path chart and the numbers deck.
   - ← index.html
 - **Charts.ts** (450) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
@@ -53,13 +53,13 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Footer
 - **Footer.css** (52) — Wrapped rows sit 16px apart: with 28px links, their 44px targets meet without overlapping
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **render.ts** (20) — Site footer, rendered at build time (data-render="footer").
+- **render.ts** (24) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
   - → core/translate, core/site
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (369) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (379) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
 - **Hero.ts** (145) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
@@ -94,20 +94,20 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (305) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
+- **Nav.css** (564) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **Nav.ts** (186) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
-  - exports: initNav
+- **Nav.ts** (260) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the section menu of narrow scre...
+  - exports: initNav, placeHash
   - → ui/motion, components/Nav/themes
   - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
-- **render.ts** (42) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
+- **render.ts** (47) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
   - exports: renderNav
   - → core/translate, components/Nav/themes
   - ← pages/content/render
 - **themes.ts** (23) — Themes offered in the nav picker.
   - exports: THEMES, Theme, THEME_COLORS, paintBar
   - ← components/Nav/Nav, components/Nav/render, vite-plugins/shared-head
-- tests: bar.test.ts, themes.test.ts
+- tests: Nav.dom.test.ts, bar.test.ts, themes.test.ts
 
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
@@ -151,8 +151,8 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource, projectBreadcrumbs
   - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
-- **text.ts** (62) — A text without its HTML tags.
-  - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
+- **text.ts** (114) — A text without its HTML tags.
+  - exports: stripTags, firstSentence, clampWords, typeset, keepsWhole, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
 - **time.ts** (27) — Dates as fractional years, the unit of the charts and of every month the pages print.
@@ -184,10 +184,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (276) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (277) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (281) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (282) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
@@ -204,7 +204,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: experience, skills, education, certifications, projectBlocks, contact, QR_CODE, qr
   - → data/profile, data/projects, core/site, core/translate
   - ← pages/content/render
-- **cv.css** (363) — CV: a sheet on the site's stage.
+- **cv.css** (381) — CV: a sheet on the site's stage.
   - ← cv.html
 - **cv.ts** (7) — CV page: the content is rendered at build time (src/pages/cv/blocks.ts); this adds the nav and the print button.
   - → core/analytics, components/Nav/Nav
@@ -218,9 +218,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: availability, featured, heroTitleRoom, workTitle, domainQuery, projectList, mapBlock, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
   - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/data, components/Charts/render, core/time, core/text, components/NeuralMap/graph, components/NeuralMap/render
   - ← pages/content/render
-- **home.css** (510) — Home sections that are not components of their own: selected work, the project list, experience, contact.
+- **home.css** (577) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
-- **home.ts** (276) — Home page.
+- **home.ts** (279) — Home page.
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap
   - ← index.html
 
@@ -259,17 +259,17 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (466) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (468) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **tokens.css** (85) — Design tokens.
+- **tokens.css** (101) — Design tokens.
   - ← styles/base.css
 
 ## src/ui
 - **boot.ts** (14) — Start a page's scripts in turn.
   - exports: boot
   - ← pages/home/home, pages/legal/legal, pages/project/project
-- **glide.ts** (58) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
+- **glide.ts** (69) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
   - exports: ease, initGlide
   - → ui/motion
   - ← pages/home/home

@@ -59,7 +59,7 @@ Redirects (`vercel.json`):
 ## Languages
 
 - The URL decides the language: English at the root, French under `/fr/`.
-- The EN/FR toggle opens the same page in the other language and stores the choice.
+- The EN/FR toggle opens the same page in the other language, at the same place, and stores the choice. The place is the section across the middle of the screen, else the address's `#hash` (`placeHash` in `src/components/Nav/Nav.ts`); both languages share their ids.
 - Each language gets its own `<html lang>`, title, description, Open Graph tags, canonical URL and `hreflang` alternates.
 
 The head script (`HEAD_SCRIPT` in `vite-plugins/shared-head.ts`) runs before first paint:
@@ -81,7 +81,7 @@ flowchart TD
     inside -- no --> go["Go to /fr/ + same path"]
 ```
 
-The same script applies the stored theme (else Daylight for a light system preference, else Midnight), adds `html.js`, and adds `html.still` when the visitor paused animations ([Motion](#motion)), so CSS loops never start.
+The same script applies the stored theme (else Daylight for a light system preference, else Midnight), adds `html.js`, and adds `html.still` when the visitor paused animations ([Motion](#motion)), so CSS loops never start. Without JavaScript no `data-theme` is set: `src/styles/tokens.css` repeats the Daylight values under `prefers-color-scheme: light` for that case (`themes.test.ts` checks they match).
 
 The browser bar colour (`theme-color`): two metas keyed on the system scheme, built from `THEME_COLORS` in `src/components/Nav/themes.ts`. Once the visitor has chosen a theme (stored at load, or picked in the nav), the nav script sets both metas to that theme's colour (`paintBar`). It is not in the head script, whose edits change the CSP hash.
 
@@ -134,7 +134,7 @@ Rules for HTML and scripts:
 
 - No inline `style="…"`, inline `<script>` or inline event handlers in templates (`src/pages/headers.test.ts`). Set styles from JS through the CSSOM.
 - The one inline script is the head script, allowed by its sha256 hash.
-- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, a gallery's arrows, dots and counter), and a gallery shows every picture. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
+- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, the section menu's button, a gallery's arrows, dots and counter): a gallery shows every picture and the nav its section links. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
 
 | Header or rule              | Vercel (production)    | `npm run preview` (port 4173)       | WebKit browser-test server (port 4174, CI)            |
 | --------------------------- | ---------------------- | ----------------------------------- | ----------------------------------------------------- |
@@ -153,6 +153,23 @@ Rules for HTML and scripts:
 - Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay; while animations are paused they stop, and play again once the pause is lifted.
 - Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
+- Touch targets: on a coarse pointer every control is at least 44px square, without overlapping its neighbour. A small one keeps its look and gets an invisible hit area (an `::after` set by `--hit`, next to the element's own styles); controls side by side grow instead (the hero's dots, the domain chips, the range buttons). `e2e/phone.spec.ts` checks them at 375px.
+
+### Nav
+
+The bar is HTML from the build (`src/components/Nav/render.ts`); `Nav.ts` adds the behaviour, `Nav.css` the layout.
+
+| Piece          | How                                                                                                                                                                                                                                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Section links  | In the bar above 768px. At 768px and below a button (`aria-expanded`, `aria-controls`) folds them into a drop-down: a disclosure, so Tab walks the links; Escape or a press outside closes it and returns the focus to the button, and a followed link closes it too                                                                           |
+| Without JS     | The section button, the pause and the theme menu hide (`html:not(.js)`); the section links stay in the bar, in a row that scrolls sideways when the screen is too narrow; a row cut short fades at the end that has more to show (a scroll-driven mask, where the browser has them) and lines up on its last link when the keyboard reaches it |
+| Theme menu     | `role="menu"` named by its button; the checked theme is its one Tab stop (roving `tabindex`), the arrows, Home and End move, Escape returns to the button                                                                                                                                                                                      |
+| Current page   | `aria-current="page"` on a nav or footer link to the page itself (`src/components/Footer/render.ts` too)                                                                                                                                                                                                                                       |
+| Selected state | A 1px ring in `--muted` (5:1 or more on its fills, WCAG 1.4.11) on the current language, the checked theme, the section in view in the drop-down and the pressed option of a segmented control (`src/styles/base.css`)                                                                                                                         |
+| Touch targets  | On a coarse pointer every control gets a `::after` 44px tall that reaches half the gap (`--nav-gap`) to each side, so neighbours meet without overlapping: 44px wide or more from 360px; narrower, the row is full and the targets meet edge to edge                                                                                           |
+| Narrow phones  | Below 375px the bar's margins shrink, below 360px and at 300px the gaps and the language pill, so the bar keeps one line down to 280px                                                                                                                                                                                                         |
+| Hover (mouse)  | Text steps to ink (the name, already ink, to muted), pills and round buttons take the raised fill, the CV fades a little like the other filled buttons                                                                                                                                                                                         |
+| Forced colours | The theme swatch keeps its colours inside a `CanvasText` line; drop-downs get an opaque `Canvas` background                                                                                                                                                                                                                                    |
 
 ### Motion
 
@@ -170,6 +187,8 @@ A pause button in the nav, on every page, holds still everything that moves by i
 What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts, the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
 
 Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
+
+In-page links on the home page glide to their section (`src/ui/glide.ts`), or jump there at once under reduced motion. Either way the hash replaces the current history entry and the section takes the focus.
 
 ## Recipes
 

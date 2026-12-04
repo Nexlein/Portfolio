@@ -3,6 +3,7 @@ import { test, expect } from './fixtures';
 import { MAP_MAX } from '../src/components/NeuralMap/graph';
 import { PROJECTS } from '../src/data/projects';
 import { firstSentence } from '../src/core/text';
+import { en } from '../src/i18n/en';
 
 /** `text` as a regular expression that matches it literally. */
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -123,6 +124,8 @@ test.describe('project map', () => {
         await expect(page.locator('.nm.booted')).toHaveCount(1);
         const label = await page.locator('#ask-label').textContent();
         await expect(page.locator('.query')).toHaveAccessibleName(label!); // the label went with its group
+        // The switch's label is hidden, so a screen reader reading the page never meets it alone; it still names it
+        await expect(page.locator('.work-view')).toHaveAccessibleName(en.home.work.viewLabel);
         const chip = page.locator('.query button').first();
         const domain = await chip.getAttribute('data-domain');
         await chip.click();
@@ -482,9 +485,9 @@ test.describe('project map', () => {
             const p = PROJECTS.find((q) => q.id === id)!;
             const skills = p.tags.slice(0, 4).join(' · ');
             await expect(cards.nth(i)).toHaveAccessibleName(p.title);
-            await expect(cards.nth(i)).toHaveAccessibleDescription(
-                new RegExp(`^${escaped(firstSentence(p.description.en))} .+ · ${escaped(skills)}$`)
-            );
+            // The dots sit after a no-break space (typeset)
+            const pattern = `^${escaped(firstSentence(p.description.en))} .+ · ${escaped(skills)}$`;
+            await expect(cards.nth(i)).toHaveAccessibleDescription(new RegExp(pattern.replaceAll(' · ', '\\s· ')));
         }
     });
 
@@ -692,9 +695,20 @@ test.describe('on phones', () => {
         await expect(page).toHaveURL(/\/projects\/.+\.html$/);
     });
 
-    test('the domain buttons are hidden, and so is their screen-reader label', async ({ page }) => {
+    test('the domain chips filter the list; there is no map to switch to', async ({ page }) => {
         await page.goto('/');
-        await expect(page.locator('.query')).toBeHidden();
-        await expect(page.locator('#ask-label')).toBeHidden();
+        await expect(page.locator('.work-view')).toBeHidden();
+        const listed = page.locator('.project-list li:visible a');
+        const chip = page.locator('.query button[data-domain="devops"]');
+        await chip.scrollIntoViewIfNeeded();
+        await chip.click();
+        await expect(chip).toHaveAttribute('aria-pressed', 'true');
+        const devops = PROJECTS.filter((p) => p.category === 'devops').length;
+        await expect(listed).toHaveCount(Math.min(devops, 6));
+        for (const domain of await listed.evaluateAll((links) => links.map((a) => (a as HTMLElement).dataset.domain)))
+            expect(domain).toBe('devops');
+        await chip.click(); // the same chip again: every domain
+        await expect(chip).toHaveAttribute('aria-pressed', 'false');
+        await expect(listed).toHaveCount(6);
     });
 });

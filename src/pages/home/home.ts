@@ -38,7 +38,8 @@ const savedView = () => {
 
 /**
  * The work section: a map (wide windows) or a list (phones, or by choice), a domain filter for both, and a list
- * that shows a few rows and then "Show more". Without JS every row is in the HTML and nothing is hidden.
+ * that shows a few rows and then "Show more". Without JS every row is in the HTML, nothing is hidden and the filter,
+ * which could not work, stays out of sight.
  */
 function initWork(): void {
     const section = document.querySelector<HTMLElement>('.work');
@@ -191,6 +192,8 @@ function initWork(): void {
 
     renderList();
     sync();
+    // The chips filter the list on every screen, and the map too where there is one; without JS they would do nothing
+    section.querySelector<HTMLElement>('.work-tools')!.hidden = false;
 }
 
 /** Copy the email address, and say so; if the clipboard is blocked, show the address instead. */

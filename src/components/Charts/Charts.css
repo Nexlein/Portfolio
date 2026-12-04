@@ -843,6 +843,47 @@
     }
 }
 
+/* Touch: the range buttons and the deck's arrows get a 44px hit area. Side by side, a range button reaches only
+   halfway into the 2px gap, where the next one's area starts, so it is made 42px wide instead */
+@media (pointer: coarse) {
+    .path-range button,
+    .numbers-nav button {
+        position: relative;
+    }
+
+    .path-range button::after,
+    .numbers-nav button::after {
+        content: '';
+        position: absolute;
+        inset: var(--hit);
+    }
+
+    .path-range button {
+        --hit: -8px -1px;
+
+        min-width: 42px;
+    }
+
+    /* 36px round, inset from inside its 1px border: a square of 44 */
+    .numbers-nav button {
+        --hit: -5px;
+    }
+}
+
+/* A phone has no room for four of them beside the total: the range takes its own row under it, the buttons sharing
+   its width */
+@media (width <= 600px) and (pointer: coarse) {
+    .path-range {
+        display: flex;
+        grid-area: 3 / 1 / auto / -1;
+        margin-top: 14px;
+    }
+
+    .path-range button {
+        flex: 1;
+    }
+}
+
 /* Heatmap: domains by period, the cell's opacity is its project count */
 .heat .cell {
     fill: var(--signal);
@@ -869,4 +910,40 @@
 .heat text.n {
     fill: var(--ink);
     font-weight: 500;
+}
+
+/* Forced colours (Windows contrast themes) leave SVG paint as authored, and the theme's greys fade into the system's
+   background: the charts' words take the system's text colour, their halos its background. The data and the faint
+   guide lines keep their own */
+@media (forced-colors: active) {
+    .path-svg text,
+    .chart-card text,
+    .heat text,
+    .path-svg .mark text,
+    .donut .big,
+    .columns .value,
+    .bars .name,
+    .heat text.n {
+        fill: CanvasText;
+    }
+
+    .path-svg .mark.on text {
+        fill: Highlight;
+    }
+
+    .path-svg .phase-label,
+    .path-svg .phase-label.odd {
+        stroke: Canvas;
+    }
+
+    .path-svg .mark-dot {
+        fill: Canvas;
+    }
+}
+
+/* The phone's month labels, drawn over the plot, have a halo too */
+@media (forced-colors: active) and (width <= 600px) {
+    .path-svg .labels .tick {
+        stroke: Canvas;
+    }
 }

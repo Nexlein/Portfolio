@@ -11,9 +11,9 @@ const used = new Set(
     Object.values(templates).flatMap((html) => [...html.matchAll(/data-render="([^"]+)"/g)].map((m) => m[1]))
 );
 
-function render(block: string, lang: (typeof LANGS)[number]) {
+function render(block: string, lang: (typeof LANGS)[number], path = '/') {
     document.body.innerHTML = `<div data-render="${block}"></div>`;
-    renderContent(document, lang);
+    renderContent(document, lang, path);
     return document.body.firstElementChild!;
 }
 
@@ -73,6 +73,39 @@ describe('content blocks', () => {
         it('links the footer to the legal notice in its language', () => {
             const link = render('footer', lang).querySelector(`a[href="${localizedPath('/legal.html', lang)}"]`);
             expect(link?.textContent).toBe(lookup(lang, 'site.footer.legal'));
+        });
+
+        it('marks the links to the page itself, in the nav and the footer, as the current page', () => {
+            const current = (block: string, path: string) =>
+                [...render(block, lang, path).querySelectorAll('[aria-current="page"]')].map((a) =>
+                    a.getAttribute('href')
+                );
+            const cv = localizedPath('/cv.html', lang);
+            const legal = localizedPath('/legal.html', lang);
+            expect(current('nav', '/cv.html')).toEqual([cv]);
+            expect(current('footer', '/cv.html')).toEqual([cv]);
+            expect(current('footer', '/legal.html')).toEqual([legal]);
+            for (const path of ['/', '/legal.html', '/projects/zappy.html']) expect(current('nav', path)).toEqual([]);
+            expect(current('footer', '/')).toEqual([]);
+        });
+
+        it('names the theme menu by its button, with no theme a Tab stop until the script knows the checked one', () => {
+            const nav = render('nav', lang);
+            const menu = nav.querySelector('[role="menu"]')!;
+            expect(nav.querySelector(`#${menu.getAttribute('aria-labelledby')}`)).toBe(
+                nav.querySelector('.nav-theme-btn')
+            );
+            for (const item of menu.querySelectorAll('[role="menuitemradio"]'))
+                expect(item.getAttribute('tabindex')).toBe('-1');
+        });
+
+        it('renders the section menu as a disclosure of the section links', () => {
+            const nav = render('nav', lang);
+            const button = nav.querySelector('.nav-menu-btn')!;
+            expect(button.getAttribute('aria-expanded')).toBe('false');
+            expect(button.getAttribute('aria-label')).toBe(lookup(lang, 'site.nav.sections'));
+            const panel = nav.querySelector(`#${button.getAttribute('aria-controls')}`)!;
+            expect([...panel.querySelectorAll('a')].map((a) => a.dataset.section)).toEqual(['work', 'path', 'contact']);
         });
 
         it('prints the QR code to the home page in the CV language', () => {

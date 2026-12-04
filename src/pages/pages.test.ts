@@ -55,6 +55,15 @@ describe.each(PAGES.map((p) => [p.path, p] as const))('%s', (_path, page) => {
             if (lang === 'fr') expect(text).not.toMatch(/ [;:!?%»]|« |\d \d{3}\b/);
         });
 
+        it('keeps words whole on screen only: the head and the JSON-LD read as written, the name included', () => {
+            expect(doc.head.querySelector('.nowrap')).toBeNull();
+            for (const block of doc.querySelectorAll('script[type="application/ld+json"]'))
+                expect(block.textContent).not.toMatch(/nowrap/);
+            // Spans, never invisible or look-alike characters: a copy and a search give the words as written
+            expect(doc.documentElement.innerHTML).not.toMatch(/[\u2011\u2060]/);
+            if (doc.body.textContent.includes('COMBE')) expect(doc.body.textContent).toContain(OWNER.name);
+        });
+
         it('has one h1', () => {
             expect(doc.querySelectorAll('h1')).toHaveLength(1);
         });
