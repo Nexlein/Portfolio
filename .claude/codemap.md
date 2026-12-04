@@ -52,7 +52,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Footer
 - **Footer.css** (52) — Wrapped rows sit 16px apart: with 28px links, their 44px targets meet without overlapping
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **render.ts** (20) — Site footer, rendered at build time (data-render="footer").
+- **render.ts** (24) — Site footer, rendered at build time (data-render="footer").
   - exports: renderFooter
   - → core/translate, core/site
   - ← pages/content/render
@@ -93,20 +93,20 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (305) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
+- **Nav.css** (564) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **Nav.ts** (186) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
-  - exports: initNav
+- **Nav.ts** (260) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the section menu of narrow scre...
+  - exports: initNav, placeHash
   - → ui/motion, components/Nav/themes
   - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
-- **render.ts** (42) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
+- **render.ts** (47) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
   - exports: renderNav
   - → core/translate, components/Nav/themes
   - ← pages/content/render
 - **themes.ts** (23) — Themes offered in the nav picker.
   - exports: THEMES, Theme, THEME_COLORS, paintBar
   - ← components/Nav/Nav, components/Nav/render, vite-plugins/shared-head
-- tests: bar.test.ts, themes.test.ts
+- tests: Nav.dom.test.ts, bar.test.ts, themes.test.ts
 
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
@@ -183,10 +183,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (276) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (277) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (281) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (282) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
@@ -258,10 +258,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (466) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (447) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **tokens.css** (85) — Design tokens.
+- **tokens.css** (101) — Design tokens.
   - ← styles/base.css
 
 ## src/ui

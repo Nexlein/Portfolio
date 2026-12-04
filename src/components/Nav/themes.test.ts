@@ -28,6 +28,15 @@ describe('themes', () => {
             expect(new Set(defined), `inputs of ${id}`).toEqual(new Set(inputs));
         }
     });
+
+    it('without JavaScript, a light system preference gets exactly the Daylight values', () => {
+        const block = (selector: string) =>
+            (tokens.split(selector)[1]?.match(/\{([^}]*)\}/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+        const fallback = tokens.match(/@media \(prefers-color-scheme: light\)\s*\{\s*:root:not\(\[data-theme\]\)/);
+        expect(fallback, 'tokens.css has no light fallback for pages without data-theme').not.toBeNull();
+        expect(block(':root:not([data-theme])')).toBe(block("[data-theme='daylight']"));
+        expect(block("[data-theme='daylight']")).toContain('--bg: #fafaf9');
+    });
 });
 
 describe('browser bar colour', () => {

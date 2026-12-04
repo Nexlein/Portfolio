@@ -44,6 +44,22 @@
     color-scheme: light;
 }
 
+/* Without JavaScript the head script never sets data-theme: a light system preference still gets Daylight, the same
+   values as its block above (themes.test.ts checks they match) */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        --bg: #fafaf9;
+        --surface: #fff;
+        --ink: #111827;
+        --signal: #4f46e5;
+        --cold: #64748b;
+        --third: #047857;
+        --depth: 0.06;
+
+        color-scheme: light;
+    }
+}
+
 /* Derived, identically for every theme, on every element that carries a theme */
 :root,
 [data-theme] {
