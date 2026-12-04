@@ -56,7 +56,7 @@ export const en = {
             work: 'See the work',
             contact: 'Contact me',
             switch: 'Show another simulation',
-            pause: 'Pause the animation',
+            pause: 'Pause animations',
             scroll: 'Scroll down',
             sims: {
                 valueIteration: {

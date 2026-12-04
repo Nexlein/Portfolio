@@ -32,7 +32,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/Charts
 - **Charts.css** (801) — Path chart and the numbers deck.
   - ← index.html
-- **Charts.ts** (336) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
+- **Charts.ts** (339) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
   - → core/lang, core/text, core/time, ui/motion, ui/reveal, ui/svg-scale, components/Charts/series
   - ← pages/home/home
@@ -58,11 +58,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (360) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (363) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
-- **Hero.ts** (147) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
+- **Hero.ts** (145) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
-  - → core/i18n, ui/motion, components/Hero/sims/index, components/Hero/sims/stage
+  - → core/i18n, ui/motion, components/Hero/sims/index
   - ← pages/home/home
 
 ## src/components/Hero/sims
@@ -82,10 +82,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Link, propagate, neural
   - → components/Hero/sims/stage
   - ← components/Hero/sims/index
-- **stage.ts** (192) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
-  - exports: pauseSims, Point, Stage, stage
+- **stage.ts** (174) — What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the hero's empty space, and a ...
+  - exports: Point, Stage, stage
   - → ui/motion
-  - ← components/Hero/Hero, components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/index, components/Hero/sims/neural, components/Hero/sims/value-iteration
+  - ← components/Hero/sims/descent, components/Hero/sims/flocking, components/Hero/sims/index, components/Hero/sims/neural, components/Hero/sims/value-iteration
 - **value-iteration.ts** (243) — Value iteration on a grid: every cell's arrow points along the best path to the reward (the cursor).
   - exports: valueIteration
   - → core/seeded, components/Hero/sims/stage
@@ -111,7 +111,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (726) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (727) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
@@ -146,18 +146,18 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **site.ts** (14) — Facts about the site and its owner, shared by the build (SEO, sitemap, structured data) and tests.
   - exports: SITE, OWNER
   - ← scripts/brand-images, components/Footer/render, core/structured-data, pages/cv/blocks, pages/home/blocks, pages/legal/blocks, vite-plugins/pages
-- **structured-data.ts** (107) — schema.org JSON-LD for search engines (rendered into each page at build time).
+- **structured-data.ts** (105) — schema.org JSON-LD for search engines (rendered into each page at build time).
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource, projectBreadcrumbs
-  - → data/profile, data/projects, core/site, core/time, core/translate
+  - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
 - **text.ts** (62) — A text without its HTML tags.
   - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
-- **time.ts** (30) — Dates as fractional years, the unit of the charts and of every month the pages print.
-  - exports: yearOf, thisMonth, isoMonth, nearestMonth, monthLabel, MONTHS, monthName
+- **time.ts** (27) — Dates as fractional years, the unit of the charts and of every month the pages print.
+  - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
   - → core/lang
-  - ← components/Charts/Charts, components/Charts/data, components/Charts/render, core/structured-data, pages/home/blocks, pages/project/render
+  - ← components/Charts/Charts, components/Charts/data, components/Charts/render, pages/home/blocks, pages/project/render
 - **translate.ts** (54) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
   - exports: lookup, scoped, domainName, clientStrings, translateTree
   - → i18n/en, i18n/fr, core/lang, core/text
@@ -276,8 +276,8 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Icons, domainIcon
   - → data/projects
   - ← components/NeuralMap/render, pages/home/blocks, pages/project/render
-- **motion.ts** (12) — True when the visitor asked for less motion: nothing moves by itself, and pictures are drawn once.
-  - exports: prefersReducedMotion, reflow
+- **motion.ts** (64) — Whether anything may move by itself: the visitor's pause (persisted, html.still) and their reduced-motion setting.
+  - exports: prefersReducedMotion, PAUSE_KEY, motionPaused, pauseMotion, storedPause, holdStill, onStillChange, reflow
   - ← components/Charts/Charts, components/Hero/Hero, components/Hero/sims/stage, components/NeuralMap/NeuralMap, pages/home/home, pages/project/gallery, ui/glide, ui/reveal, ui/video
 - **reveal.ts** (37) — Reveals: blocks marked .reveal fade and slide in, their count-ups run and charts draw in, once each comes into view.
   - exports: countUp, initReveals
@@ -286,16 +286,16 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **svg-scale.ts** (11) — SVG text scales with its drawing: a chart drawn 1080 wide and shown 300px wide has labels 3.6 times smaller.
   - exports: trackScale
   - ← components/Charts/Charts
-- **video.ts** (109) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
+- **video.ts** (116) — Project media on cards and pages: video type and poster, card-sized image copies, lazy playback.
   - exports: videoType, videoPoster, THUMB_WIDTHS, thumbOf, stillImage, still, stillAttrs, playVideosWhenVisible
   - → data/projects, ui/motion
   - ← scripts/media, components/NeuralMap/render, pages/home/blocks, pages/project/project, pages/project/render
-- tests: boot.test.ts, glide.test.ts, video.dom.test.ts, video.test.ts
+- tests: boot.test.ts, glide.test.ts, motion.dom.test.ts, video.dom.test.ts, video.test.ts
 
 ## vite-plugins
 - **pages.ts** (266) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
   - exports: PageSpec, PAGES, NOT_FOUND, outputFile, renderPage, sitemap, sitePages
   - → data/projects, core/site, core/text, core/structured-data, core/translate, core/lang, pages/content/render, pages/project/render
-- **shared-head.ts** (90) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).
+- **shared-head.ts** (92) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme, motion and language script).
   - exports: HEAD_SCRIPT, sharedHead
   - → components/Nav/themes

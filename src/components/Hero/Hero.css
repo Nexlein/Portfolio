@@ -303,7 +303,14 @@
     color: var(--muted);
     font-size: 26px;
     line-height: 1;
-    animation: bob 2.2s ease-in-out infinite;
+}
+
+/* It bobs only while motion is welcome: not with reduced motion, not while the visitor paused animations (html.still,
+   set before the first paint), so the loop never starts in either case */
+@media (prefers-reduced-motion: no-preference) {
+    :root:not(.still) .scroll-cue {
+        animation: bob 2.2s ease-in-out infinite;
+    }
 }
 
 @keyframes bob {
@@ -313,10 +320,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scroll-cue {
-        animation: none;
-    }
-
     /* Nothing moves, so nothing to pause; it comes back if the setting is turned off mid-visit */
     .hero-pause {
         display: none;

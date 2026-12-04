@@ -5,7 +5,8 @@
  * - Spreading activation: now and then a "thought" starts at a project and spreads to its neighbours, weaker at
  *   each step. Hovering a project, or asking for a domain, starts one too.
  * - The cursor is an input: nearby hidden neurons light up, attention lines reach the 3 nearest projects.
- * - Living motion: a slow breeze moves neighbours together, synapses act as soft springs, events push.
+ * - Living motion: a slow breeze moves neighbours together, synapses act as soft springs, events push. All of it,
+ *   and the thoughts, hold still while the visitor paused animations or asked for reduced motion.
  * - More than MAP_MAX projects: the map shows the first ones (pickShown), the list always has them all.
  * The static project list stays the source of truth (no JavaScript, phones); this map is drawn on top of it.
  * The build renders the cards and "Now" into the page (render.ts): this code never downloads the project data.
@@ -13,7 +14,7 @@
 import { i18n } from '@/core/i18n';
 import { f1 } from '@/core/text';
 import { PERIODS } from '@/data/projects';
-import { prefersReducedMotion as reduced, reflow } from '@/ui/motion';
+import { holdStill, prefersReducedMotion as reduced, reflow } from '@/ui/motion';
 import { CARD, finish, fitFor, layoutSteps, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
     breeze,
@@ -533,7 +534,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         clock += t - last;
         last = t;
         if (cards.length) {
-            const calm = reduced(),
+            const calm = holdStill(),
                 s = clock / 1000;
             if (!calm) stepBodies(cards, syns, attended, pointer, dt, s);
             const decay = Math.exp(-dt / 650);
@@ -552,7 +553,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             pose();
             if (!calm) signalStep(clock);
             else if (signals.length) {
-                // Reduced motion turned on mid-thought: nothing may stay frozen halfway along a synapse
+                // Paused or reduced motion turned on mid-thought: nothing may stay frozen halfway along a synapse
                 for (const sg of signals) {
                     sg.head.remove();
                     sg.tail.remove();
@@ -633,7 +634,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         c.el.classList.add('open');
         web.classList.add('focus');
         mark(c, true);
-        if (!reduced()) spread(c, clock + 150, 0.75, new Set());
+        if (!holdStill()) spread(c, clock + 150, 0.75, new Set());
     };
 
     // Hover intent is per card: moving from one card to the next must not cancel the first one's close
@@ -694,13 +695,13 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         requestAnimationFrame(frame);
     }
 
-    /** A domain asked for: its projects fire (with reduced motion, they glow at once). */
+    /** A domain asked for: its projects fire (paused or with reduced motion, they glow at once). */
     const light = (domain: string) => {
         const t = clock;
         nextThought = t + 4000;
         cards
             .filter((c) => c.star.p.category === domain)
-            .forEach((c, i) => (reduced() ? (c.act = 1) : spread(c, t + i * 140, 0.95, new Set())));
+            .forEach((c, i) => (holdStill() ? (c.act = 1) : spread(c, t + i * 140, 0.95, new Set())));
     };
 
     // The first drawing goes a slice at a time while the page goes on (it starts in idle time, before the map is in
