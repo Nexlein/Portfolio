@@ -117,6 +117,24 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 | `e2e/legal.spec.ts`       | the footer link on every kind of page; legal page: the measurement switch and its status, kept across a reload; without JS, the text and no switch |
 | `e2e/pause.spec.ts`       | animation pause: nav button on every page, kept across pages, hero, map, story and deck, CSS loops, videos, no JS                                  |
 
+## Visual tests
+
+Full-page screenshots of the main pages, compared with the baselines committed in `e2e/visual.spec.ts-snapshots/` (`e2e/visual.spec.ts`).
+
+| What       | Covered                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Pages      | home, the Dashboard project page (a picture gallery), CV, legal page                                                                 |
+| Languages  | English; French for the home only (the other pages share their layout with English)                                                  |
+| Each       | both themes, at 1280×800 and on a 375×812 phone                                                                                      |
+| Masked     | the project map (it moves), the path chart and the numbers deck (they follow the build month), videos; the hero simulation is hidden |
+| Held still | reduced motion, the animation pause, `Math.random` seeded; the page is scrolled through first, so lazy images and reveals show       |
+
+- Pixels differ between machines (fonts, rendering), so the shots are taken only in Playwright's Docker image for the installed `@playwright/test` (`mcr.microsoft.com/playwright:v<version>-noble`, about 2.6 GB, downloaded on the first run). `scripts/visual.ts` runs it, and needs Docker. Only Playwright's own JavaScript comes from `node_modules`, so a Windows checkout should work too (not tried yet).
+- `npm run test:visual` builds, then compares, one browser at a time (under a minute once the image is there). Arguments go to Playwright: `npm run test:visual -- --grep cv`.
+- After an intended UI change: `npm run test:visual:update` rewrites the baselines that differ. Look at the new PNGs, then commit them with the change.
+- Tolerance: a colour threshold of 0.1 per pixel and at most 50 different pixels, for another CPU's anti-aliasing. Two runs give the same bytes; a changed word or a moved block is hundreds of pixels.
+- The spec serves `dist/` itself, without a server or network, and the visual project exists only when `scripts/visual.ts` sets `VISUAL_TESTS` (`playwright.config.ts`): `npm run test:e2e` and the browser test jobs leave it out.
+
 ## Lighthouse and CV PDF
 
 - Lighthouse (CI job after the build): the pages and minimum scores are in `config/lighthouserc.json`. Every assertion is an error, performance included ([ADR 0010](adr/0010-test-policy.md)). Reports are uploaded as a workflow artifact.

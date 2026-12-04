@@ -30,7 +30,7 @@ Where each thing is configured. Source files, with their exports and users, are 
 | `src/`               | the site: data, pages, components, styles                            | [architecture.md](architecture.md#folders)    |
 | `public/`            | served as is: icons, social images, QR codes, project media          | [content.md](content.md#media)                |
 | `vite-plugins/`      | build-time rendering and shared head tags                            | [architecture.md](architecture.md)            |
-| `e2e/`               | Playwright specs and the shared fixture                              | [checks.md](checks.md#browser-tests)          |
+| `e2e/`               | Playwright specs, the shared fixture, the screenshot baselines       | [checks.md](checks.md#browser-tests)          |
 | `config/`            | `knip.json` (dead code), `lighthouserc.json` (pages, minimum scores) | [checks.md](checks.md)                        |
 | `scripts/`           | Node scripts behind npm scripts (below)                              |                                               |
 | `.husky/`            | Git hooks; `.shellcheckrc` (they run with `sh`)                      | [checks.md](checks.md#local)                  |
@@ -42,14 +42,15 @@ Where each thing is configured. Source files, with their exports and users, are 
 
 ## `scripts/`
 
-| Script                      | npm script               | Does                                                                            |
-| --------------------------- | ------------------------ | ------------------------------------------------------------------------------- |
-| `scripts/format.ts`         | `format`, `format:check` | Prettier on every tracked file, in batches (Windows command-line limit)         |
-| `scripts/codemap.ts`        | `codemap`                | writes `.claude/codemap.md` from each file's first comment, exports and imports |
-| `scripts/cv-pdf.ts`         | `cv:pdf`                 | prints the CV from `dist/` to `cv-pdf/` (port 4174)                             |
-| `scripts/media.ts`          | `media`                  | posters, card copies, project social images (ffmpeg)                            |
-| `scripts/brand-images.ts`   | `media:brand`            | home social images, icons and `favicon.ico` (Chromium)                          |
-| `scripts/optimize-video.sh` | `media:video`            | re-encodes one video in place (ffmpeg, bash)                                    |
+| Script                      | npm script                          | Does                                                                            |
+| --------------------------- | ----------------------------------- | ------------------------------------------------------------------------------- |
+| `scripts/format.ts`         | `format`, `format:check`            | Prettier on every tracked file, in batches (Windows command-line limit)         |
+| `scripts/codemap.ts`        | `codemap`                           | writes `.claude/codemap.md` from each file's first comment, exports and imports |
+| `scripts/cv-pdf.ts`         | `cv:pdf`                            | prints the CV from `dist/` to `cv-pdf/` (port 4174)                             |
+| `scripts/visual.ts`         | `test:visual`, `test:visual:update` | runs the visual tests in Playwright's Docker image                              |
+| `scripts/media.ts`          | `media`                             | posters, card copies, project social images (ffmpeg)                            |
+| `scripts/brand-images.ts`   | `media:brand`                       | home social images, icons and `favicon.ico` (Chromium)                          |
+| `scripts/optimize-video.sh` | `media:video`                       | re-encodes one video in place (ffmpeg, bash)                                    |
 
 ## Editor and AI assistant
 
