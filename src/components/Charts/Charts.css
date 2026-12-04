@@ -51,6 +51,11 @@
     font-size: 12px;
 }
 
+/* Only the script redraws the chart for a range: without it the chart keeps its first one, and the buttons go */
+html:not(.js) .path-range {
+    display: none;
+}
+
 .path-plot {
     position: relative;
     margin-top: 10px;

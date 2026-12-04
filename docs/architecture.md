@@ -134,7 +134,7 @@ Rules for HTML and scripts:
 
 - No inline `style="…"`, inline `<script>` or inline event handlers in templates (`src/pages/headers.test.ts`). Set styles from JS through the CSSOM.
 - The one inline script is the head script, allowed by its sha256 hash.
-- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, the section menu's button, a gallery's arrows, dots and counter): a gallery shows every picture and the nav its section links. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
+- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, the section menu's button, the path chart's range buttons, the copy-email button, a gallery's arrows, dots and counter): a gallery shows every picture and the nav its section links. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
 
 | Header or rule              | Vercel (production)    | `npm run preview` (port 4173)       | WebKit browser-test server (port 4174, CI)            |
 | --------------------------- | ---------------------- | ----------------------------------- | ----------------------------------------------------- |
