@@ -31,7 +31,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **visual.ts** (47) — Visual tests (e2e/visual.spec.ts) in Playwright's official Docker image, the one made for the installed @playwright/test: the same browse...
 
 ## src/components/Charts
-- **Charts.css** (949) — Path chart and the numbers deck.
+- **Charts.css** (954) — Path chart and the numbers deck.
   - ← index.html
 - **Charts.ts** (450) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
@@ -41,7 +41,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: spelling, Point, Series, skillSeries, Range, RANGES, rangeStart, changeSince, EPITECH_START, Phase, phasesIn, Tick, timeTicks, yTicks, learnedSince, periodsIn, INFRA, OTHER, languageOf, languageBuckets, domainAxes, topSkills, newSkillsPerPeriod, distinctSkills
   - → data/profile, core/time, data/projects, data/skills, components/Charts/series
   - ← components/Charts/render, pages/home/blocks
-- **render.ts** (563) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
+- **render.ts** (571) — Charts as static SVG, rendered at build time in every language (data-render="path-chart" / "numbers").
   - exports: phaseLabel, changeText, pathSvg, pathChart, numbers
   - → data/profile, data/projects, core/text, core/time, core/translate, components/Charts/data, components/Charts/series
   - ← pages/home/blocks
@@ -112,7 +112,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (750) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (757) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
@@ -151,7 +151,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource, projectBreadcrumbs
   - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
-- **text.ts** (114) — A text without its HTML tags.
+- **text.ts** (124) — A text without its HTML tags.
   - exports: stripTags, firstSentence, clampWords, typeset, keepsWhole, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
@@ -218,7 +218,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: availability, featured, heroTitleRoom, workTitle, domainQuery, projectList, mapBlock, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
   - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/data, components/Charts/render, core/time, core/text, components/NeuralMap/graph, components/NeuralMap/render
   - ← pages/content/render
-- **home.css** (577) — Home sections that are not components of their own: selected work, the project list, experience, contact.
+- **home.css** (582) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
 - **home.ts** (279) — Home page.
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap

@@ -413,6 +413,56 @@ test.describe('project map', () => {
         }
     });
 
+    test('a card opened under a cursor that does not move stays open, on laptop windows', async ({ page }) => {
+        test.slow(); // a second of rest on each card across the middle, at two sizes
+        for (const [width, height] of [
+            [1024, 768],
+            [1280, 800]
+        ] as const) {
+            await page.setViewportSize({ width, height });
+            await page.goto('/');
+            await scrollOntoMap(page);
+            await mapDrawn(page);
+            await page.evaluate(() => document.querySelector('.nm')!.scrollIntoView({ block: 'center' }));
+            // The cards across the middle: no way to unfold fits whole there, so the open card slides back inside the
+            // map, and for a moment leaves the cursor that opened it
+            const middle = await page.evaluate(() => {
+                const map = document.querySelector('.nm')!.getBoundingClientRect();
+                return [...document.querySelectorAll<HTMLElement>('.nm-card')].flatMap((card) => {
+                    const r = card.getBoundingClientRect();
+                    const at = (r.top + r.height / 2 - map.top) / map.height;
+                    return at > 0.35 && at < 0.65
+                        ? [{ id: card.dataset.id!, x: r.left + r.width / 2, y: r.top + r.height / 2 }]
+                        : [];
+                });
+            });
+            expect(middle.length, `${width}x${height}`).toBeGreaterThan(0);
+            for (const { id, x, y } of middle) {
+                await page.mouse.move(2, 2);
+                await expect(page.locator('.nm-card.open')).toHaveCount(0);
+                // Every time the card opens, counted frame by frame (the sizing pass that measures it is not one)
+                await page.evaluate((cardId) => {
+                    const card = document.querySelector<HTMLElement>(`.nm-card[data-id="${cardId}"]`)!;
+                    const w = window as unknown as { opens: number };
+                    w.opens = 0;
+                    let was = false;
+                    const watch = () => {
+                        const open = card.classList.contains('open') && !card.classList.contains('nm-sizing');
+                        if (open && !was) w.opens++;
+                        was = open;
+                        if (card.isConnected) requestAnimationFrame(watch);
+                    };
+                    watch();
+                }, id);
+                await page.mouse.move(x, y, { steps: 3 });
+                await page.waitForTimeout(1000); // opening (120 ms) and unfolding (340 ms), then the rest of a loop
+                const opens = await page.evaluate(() => (window as unknown as { opens: number }).opens);
+                expect(opens, `${id} at ${width}x${height}`).toBe(1);
+                await expect(page.locator(`.nm-card[data-id="${id}"]`)).toHaveClass(/\bopen\b/);
+            }
+        }
+    });
+
     test('a card unfolding upward still covers the whole closed card', async ({ page }) => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();

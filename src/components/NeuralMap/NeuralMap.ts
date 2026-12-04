@@ -38,11 +38,14 @@ const EDGE = 8;
 type Dir = 'up' | 'down';
 
 /**
- * A card's height unfolded downward and upward (px): laid out open at once, without its transitions, then folded back
- * before the caller unfolds it, so it still unfolds smoothly from the closed card.
+ * A card's height closed, unfolded downward and unfolded upward (px): laid out at once, without its transitions (a
+ * card closed a moment ago may still be folding), then folded back before the caller unfolds it, so it still unfolds
+ * smoothly from the closed card.
  */
-function unfoldedHeights(el: HTMLElement): Record<Dir, number> {
-    el.classList.add('open', 'nm-sizing');
+function unfoldedHeights(el: HTMLElement): Record<Dir | 'closed', number> {
+    el.classList.add('nm-sizing');
+    const closed = el.offsetHeight;
+    el.classList.add('open');
     el.dataset.dir = 'down';
     const down = el.offsetHeight;
     el.dataset.dir = 'up';
@@ -50,7 +53,7 @@ function unfoldedHeights(el: HTMLElement): Record<Dir, number> {
     el.classList.remove('open');
     reflow(el); // closed again now: the unfolding that follows starts from here
     el.classList.remove('nm-sizing');
-    return { down, up };
+    return { closed, down, up };
 }
 
 /** The drifting map redraws about 30 times a second: every redraw restyles dozens of cards and hundreds of lines. */
@@ -629,21 +632,25 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         web.classList.remove('focus');
     };
     const open = (c: Card) => {
-        if (opened && opened !== c) close(opened);
+        // Open already. A card that slides back inside the map leaves a still cursor for a moment, until it has
+        // unfolded over it again; measured again open, it would take its open height for its closed one, slide away
+        // and loop
+        if (opened === c) return;
+        if (opened) close(opened);
         opened = c;
         c.hold = true;
         const W = web.clientWidth,
             H = web.clientHeight;
+        const tall = unfoldedHeights(c.el);
         // Unfolding upward keeps the closed card's bottom edge in place: with any gap, a pointer resting there
         // would leave the open card, close it, land on it again and loop
-        const h0 = c.el.offsetHeight;
+        const h0 = tall.closed;
         c.el.style.setProperty('--h0', `${h0}px`);
         const overflow = Math.max(0, c.star.x + OPEN_W / 2 + 16 - W) - Math.max(0, OPEN_W / 2 + 16 - c.star.x);
         c.el.style.setProperty('--dx', `${-overflow}px`);
         // Near the bottom it unfolds upward, unless the room is on the other side; where neither way fits whole (a
         // short map), it slides in from that edge as little as needed, still over the closed card
         const top = c.y - CARD.h / 2; // the closed card's top edge (the card is held where it is while open)
-        const tall = unfoldedHeights(c.el);
         const spill = (dir: Dir) => (dir === 'down' ? top + tall.down - (H - EDGE) : EDGE - (top + h0 - tall.up));
         const wanted: Dir = c.star.y > H * 0.58 ? 'up' : 'down',
             other: Dir = wanted === 'up' ? 'down' : 'up';
