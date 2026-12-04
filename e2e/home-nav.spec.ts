@@ -264,7 +264,12 @@ test.describe('language switch keeps the place', () => {
         );
         await switchTo(page, 'fr');
         await expect(page).toHaveURL(/\/fr\/#contact$/);
-        await page.evaluate(() => scrollTo(0, 0));
+        // Back to the top as a visitor would, with the wheel: Safari takes the page back to its #target while it
+        // settles, until the visitor scrolls (a scrollTo does not count)
+        await expect(page.locator('#contact')).toBeInViewport();
+        await page.mouse.move(640, 400);
+        await page.mouse.wheel(0, -100_000);
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
         await switchTo(page, 'en');
         await expect(page).toHaveURL(/\/$/); // the hero is the top of the page: no #hash
     });
