@@ -300,6 +300,11 @@
         text-align: left;
     }
 
+    /* The surname is kept on one line (src/core/text.ts, keepWhole): it scales with a narrow screen to fit there */
+    .sheet h1 {
+        font-size: min(30px, 7.6vw);
+    }
+
     .sheet-side {
         padding-left: 0;
         border-left: 0;

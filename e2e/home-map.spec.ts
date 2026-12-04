@@ -485,9 +485,9 @@ test.describe('project map', () => {
             const p = PROJECTS.find((q) => q.id === id)!;
             const skills = p.tags.slice(0, 4).join(' · ');
             await expect(cards.nth(i)).toHaveAccessibleName(p.title);
-            await expect(cards.nth(i)).toHaveAccessibleDescription(
-                new RegExp(`^${escaped(firstSentence(p.description.en))} .+ · ${escaped(skills)}$`)
-            );
+            // The dots sit after a no-break space (typeset)
+            const pattern = `^${escaped(firstSentence(p.description.en))} .+ · ${escaped(skills)}$`;
+            await expect(cards.nth(i)).toHaveAccessibleDescription(new RegExp(pattern.replaceAll(' · ', '\\s· ')));
         }
     });
 
