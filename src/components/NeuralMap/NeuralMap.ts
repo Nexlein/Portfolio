@@ -83,6 +83,10 @@ function unhurried(steps: Generator<Pause, void>): Promise<void> {
     });
 }
 
+/** Enough of the map is on screen to boot it: most of it, or as much as a short window can hold (heights in px; none
+ * while it is not shown). */
+const enoughInView = (seen: number, whole: number) => seen > 0 && (seen >= whole * 0.35 || seen >= innerHeight * 0.75);
+
 const written = new WeakMap<Element, Record<string, string>>();
 /** Write an attribute, a --custom property or `translate` only when its value changed: most frames move nothing visible. */
 function put(el: Element, name: string, value: string): void {
@@ -348,8 +352,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             ([e]) => {
                 if (!e) return;
                 visible = e.isIntersecting;
-                // Most of the map, or as much of it as a short window can hold
-                if (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.75) boot(clock);
+                if (enoughInView(e.intersectionRect.height, e.boundingClientRect.height)) boot(clock);
                 wake();
             },
             { threshold: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] }
@@ -360,6 +363,13 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
     addEventListener(
         'scroll',
         () => {
+            // Until it boots, each scroll on it also looks for itself: on a slow machine Chromium can miss the
+            // observer's crossing of the last threshold (still reporting the map as in view), and the cards would
+            // stay hidden on screen
+            if (ready && visible && bootEnd === Infinity) {
+                const r = web.getBoundingClientRect();
+                if (enoughInView(Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), r.height)) boot(clock);
+            }
             clearTimeout(scrolling);
             scrolling = window.setTimeout(() => {
                 scrolling = 0;
