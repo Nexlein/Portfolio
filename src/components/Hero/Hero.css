@@ -355,6 +355,14 @@
     }
 }
 
+/* The cue stands 78px above the hero's foot: on a window under 800px tall it would reach the buttons under the words
+   (the French ones sit lowest), and a click there would scroll to the next section instead */
+@media (height < 800px) {
+    .scroll-cue {
+        display: none;
+    }
+}
+
 /* Small or short screens: the words fill the viewport, so the cue goes and the pager keeps its own band */
 @media (width <= 600px), (height <= 700px) {
     .scroll-cue {

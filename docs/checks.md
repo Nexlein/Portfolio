@@ -105,19 +105,19 @@ Browser tests (also called e2e): Playwright (`e2e/`, `playwright.config.ts`) aga
 - `retries: 0`: a test that needs a second try is a bug.
 - The shared fixture (`e2e/fixtures.ts`) fails a test on any console error, uncaught exception or CSP violation. Tests that open their own browser context are not covered.
 
-| Spec                      | Covers                                                                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `e2e/pages.spec.ts`       | every page: headers, fonts, no errors, no request off the origin, CV PDF links, no sideways scroll, sitemap and robots                             |
-| `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print, in-page links (same history and focus without motion)                             |
-| `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize, steady title, quiet hint, dots in forced colours, contrast over the field                             |
-| `e2e/home-map.spec.ts`    | project map (desktop), phone list and its domain filter                                                                                            |
-| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards, labels in forced colours                                                                               |
-| `e2e/home-nav.spec.ts`    | themes (no JS too), bar colour, theme menu keys and Tab stop, current page, language switch keeping the place, French visit, section menu, targets |
-| `e2e/project.spec.ts`     | project page: first paint, video focus, gallery (swipe, phones, contrast, no JS), title fit, touch targets, links                                  |
-| `e2e/not-found.spec.ts`   | English and French 404                                                                                                                             |
-| `e2e/legal.spec.ts`       | the footer link on every kind of page; legal page: the measurement switch and its status, kept across a reload; without JS, the text and no switch |
-| `e2e/pause.spec.ts`       | animation pause: nav button on every page, kept across pages, hero, map, story and deck, CSS loops, videos, no JS                                  |
-| `e2e/phone.spec.ts`       | at 375px on touch: 44px targets that never overlap (and a tablet's scroll cue), contact gutter, no hero or 404 title ending on one word            |
+| Spec                      | Covers                                                                                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e/pages.spec.ts`       | every page: headers, fonts, no errors, no request off the origin, CV PDF links, no sideways scroll, sitemap and robots                              |
+| `e2e/home.spec.ts`        | content without JS, copy email, reduced motion, keyboard, print, in-page links (same history and focus without motion)                              |
+| `e2e/home-hero.spec.ts`   | hero simulations, pause, hidden tab, resize, steady title, quiet hint, dots in forced colours, contrast over the field, scroll cue clear of buttons |
+| `e2e/home-map.spec.ts`    | project map (desktop), phone list and its domain filter                                                                                             |
+| `e2e/home-charts.spec.ts` | path chart ranges, tooltips, numbers cards, labels in forced colours                                                                                |
+| `e2e/home-nav.spec.ts`    | themes (no JS too), bar colour, theme menu keys and Tab stop, current page, language switch keeping the place, French visit, section menu, targets  |
+| `e2e/project.spec.ts`     | project page: first paint, video focus, gallery (swipe, phones, contrast, no JS), title fit, touch targets, links                                   |
+| `e2e/not-found.spec.ts`   | English and French 404                                                                                                                              |
+| `e2e/legal.spec.ts`       | the footer link on every kind of page; legal page: the measurement switch and its status, kept across a reload; without JS, the text and no switch  |
+| `e2e/pause.spec.ts`       | animation pause: nav button on every page, kept across pages, hero and map (no frames asked for), story and deck, CSS loops, videos, no JS          |
+| `e2e/phone.spec.ts`       | at 375px on touch: 44px targets that never overlap (and a tablet's scroll cue), contact gutter, no hero or 404 title ending on one word             |
 
 ## Lighthouse and CV PDF
 

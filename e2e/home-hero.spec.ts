@@ -152,12 +152,25 @@ test.describe('hero', () => {
     });
 
     test('the hint is spoken when the visitor switches simulation, not when the page loads', async ({ page }) => {
+        // What happens to the hint, in order: its first text must come before it turns live
+        await page.addInitScript(() => {
+            const log: string[] = [];
+            (window as unknown as { hintLog: string[] }).hintLog = log;
+            new MutationObserver((records) => {
+                for (const r of records)
+                    if ((r.target as Element).classList?.contains('hero-hint'))
+                        log.push(r.type === 'attributes' ? 'live' : 'text');
+            }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-live'] });
+        });
         await page.goto('/');
         const hint = page.locator('.hero-hint');
-        await expect(hint).not.toBeEmpty();
-        await expect(hint).not.toHaveAttribute('aria-live');
+        await expect(hint).toHaveAttribute('aria-live', 'polite'); // live before any switch, so the first is heard
+        const log = () => page.evaluate(() => (window as unknown as { hintLog: string[] }).hintLog);
+        expect(await log()).toEqual(['text', 'live']);
+        const first = await hint.textContent();
         await page.locator('.hero-dot[aria-pressed="false"]').first().click();
-        await expect(hint).toHaveAttribute('aria-live', 'polite');
+        await expect(hint).not.toHaveText(first!);
+        expect(await log()).toEqual(['text', 'live', 'text']);
     });
 
     test('the running dot differs from the others by more than colour, in forced colours too', async ({ page }) => {
@@ -220,6 +233,32 @@ test.describe('hero', () => {
     test('old project links (/?project=id) open the project page', async ({ page }) => {
         await page.goto('/?project=arcade');
         await expect(page).toHaveURL(/\/projects\/arcade\.html$/);
+    });
+
+    test('the scroll cue keeps clear of the buttons, or is not shown', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'a phone keeps its size, and shows no cue');
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // the cue holds still where it rests
+        // Laptop windows, the shortest that show the cue, and the widest words (French, on a wide screen)
+        for (const [width, height] of [
+            [1280, 720],
+            [1366, 768],
+            [1180, 800],
+            [1440, 800],
+            [1920, 800],
+            [1280, 900]
+        ] as const) {
+            await page.setViewportSize({ width, height });
+            for (const path of ['/', '/fr/']) {
+                await page.goto(path);
+                await page.evaluate(() => document.fonts.ready);
+                const gap = await page.evaluate(() => {
+                    const cue = document.querySelector('.scroll-cue')!.getBoundingClientRect();
+                    const actions = document.querySelector('.hero .actions')!.getBoundingClientRect();
+                    return cue.height ? cue.top - actions.bottom : Infinity;
+                });
+                expect(gap, `${path} at ${width}×${height}`).toBeGreaterThanOrEqual(12);
+            }
+        }
     });
 });
 
