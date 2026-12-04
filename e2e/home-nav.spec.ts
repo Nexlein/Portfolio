@@ -184,3 +184,19 @@ test.describe('nav', () => {
         await expect(button).toHaveAttribute('aria-expanded', 'false');
     });
 });
+
+test.describe('without JavaScript, the theme', () => {
+    test('follows a light system preference, and stays Midnight for a dark one', async ({ browser }) => {
+        for (const [colorScheme, bg] of [
+            ['light', 'rgb(250, 250, 249)'], // Daylight's --bg
+            ['dark', 'rgb(10, 14, 20)'] // Midnight's
+        ] as const) {
+            const context = await browser.newContext({ javaScriptEnabled: false, colorScheme });
+            const page = await context.newPage();
+            await page.goto('/');
+            await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+            await expect(page.locator('body')).toHaveCSS('background-color', bg);
+            await context.close();
+        }
+    });
+});

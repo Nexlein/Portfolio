@@ -81,7 +81,7 @@ flowchart TD
     inside -- no --> go["Go to /fr/ + same path"]
 ```
 
-The same script applies the stored theme (else Daylight for a light system preference, else Midnight), adds `html.js`, and adds `html.still` when the visitor paused animations ([Motion](#motion)), so CSS loops never start.
+The same script applies the stored theme (else Daylight for a light system preference, else Midnight), adds `html.js`, and adds `html.still` when the visitor paused animations ([Motion](#motion)), so CSS loops never start. Without JavaScript no `data-theme` is set: `src/styles/tokens.css` repeats the Daylight values under `prefers-color-scheme: light` for that case (`themes.test.ts` checks they match).
 
 The browser bar colour (`theme-color`): two metas keyed on the system scheme, built from `THEME_COLORS` in `src/components/Nav/themes.ts`. Once the visitor has chosen a theme (stored at load, or picked in the nav), the nav script sets both metas to that theme's colour (`paintBar`). It is not in the head script, whose edits change the CSP hash.
 
