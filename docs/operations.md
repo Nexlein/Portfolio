@@ -61,15 +61,16 @@ Required check names are job `name:` strings: see the warning in [checks.md](che
 
 ## Vercel
 
-| What               | How                                                                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Production         | every push to `main`                                                                                                                                                                             |
-| Previews           | every PR; behind Vercel login                                                                                                                                                                    |
-| Project settings   | framework preset, build command and output directory (`dist/`) are dashboard values (Project → Settings → Build and Deployment), not in the repo: `vercel.json` holds only headers and redirects |
-| Node version       | `engines.node` in `package.json`, which overrides the project setting ([Vercel docs](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions))                                       |
-| Headers, redirects | `vercel.json` ([architecture.md](architecture.md#security-headers-and-csp))                                                                                                                      |
-| Analytics          | Vercel Web Analytics, turned on in the dashboard (Project → Analytics). Cookie-free, so no consent banner; a visitor can object ([below](#analytics-opt-out)).                                   |
-| Deploy Hook        | one for `main` (Project → Settings → Git → Deploy Hooks); its URL is the repo secret `VERCEL_DEPLOY_HOOK`                                                                                        |
+| What               | How                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production         | every push to `main`                                                                                                                                                                                                                                                                                             |
+| Previews           | every PR; behind Vercel login                                                                                                                                                                                                                                                                                    |
+| Project settings   | framework preset, build command and output directory (`dist/`) are dashboard values (Project → Settings → Build and Deployment), not in the repo: `vercel.json` holds only headers and redirects                                                                                                                 |
+| Node version       | `engines.node` in `package.json`, which overrides the project setting ([Vercel docs](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions))                                                                                                                                                       |
+| Headers, redirects | `vercel.json` ([architecture.md](architecture.md#security-headers-and-csp))                                                                                                                                                                                                                                      |
+| Analytics          | Vercel Web Analytics, turned on in the dashboard (Project → Analytics). Cookie-free, so no consent banner; a visitor can object ([below](#analytics-opt-out)).                                                                                                                                                   |
+| Deploy Hook        | one for `main` (Project → Settings → Git → Deploy Hooks); its URL is the repo secret `VERCEL_DEPLOY_HOOK`                                                                                                                                                                                                        |
+| Domain             | `nexlein.dev`, registered at Porkbun (auto-renew on), DNS at Porkbun: an `A` record for the apex and a `CNAME` for `www`, with the values Project → Settings → Domains shows. `www` redirects (308) to the apex there; `nexlein.vercel.app` redirects in `vercel.json`. A subdomain project gets its own `CNAME` |
 
 ### Analytics opt-out
 
@@ -124,7 +125,7 @@ Renovate opens it as one PR. By hand:
 3. `npm install`, and commit the refreshed `package-lock.json` (`npm ci` refuses a stale one).
 4. Check that Vercel offers that major ([Vercel docs](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)).
 
-### Move to a custom domain
+### Change the domain
 
 | File or place                               | Change                                                                                     |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -135,7 +136,8 @@ Renovate opens it as one PR. By hand:
 | `npm run media:brand`                       | redraw the social images: they print the host of `SITE`                                    |
 | `public/qrcode.svg`, `public/qrcode-fr.svg` | redo ([content.md](content.md#media))                                                      |
 | `src/core/structured-data.test.ts`          | expected URLs                                                                              |
-| Vercel (Project → Settings → Domains)       | add the domain; redirect `nexlein.vercel.app` to it                                        |
+| Vercel (Project → Settings → Domains), DNS  | add the domain and its `www`; set the records Vercel shows at the registrar                |
+| `vercel.json`                               | the first redirect: the old host moves for good to the new one (`headers.test.ts`)         |
 | `README.md`, `CLAUDE.md`                    | live links                                                                                 |
 | GitHub About                                | website                                                                                    |
 | The `cv` release notes                      | `gh release edit cv --notes ...`: `ci.yml` sets them only when it creates the release      |

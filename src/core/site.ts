@@ -1,5 +1,5 @@
 /** Facts about the site and its owner, shared by the build (SEO, sitemap, structured data) and tests. */
-export const SITE = 'https://nexlein.vercel.app';
+export const SITE = 'https://nexlein.dev';
 
 export const OWNER = {
     name: 'Nielsen COMBE--BRACCIALE',

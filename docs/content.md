@@ -122,6 +122,7 @@ npm run media -- --force=posters,og
 ```
 
 - Bernstein and Survivor use hand-made card crops of their composite image. `--force=thumbs` (`thumbs` = card copies) would replace them with plain downscales.
-- QR codes: the CV prints `public/qrcode.svg` (`https://nexlein.vercel.app/`) and `public/qrcode-fr.svg` (`https://nexlein.vercel.app/fr/`). To redo one:
+- QR codes: the CV prints `public/qrcode.svg` (`https://nexlein.dev/`) and `public/qrcode-fr.svg` (`https://nexlein.dev/fr/`). To redo one:
     1. `uvx --from qrcode qr --factory=svg-path --error-correction=M <url>`
-    2. Copy the `d` of its `<path>` into the black path of the existing file, in place of the old one. The file keeps its form: `shape-rendering="crispEdges"`, a white square, then one black path.
+    2. Copy the `d` of its `<path>` into the black path of the existing file, in place of the old one. The file keeps its form: `shape-rendering="crispEdges"`, a white square, then one black path. A URL of another length can change the code's size: the `viewBox` and the white square follow the new one's `viewBox`.
+    3. Check that it decodes to the URL (any QR reader).
