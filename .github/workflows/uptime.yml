@@ -15,7 +15,7 @@ on:
 permissions: {}
 
 env:
-    SITE: https://nexlein.vercel.app
+    SITE: https://nexlein.dev
 
 jobs:
     check:

@@ -19,7 +19,7 @@ describe('projectSource', () => {
 
     it('keeps the language in the url and the keywords as one list', () => {
         const fr = projectSource(PROJECT, 'fr', 'd', image);
-        expect(fr.url).toBe(`https://nexlein.vercel.app/fr/projects/${PROJECT.id}.html`);
+        expect(fr.url).toBe(`https://nexlein.dev/fr/projects/${PROJECT.id}.html`);
         expect(fr.inLanguage).toBe('fr');
         expect(fr.keywords).toBe(PROJECT.tags.join(', '));
     });
@@ -32,7 +32,7 @@ describe('the structured data adds', () => {
 
     it('the website to the home page, with the same id in both languages', () => {
         const [en, fr] = (['en', 'fr'] as const).map((lang) => profilePage(lang).isPartOf as Record<string, string>);
-        expect(en).toMatchObject({ '@type': 'WebSite', name: 'Nexlein', url: 'https://nexlein.vercel.app/' });
+        expect(en).toMatchObject({ '@type': 'WebSite', name: 'Nexlein', url: 'https://nexlein.dev/' });
         expect(fr?.['@id']).toBe(en?.['@id']);
     });
 });

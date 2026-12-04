@@ -4,7 +4,7 @@
 
 Portfolio of Nielsen COMBE--BRACCIALE (Nexlein), AI & full-stack developer. Vanilla TypeScript and Vite, every page prerendered in English and French, with the map, charts and CV computed from the data.
 
-**[nexlein.vercel.app](https://nexlein.vercel.app)** · [Français](https://nexlein.vercel.app/fr/) · [CV (PDF)](https://nexlein.vercel.app/cv.pdf)
+**[nexlein.dev](https://nexlein.dev)** · [Français](https://nexlein.dev/fr/) · [CV (PDF)](https://nexlein.dev/cv.pdf)
 
 ![The site's social preview: name, role and availability](public/og-image.png)
 

@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.vercel.app. Vanilla TypeScript + Vite, no framework, Vercel. EN + FR. Versions: `mise.toml` (Node, tools), `package.json` (packages).
+Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.dev. Vanilla TypeScript + Vite, no framework, Vercel. EN + FR. Versions: `mise.toml` (Node, tools), `package.json` (packages).
 
 ## Start here (save tokens)
 

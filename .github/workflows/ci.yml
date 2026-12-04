@@ -224,5 +224,5 @@ jobs:
                   GH_REPO: ${{ github.repository }}
               run: |
                   gh release view cv > /dev/null 2>&1 || gh release create cv --title "CV (latest)" --latest=false \
-                    --notes "Rendered from the CV page on every push to main. Stable links: https://nexlein.vercel.app/cv.pdf (EN) and https://nexlein.vercel.app/fr/cv.pdf (FR)."
+                    --notes "Rendered from the CV page on every push to main. Stable links: https://nexlein.dev/cv.pdf (EN) and https://nexlein.dev/fr/cv.pdf (FR)."
                   gh release upload cv cv-pdf/*.pdf --clobber
