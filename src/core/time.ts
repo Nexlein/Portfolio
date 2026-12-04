@@ -10,9 +10,6 @@ export const yearOf = (month: string) => Number(month.slice(0, 4)) + (Number(mon
 /** Today, as a fractional year at the start of the current month. In UTC: every machine builds the same month. */
 export const thisMonth = (now = new Date()) => now.getUTCFullYear() + now.getUTCMonth() / 12;
 
-/** Today's month as 'YYYY-MM' (a valid partial ISO date), in UTC like thisMonth: the build's date for search engines. */
-export const isoMonth = (now = new Date()) => now.toISOString().slice(0, 7);
-
 /** The month nearest a time, just past its start: steps of that month count as done. */
 export const nearestMonth = (time: number) => Math.round(time * 12) / 12 + 1e-9;
 

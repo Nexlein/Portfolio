@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { SKILLS } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import { OWNER, SITE } from './site';
-import { isoMonth } from './time';
 import { cvPerson, profilePage, projectBreadcrumbs, projectSource, SKILL_ENTITIES } from './structured-data';
 
 /** Any real project. */
@@ -39,15 +38,13 @@ describe('the structured data adds', () => {
 });
 
 describe('the structured data adds (continued)', () => {
-    it('the build month to the profile page', () => {
-        expect(profilePage('en', new Date('2026-12-04T23:30:00Z')).dateModified).toBe('2026-12');
-        expect(profilePage('fr').dateModified).toBe(isoMonth());
-    });
-
-    it('a reference to the Person as the author of a project, not a copy of it', () => {
+    it('the Person of the home page as the author of a project, the same in both languages', () => {
         for (const lang of ['en', 'fr'] as const)
             expect(projectSource(PROJECT, lang, 'd', 'https://example.test/og.jpg').author).toEqual({
-                '@id': `${SITE}/#person`
+                '@type': 'Person',
+                '@id': (profilePage(lang).mainEntity as Record<string, unknown>)['@id'],
+                name: OWNER.name,
+                url: `${SITE}/`
             });
     });
 
@@ -70,13 +67,13 @@ describe('the structured data adds (continued)', () => {
 });
 
 describe('the Person block', () => {
-    it('is one entity: the same id, url and image in both languages', () => {
+    it('is one entity: the same id and url in both languages, and no stand-in picture', () => {
         const [en, fr] = (['en', 'fr'] as const).map((lang) => profilePage(lang).mainEntity as Record<string, unknown>);
         expect(en?.['@id']).toBeTruthy();
         expect(fr?.['@id']).toBe(en?.['@id']);
         expect(fr?.url).toBe(en?.url);
         expect(en?.url).toBe(`${SITE}/`);
-        expect(en?.image).toBe(`${SITE}/apple-touch-icon.png`);
+        expect('image' in (en ?? {})).toBe(false);
         expect(cvPerson('fr').url).toBe(en?.url);
     });
 

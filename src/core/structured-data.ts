@@ -5,7 +5,6 @@
 import { SKILLS } from '../data/profile.ts';
 import { projectPath, type ProjectEntry } from '../data/projects.ts';
 import { OWNER, SITE } from './site.ts';
-import { isoMonth } from './time.ts';
 import { localizedPath, lookup, type Lang } from './translate.ts';
 
 type JsonLd = Record<string, unknown>;
@@ -26,7 +25,8 @@ const SKILL_NAMES = [
     ...new Set(SKILLS.flatMap((group) => group.items.flatMap((item) => SKILL_ENTITIES[item] ?? [item])))
 ];
 
-/** The Person is one entity in both languages: its url and image never depend on the language. */
+/** The Person is one entity in both languages: its url never depends on the language. No `image`: the site has no
+ * photo of the owner, and Google asks for none rather than an icon. */
 function person(lang: Lang): JsonLd {
     return {
         '@type': 'Person',
@@ -34,8 +34,6 @@ function person(lang: Lang): JsonLd {
         name: OWNER.name,
         alternateName: NAME_VARIANTS,
         url: SITE + '/',
-        // The site has no photo of the owner: the square brand icon (public/apple-touch-icon.png) is his picture
-        image: `${SITE}/apple-touch-icon.png`,
         jobTitle: lookup(lang, 'cv.hero.role'),
         knowsAbout: SKILL_NAMES,
         affiliation: { '@type': 'CollegeOrUniversity', name: OWNER.school },
@@ -45,13 +43,12 @@ function person(lang: Lang): JsonLd {
 }
 
 /** Home page: a profile page about the owner. */
-export function profilePage(lang: Lang, now = new Date()): JsonLd {
+export function profilePage(lang: Lang): JsonLd {
     return {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
         url: SITE + localizedPath('/', lang),
         inLanguage: lang,
-        dateModified: isoMonth(now), // the month of the build: every build redraws the page from today's date
         // The site itself, so search engines can show "Nexlein" as its name
         isPartOf: {
             '@type': 'WebSite',
@@ -80,7 +77,8 @@ export function projectSource(project: ProjectEntry, lang: Lang, description: st
         dateCreated: project.date, // 'YYYY-MM', a valid partial ISO date
         keywords: project.tags.join(', '),
         ...(project.github ? { codeRepository: project.github } : {}),
-        author: { '@id': `${SITE}/#person` }
+        // The same Person as the home page (same @id), named here so this page stands on its own
+        author: { '@type': 'Person', '@id': `${SITE}/#person`, name: OWNER.name, url: SITE + '/' }
     };
 }
 
