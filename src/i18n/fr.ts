@@ -32,7 +32,8 @@ export const fr = {
             contact: 'Contact',
             cv: 'CV',
             language: 'Langue',
-            theme: 'Choisir un thème'
+            theme: 'Choisir un thème',
+            pause: 'Mettre les animations en pause'
         },
         themes: {
             midnight: 'Minuit',
@@ -56,7 +57,7 @@ export const fr = {
             work: 'Voir les projets',
             contact: 'Me contacter',
             switch: 'Changer de simulation',
-            pause: "Mettre l'animation en pause",
+            pause: 'Mettre les animations en pause',
             scroll: 'Faire défiler',
             sims: {
                 valueIteration: {

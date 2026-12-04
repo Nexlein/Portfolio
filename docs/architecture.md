@@ -81,7 +81,7 @@ flowchart TD
     inside -- no --> go["Go to /fr/ + same path"]
 ```
 
-The same script applies the stored theme (else Daylight for a light system preference, else Midnight) and adds `html.js`.
+The same script applies the stored theme (else Daylight for a light system preference, else Midnight), adds `html.js`, and adds `html.still` when the visitor paused animations ([Motion](#motion)), so CSS loops never start.
 
 The browser bar colour (`theme-color`): two metas keyed on the system scheme, built from `THEME_COLORS` in `src/components/Nav/themes.ts`. Once the visitor has chosen a theme (stored at load, or picked in the nav), the nav script sets both metas to that theme's colour (`paintBar`). It is not in the head script, whose edits change the CSP hash.
 
@@ -134,7 +134,7 @@ Rules for HTML and scripts:
 
 - No inline `style="…"`, inline `<script>` or inline event handlers in templates (`src/pages/headers.test.ts`). Set styles from JS through the CSSOM.
 - The one inline script is the head script, allowed by its sha256 hash.
-- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, a gallery's arrows, dots and counter), and a gallery shows every picture. Respect `prefers-reduced-motion`.
+- Content stays readable without JavaScript: reveals hide only under `html.js`. Controls that need a script hide without it (`html:not(.js)`: the theme menu, the pause button, a gallery's arrows, dots and counter), and a gallery shows every picture. Respect `prefers-reduced-motion` and the visitor's pause ([Motion](#motion)).
 
 | Header or rule              | Vercel (production)    | `npm run preview` (port 4173)       | WebKit browser-test server (port 4174, CI)            |
 | --------------------------- | ---------------------- | ----------------------------------- | ----------------------------------------------------- |
@@ -150,9 +150,26 @@ Rules for HTML and scripts:
 ## Runtime details
 
 - Fonts: Schibsted Grotesk (variable) and IBM Plex Mono, self-hosted with Fontsource, so pages make no third-party requests ([ADR 0004](adr/0004-no-third-party-requests.md)).
-- Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay.
+- Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay; while animations are paused they stop, and play again once the pause is lifted.
 - Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
+
+### Motion
+
+A pause button in the nav, on every page, holds still everything that moves by itself (WCAG 2.2.2). The hero's own pause button switches the same pause. The choice is remembered (`PAUSE_KEY` in `src/ui/motion.ts`); the head script reads it and adds `html.still` before the first paint.
+
+| Piece                     | Where                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| State, getter and setter  | `motionPaused()`, `pauseMotion()` in `src/ui/motion.ts`                                                                                             |
+| "Nothing may move" check  | `holdStill()`: paused or `prefers-reduced-motion`. Loops, timers and videos use it                                                                  |
+| React at once             | `onStillChange()`: the pause switched, or reduced motion turned on or off mid-visit                                                                 |
+| Buttons                   | the nav's (`src/components/Nav/`) and the hero's (`src/components/Hero/Hero.ts`): `aria-pressed`, a name that stays                                 |
+| CSS loops                 | opt-in: they run only under `@media (prefers-reduced-motion: no-preference)` and `:root:not(.still)` (the scroll cue in `Hero.css`)                 |
+| JS-started CSS animations | the story and deck lines run under the class `playing`, which their timer sets only when `holdStill()` is false (`src/components/Charts/Charts.ts`) |
+
+What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts, the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
+
+Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
 
 ## Recipes
 

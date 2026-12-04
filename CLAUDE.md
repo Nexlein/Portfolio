@@ -23,7 +23,7 @@ Personal portfolio of Nielsen COMBE--BRACCIALE (alias Nexlein): https://nexlein.
 
 - Content: EN and FR together. Rules and recipes: `docs/content.md`. A new project can trip `graph.test.ts` (map layout): see "Add a project" there.
 - Strict CSP (`vercel.json`): no inline `style=` / scripts / handlers in HTML; set styles from JS via the CSSOM. Editing the head script means a new hash (`headers.test.ts` prints it). Preview differences: `docs/architecture.md`.
-- Content must stay readable without JS (reveals only hide under `html.js`); respect `prefers-reduced-motion`.
+- Content must stay readable without JS (reveals only hide under `html.js`); respect `prefers-reduced-motion` and the visitor's pause (`holdStill()` in `src/ui/motion.ts`, `html.still`).
 - Oxlint bans `Array#sort` (use `toSorted`), shadowed names, and inner functions that capture nothing.
 - Don't edit generated output: `dist/`, `cv-pdf/`, `test-results/`, `.claude/codemap.md`.
 - Prettier: 4 spaces, 120 cols, single quotes, no trailing commas. Format touched files only.

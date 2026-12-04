@@ -20,7 +20,7 @@ async function sha256(text: string): Promise<string> {
 }
 
 describe('Content-Security-Policy', () => {
-    it('allows the inline head script (theme + language) by hash, and nothing else inline', async () => {
+    it('allows the inline head script (theme, motion, language) by hash, and nothing else inline', async () => {
         expect(csp['script-src']).toEqual(["'self'", await sha256(HEAD_SCRIPT)]);
         expect(csp['style-src']).toEqual(["'self'"]);
     });

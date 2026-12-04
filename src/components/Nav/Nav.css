@@ -1,4 +1,4 @@
-/* Thin frosted bar: name on the left, sections, language, theme and CV on the right. */
+/* Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right. */
 
 /* The build renders the bar inside a wrapper: without this the wrapper (as tall as the bar) would be all the
    room `sticky` has, and the bar would scroll away with the page. */
@@ -104,7 +104,9 @@ html:not(.js) .nav-themes {
     display: none;
 }
 
-.nav-theme-btn {
+/* The round buttons: the theme menu's and the pause */
+.nav-theme-btn,
+.nav-pause {
     display: grid;
     place-items: center;
     width: 30px;
@@ -175,6 +177,41 @@ html:not(.js) .nav-themes {
     background: var(--raised);
 }
 
+/* Pause (src/ui/motion.ts): two bars; while animations are paused (html.still, set before the first paint), a play
+   triangle. It needs JavaScript, and with reduced motion nothing moves by itself: nothing to pause either way */
+.nav-pause {
+    color: var(--muted);
+}
+
+.nav-pause::before {
+    content: '';
+    box-sizing: border-box;
+    width: 9px;
+    height: 10px;
+    border-inline: 3px solid currentColor;
+}
+
+.still .nav-pause::before {
+    width: 0;
+    height: 0;
+    margin-left: 2px; /* a triangle looks centred a little right of its box's centre */
+    border-block: 5px solid transparent;
+    border-inline: 9px solid currentColor;
+    border-inline-end-width: 0;
+}
+
+html:not(.js) .nav-pause {
+    display: none;
+}
+
+/* Forced colours paint every border, the transparent ones too: the triangle would turn into a square */
+@media (forced-colors: active) {
+    .nav-pause::before {
+        color: ButtonText;
+        forced-color-adjust: none;
+    }
+}
+
 @media (hover: hover) and (pointer: fine) {
     .nav-link:hover {
         color: var(--ink);
@@ -182,6 +219,10 @@ html:not(.js) .nav-themes {
 
     .nav-theme-menu button:hover {
         background: var(--raised);
+    }
+
+    .nav-pause:hover {
+        color: var(--ink);
     }
 }
 
@@ -200,6 +241,21 @@ html:not(.js) .nav-themes {
 @media (width <= 480px) {
     .nav-last {
         display: none;
+    }
+}
+
+/* The narrowest phones (down to 280px): closer together, so the name, language, theme, pause and CV keep one line */
+@media (width <= 340px) {
+    .nav nav {
+        gap: 8px;
+    }
+
+    .nav-lang a {
+        padding-inline: 6px;
+    }
+
+    .nav-cv {
+        padding-inline: 10px;
     }
 }
 
@@ -240,5 +296,10 @@ html:not(.js) .nav-themes {
     .nav-theme-menu,
     .nav-themes.open .nav-theme-menu {
         transition: none;
+    }
+
+    /* It comes back if the setting is turned off mid-visit, showing the pause as it is */
+    .nav-pause {
+        display: none;
     }
 }

@@ -1,13 +1,9 @@
 /**
  * What every hero simulation needs: a sized canvas, the theme's colours, the cursor over the hero, clicks on the
  * hero's empty space, and a frame loop that pauses off-screen, stops when the canvas is swapped out, and draws a
- * single still frame when nothing animates (reduced motion, the pause button).
+ * single still frame when nothing animates (reduced motion, the pause buttons).
  */
-import { prefersReducedMotion } from '@/ui/motion';
-
-/** Set by the hero's pause button: every frame loop holds still until it is cleared. */
-let paused = false;
-const isStill = () => paused || prefersReducedMotion();
+import { holdStill, onStillChange, prefersReducedMotion } from '@/ui/motion';
 
 /**
  * Simulations step once a frame, at most about 60 times a second: a 144 Hz screen would run them 2.4 times as fast,
@@ -16,15 +12,6 @@ const isStill = () => paused || prefersReducedMotion();
 const STEP_MS = 1000 / 64;
 /** How early a frame may come and still step: frame times jitter by a millisecond or two. */
 const EARLY_MS = 3;
-
-/** The wake of every live loop, so that resuming (or turning reduced motion off) restarts them. */
-const wakers = new Set<() => void>();
-
-/** Hold every simulation still, or set them going again. */
-export function pauseSims(on: boolean): void {
-    paused = on;
-    if (!on) wakers.forEach((wake) => wake());
-}
 
 export interface Point {
     x: number;
@@ -50,7 +37,7 @@ export interface Stage {
      * only while `still`.
      */
     loop: (frame: (t: number) => void) => void;
-    /** True while nothing animates (reduced motion, the pause button): a simulation shows its finished picture. */
+    /** True while nothing animates (reduced motion, the pause buttons): a simulation shows its finished picture. */
     readonly still: boolean;
 }
 
@@ -68,7 +55,7 @@ export function stage(canvas: HTMLCanvasElement): Stage {
     // When nothing animates, the picture is drawn again whenever the canvas is cleared or recoloured
     let drawOnce: (() => void) | undefined;
     const redraw = () => {
-        if (isStill()) drawOnce?.();
+        if (holdStill()) drawOnce?.();
     };
     let sized = '';
     const size = () => {
@@ -121,15 +108,12 @@ export function stage(canvas: HTMLCanvasElement): Stage {
     visibility.observe(canvas);
     signal.addEventListener('abort', () => visibility.disconnect());
     document.addEventListener('visibilitychange', () => wake?.(), { signal });
-    // The setting can change mid-visit: loops hold still while it is on and start again when it is turned off
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener(
-        'change',
-        () => {
-            wake?.();
-            redraw();
-        },
-        { signal }
-    );
+    // Both can change mid-visit: loops hold still while either is on and start again once both are off. A pause keeps
+    // the frame on screen as it is; reduced motion turned on shows the finished picture
+    onStillChange(() => {
+        wake?.();
+        if (prefersReducedMotion()) redraw();
+    }, signal);
     read();
     size();
 
@@ -165,7 +149,7 @@ export function stage(canvas: HTMLCanvasElement): Stage {
             const tick = (t: number) => {
                 // Scrolled away, tab hidden, paused, reduced motion turned on or replaced by another simulation:
                 // stop asking for frames until `wake`
-                if (!canvas.isConnected || !seen || document.hidden || isStill()) return void (running = false);
+                if (!canvas.isConnected || !seen || document.hidden || holdStill()) return void (running = false);
                 if (t >= due - EARLY_MS) {
                     // A step after the last one was due, so a 144 Hz screen steps on every 2nd or 3rd frame and keeps
                     // the average; after a stall (or the first frame), a step from now
@@ -180,13 +164,11 @@ export function stage(canvas: HTMLCanvasElement): Stage {
                 requestAnimationFrame(tick);
             };
             wake = restart;
-            wakers.add(restart);
-            signal.addEventListener('abort', () => wakers.delete(restart));
             wake();
-            if (isStill()) drawOnce(); // nothing will animate: it holds still, with something to show
+            if (holdStill()) drawOnce(); // nothing will animate: it holds still, with something to show
         },
         get still() {
-            return isStill();
+            return holdStill();
         }
     };
 }
