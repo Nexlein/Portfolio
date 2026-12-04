@@ -242,10 +242,10 @@ test.describe('hero', () => {
         for (const [width, height] of [
             [1280, 720],
             [1366, 768],
-            [1180, 800],
-            [1440, 800],
-            [1920, 800],
-            [1280, 900]
+            [1180, 860],
+            [1440, 860],
+            [1920, 860],
+            [1280, 1024]
         ] as const) {
             await page.setViewportSize({ width, height });
             for (const path of ['/', '/fr/']) {

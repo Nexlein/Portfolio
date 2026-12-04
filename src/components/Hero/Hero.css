@@ -355,9 +355,9 @@
     }
 }
 
-/* The cue stands 78px above the hero's foot: on a window under 800px tall it would reach the buttons under the words
-   (the French ones sit lowest), and a click there would scroll to the next section instead */
-@media (height < 800px) {
+/* The cue stands 78px above the hero's foot: on a window under 860px tall it can reach the buttons under the words
+   (the French ones sit lowest, lower still in Safari), and a click there would scroll to the next section instead */
+@media (height < 860px) {
     .scroll-cue {
         display: none;
     }
