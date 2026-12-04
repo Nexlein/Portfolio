@@ -18,9 +18,10 @@ export function renderNav(lang: Lang, path: string): string {
         (l) =>
             `<a href="${localizedPath(path, l)}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`
     ).join('');
+    // The script makes the checked theme the menu's one Tab stop (roving tabindex): until then, none is
     const themes = THEMES.map(
         (id) =>
-            `<button type="button" role="menuitemradio" aria-checked="false" data-theme-id="${id}"><span class="swatch" data-theme="${id}" aria-hidden="true"></span>${lookup(lang, `site.themes.${id}`)}</button>`
+            `<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-theme-id="${id}"><span class="swatch" data-theme="${id}" aria-hidden="true"></span>${lookup(lang, `site.themes.${id}`)}</button>`
     ).join('');
 
     return `<a class="skip" href="#main">${t('skip')}</a>
@@ -31,8 +32,8 @@ export function renderNav(lang: Lang, path: string): string {
     ${SECTIONS.map((id) => `<a class="nav-link" href="${anchor(id)}" data-section="${id}">${t(id)}</a>`).join('')}
     <span class="nav-lang" role="group" aria-label="${t('language')}">${languages}</span>
     <div class="nav-themes">
-      <button type="button" class="nav-theme-btn press" aria-haspopup="menu" aria-expanded="false" aria-label="${t('theme')}"><span class="swatch" aria-hidden="true"></span></button>
-      <div class="nav-theme-menu" role="menu">${themes}</div>
+      <button type="button" class="nav-theme-btn press" id="nav-theme-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${t('theme')}"><span class="swatch" aria-hidden="true"></span></button>
+      <div class="nav-theme-menu" role="menu" aria-labelledby="nav-theme-btn">${themes}</div>
     </div>
     <button type="button" class="nav-pause press" aria-pressed="false" aria-label="${t('pause')}" title="${t('pause')}"></button>
     <a class="nav-cv press" href="${localizedPath('/cv.html', lang)}"${path === '/cv.html' ? ' aria-current="page"' : ''}>${t('cv')}</a>

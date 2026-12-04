@@ -93,13 +93,13 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (305) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
+- **Nav.css** (314) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **Nav.ts** (206) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
+- **Nav.ts** (211) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
   - exports: initNav, placeHash
   - → ui/motion, components/Nav/themes
   - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
-- **render.ts** (42) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
+- **render.ts** (43) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
   - exports: renderNav
   - → core/translate, components/Nav/themes
   - ← pages/content/render

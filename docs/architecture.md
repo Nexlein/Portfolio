@@ -160,8 +160,10 @@ The bar is HTML from the build (`src/components/Nav/render.ts`); `Nav.ts` adds t
 
 | Piece          | How                                                                                                                                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme menu     | `role="menu"` named by its button; the checked theme is its one Tab stop (roving `tabindex`), the arrows, Home and End move, Escape returns to the button                                                              |
 | Current page   | `aria-current="page"` on a nav or footer link to the page itself (`src/components/Footer/render.ts` too)                                                                                                               |
 | Selected state | A 1px ring in `--muted` (5:1 or more on its fills, WCAG 1.4.11) on the current language, the checked theme, the section in view in the drop-down and the pressed option of a segmented control (`src/styles/base.css`) |
+| Forced colours | The theme swatch keeps its colours inside a `CanvasText` line                                                                                                                                                          |
 
 ### Motion
 

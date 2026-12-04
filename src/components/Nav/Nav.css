@@ -132,6 +132,15 @@ html:not(.js) .nav-themes {
     box-shadow: 0 0 0 1px var(--hair);
 }
 
+/* Forced colours drop the gradient and the shadow: a swatch shows colours, so it keeps its own, inside a line in the
+   system's text colour */
+@media (forced-colors: active) {
+    .swatch {
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+    }
+}
+
 .nav-theme-menu {
     position: absolute;
     top: calc(100% + 10px);

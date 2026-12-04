@@ -137,8 +137,13 @@ function initThemes(nav: HTMLElement): void {
     const wrap = nav.querySelector<HTMLElement>('.nav-themes')!,
         button = wrap.querySelector<HTMLButtonElement>('.nav-theme-btn')!,
         items = [...wrap.querySelectorAll<HTMLButtonElement>('[data-theme-id]')];
+    // Roving tabindex: the checked theme is the menu's one Tab stop, the arrows reach the others
     const sync = () =>
-        items.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeId === currentTheme())));
+        items.forEach((b) => {
+            const checked = b.dataset.themeId === currentTheme();
+            b.setAttribute('aria-checked', String(checked));
+            b.tabIndex = checked ? 0 : -1;
+        });
     const setOpen = (open: boolean) => {
         wrap.classList.toggle('open', open);
         button.setAttribute('aria-expanded', String(open));

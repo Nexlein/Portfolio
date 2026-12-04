@@ -89,6 +89,16 @@ describe('content blocks', () => {
             expect(current('footer', '/')).toEqual([]);
         });
 
+        it('names the theme menu by its button, with no theme a Tab stop until the script knows the checked one', () => {
+            const nav = render('nav', lang);
+            const menu = nav.querySelector('[role="menu"]')!;
+            expect(nav.querySelector(`#${menu.getAttribute('aria-labelledby')}`)).toBe(
+                nav.querySelector('.nav-theme-btn')
+            );
+            for (const item of menu.querySelectorAll('[role="menuitemradio"]'))
+                expect(item.getAttribute('tabindex')).toBe('-1');
+        });
+
         it('prints the QR code to the home page in the CV language', () => {
             const img = render('cv-qr', lang).querySelector('img')!;
             expect(img.getAttribute('src')).toBe(QR_CODE[lang]);

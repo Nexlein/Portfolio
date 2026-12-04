@@ -194,6 +194,27 @@ test.describe('nav', () => {
         await expect(button).toHaveAttribute('aria-expanded', 'false');
     });
 
+    test('the theme menu is named, and only its checked theme is a Tab stop (roving tabindex)', async ({ page }) => {
+        await page.goto('/');
+        const button = page.locator('.nav-theme-btn');
+        await expect(page.locator('[data-theme-id][aria-checked="true"]')).toHaveAttribute('tabindex', '0');
+        await expect(page.locator('[data-theme-id][aria-checked="false"]')).toHaveAttribute('tabindex', '-1');
+        await button.focus();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('menu')).toHaveAccessibleName(en.site.nav.theme); // named by its button
+        await page.keyboard.press('ArrowDown'); // the arrows still reach the other theme
+        await expect(page.locator('[data-theme-id][aria-checked="false"]')).toBeFocused();
+        await page.keyboard.press('Enter');
+        // The pick moves the Tab stop with it
+        await expect(page.locator('[data-theme-id][aria-checked="true"]')).toHaveAttribute('tabindex', '0');
+        await expect(page.locator('[data-theme-id][aria-checked="false"]')).toHaveAttribute('tabindex', '-1');
+        await expect(button).toBeFocused();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab'); // one Tab leaves the menu, which closes behind it
+        await expect(page.locator('.nav-pause')).toBeFocused();
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
     test('marks the page itself as current where the nav or the footer links to it', async ({ page }) => {
         await page.goto('/cv.html');
         await expect(page.locator('.nav-cv')).toHaveAttribute('aria-current', 'page');
@@ -205,6 +226,14 @@ test.describe('nav', () => {
         await expect(page.locator('.footer a[href="/fr/legal.html"]')).toHaveAttribute('aria-current', 'page');
         await page.goto('/');
         await expect(page.locator('[aria-current="page"]')).toHaveCount(0);
+    });
+
+    test('in forced colours the theme button still shows its swatch', async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active' });
+        await page.goto('/');
+        const swatch = page.locator('.nav-theme-btn .swatch');
+        await expect(swatch).toHaveCSS('background-image', /gradient/);
+        await expect(swatch).toHaveCSS('border-top-width', '1px');
     });
 });
 
