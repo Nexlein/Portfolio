@@ -196,18 +196,22 @@ test.describe('pause animations', () => {
         await expect.poll(where, { timeout: 4000 }).not.toBe(held);
     });
 
-    test('a video stops while paused, and plays again once the pause is lifted', async ({ page }) => {
-        await page.goto(`/projects/${video.id}.html`);
-        const clip = page.locator('#project-media video');
-        await expect(clip).toHaveJSProperty('paused', false);
-        await toggle(page);
-        await expect(clip).toHaveJSProperty('paused', true);
-        await page.reload();
-        await clip.scrollIntoViewIfNeeded();
-        await page.waitForTimeout(500);
-        await expect(clip).toHaveJSProperty('paused', true); // loaded paused: it never starts
-        await toggle(page);
-        await expect(clip).toHaveJSProperty('paused', false);
+    test.describe(() => {
+        test.use({ playVideos: true }); // WebKit plays no video otherwise (playwright.config.ts)
+
+        test('a video stops while paused, and plays again once the pause is lifted', async ({ page }) => {
+            await page.goto(`/projects/${video.id}.html`);
+            const clip = page.locator('#project-media video');
+            await expect(clip).toHaveJSProperty('paused', false);
+            await toggle(page);
+            await expect(clip).toHaveJSProperty('paused', true);
+            await page.reload();
+            await clip.scrollIntoViewIfNeeded();
+            await page.waitForTimeout(500);
+            await expect(clip).toHaveJSProperty('paused', true); // loaded paused: it never starts
+            await toggle(page);
+            await expect(clip).toHaveJSProperty('paused', false);
+        });
     });
 
     test('no button without JavaScript, nor with reduced motion (nothing moves by itself then)', async ({
