@@ -153,6 +153,7 @@ Rules for HTML and scripts:
 - Videos: `preload="none"`, played only on screen (IntersectionObserver in `src/ui/video.ts`), paused off screen. A video the visitor paused stays paused. Under `prefers-reduced-motion` they never autoplay; while animations are paused they stop, and play again once the pause is lifted.
 - Analytics: Vercel Web Analytics, cookie-free, loaded only in builds made on Vercel (`IS_VERCEL_BUILD` in `vite.config.ts`, script in `src/core/analytics.ts`), and never in a browser that objected ([operations.md](operations.md#analytics-opt-out)).
 - Themes: sets of custom properties on `html[data-theme]` in `src/styles/tokens.css`; the list is in `src/components/Nav/themes.ts`.
+- Touch targets: on a coarse pointer every control is at least 44px square, without overlapping its neighbour. A small one keeps its look and gets an invisible hit area (an `::after` set by `--hit`, next to the element's own styles); controls side by side grow instead (the hero's dots, the domain chips, the range buttons). `e2e/phone.spec.ts` checks them at 375px.
 
 ### Nav
 
@@ -186,6 +187,8 @@ A pause button in the nav, on every page, holds still everything that moves by i
 What the pause stops: the hero simulation and its title rotation, the project map's drift and thoughts, the story and numbers timers, the scroll cue, project videos. What it leaves to reduced motion only: one-shot entrances (reveals, chart draw-ins, count-ups, the map's boot) and effects that follow the visitor's own input (smooth scrolling, the hero's scroll lift, hover and menu transitions); those still check `prefersReducedMotion()`.
 
 Without JavaScript the nav button is hidden (`html:not(.js)`). Under `prefers-reduced-motion: reduce` both buttons are hidden: nothing moves by itself, so there is nothing to pause.
+
+In-page links on the home page glide to their section (`src/ui/glide.ts`), or jump there at once under reduced motion. Either way the hash replaces the current history entry and the section takes the focus.
 
 ## Recipes
 

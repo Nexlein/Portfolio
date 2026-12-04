@@ -18,7 +18,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## e2e
 - **fixtures.ts** (34) — `page` that fails the test on any console error, uncaught exception or CSP violation, so every scenario also checks that nothing broke si...
   - exports: VideoOptions, test
-- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, project.spec.ts
+- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, phone.spec.ts, project.spec.ts
 
 ## scripts
 - **brand-images.ts** (100) — Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what LinkedIn and X expect) and the...
@@ -30,7 +30,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → data/projects, ui/video
 
 ## src/components/Charts
-- **Charts.css** (872) — Path chart and the numbers deck.
+- **Charts.css** (949) — Path chart and the numbers deck.
   - ← index.html
 - **Charts.ts** (450) — Interactions on the build-time charts: the path chart's range buttons and crosshair, and the numbers deck's arrows.
   - exports: initPathChart, initPathStory, initNumbers
@@ -58,7 +58,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (369) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (379) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
 - **Hero.ts** (145) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
@@ -150,8 +150,8 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource, projectBreadcrumbs
   - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
-- **text.ts** (62) — A text without its HTML tags.
-  - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
+- **text.ts** (114) — A text without its HTML tags.
+  - exports: stripTags, firstSentence, clampWords, typeset, keepsWhole, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
 - **time.ts** (27) — Dates as fractional years, the unit of the charts and of every month the pages print.
@@ -203,7 +203,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: experience, skills, education, certifications, projectBlocks, contact, QR_CODE, qr
   - → data/profile, data/projects, core/site, core/translate
   - ← pages/content/render
-- **cv.css** (363) — CV: a sheet on the site's stage.
+- **cv.css** (381) — CV: a sheet on the site's stage.
   - ← cv.html
 - **cv.ts** (7) — CV page: the content is rendered at build time (src/pages/cv/blocks.ts); this adds the nav and the print button.
   - → core/analytics, components/Nav/Nav
@@ -217,9 +217,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: availability, featured, heroTitleRoom, workTitle, domainQuery, projectList, mapBlock, mapMore, experience, pathBlock, numbersBlock, method, methodSource, contact, email
   - → data/profile, data/projects, core/site, core/translate, ui/icons, ui/video, components/Charts/data, components/Charts/render, core/time, core/text, components/NeuralMap/graph, components/NeuralMap/render
   - ← pages/content/render
-- **home.css** (510) — Home sections that are not components of their own: selected work, the project list, experience, contact.
+- **home.css** (577) — Home sections that are not components of their own: selected work, the project list, experience, contact.
   - ← index.html
-- **home.ts** (276) — Home page.
+- **home.ts** (279) — Home page.
   - → core/analytics, core/i18n, ui/glide, ui/motion, components/Nav/Nav, components/Hero/Hero, components/Charts/Charts, ui/boot, ui/reveal, components/NeuralMap/NeuralMap
   - ← index.html
 
@@ -258,7 +258,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (447) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (468) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, legal.html, project.html
 - **tokens.css** (101) — Design tokens.
@@ -268,7 +268,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **boot.ts** (14) — Start a page's scripts in turn.
   - exports: boot
   - ← pages/home/home, pages/legal/legal, pages/project/project
-- **glide.ts** (58) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
+- **glide.ts** (69) — In-page links glide to their section instead of jumping (about 0.7 s, eased).
   - exports: ease, initGlide
   - → ui/motion
   - ← pages/home/home

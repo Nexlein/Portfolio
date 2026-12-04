@@ -118,6 +118,25 @@ test.describe('charts', () => {
         }
     });
 
+    test("in forced colours the charts' words take the system's text colour, not the theme's faint grey", async ({
+        page
+    }) => {
+        await page.emulateMedia({ forcedColors: 'active' });
+        await page.goto('/');
+        const { text, fills } = await page.evaluate(() => {
+            const probe = document.createElement('span');
+            probe.style.color = 'CanvasText';
+            document.body.append(probe);
+            const canvasText = getComputedStyle(probe).color;
+            probe.remove();
+            const words = [...document.querySelectorAll('.path-svg text, .chart-card text')].filter(
+                (t) => getComputedStyle(t).display !== 'none' && !t.closest('.mark.on') // the lit checkpoint: Highlight
+            );
+            return { text: canvasText, fills: [...new Set(words.map((t) => getComputedStyle(t).fill))] };
+        });
+        expect(fills).toEqual([text]);
+    });
+
     test("a screen reader gets the path chart's values as a table", async ({ page }) => {
         await page.goto('/');
         const table = page.getByRole('table', { name: 'Distinct skills at each step' });
