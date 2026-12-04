@@ -146,18 +146,18 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **site.ts** (14) — Facts about the site and its owner, shared by the build (SEO, sitemap, structured data) and tests.
   - exports: SITE, OWNER
   - ← scripts/brand-images, components/Footer/render, core/structured-data, pages/cv/blocks, pages/home/blocks, pages/legal/blocks, vite-plugins/pages
-- **structured-data.ts** (80) — schema.org JSON-LD for search engines (rendered into each page at build time).
-  - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource
-  - → data/profile, data/projects, core/site, core/translate
+- **structured-data.ts** (107) — schema.org JSON-LD for search engines (rendered into each page at build time).
+  - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource, projectBreadcrumbs
+  - → data/profile, data/projects, core/site, core/time, core/translate
   - ← vite-plugins/pages
 - **text.ts** (62) — A text without its HTML tags.
   - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
-- **time.ts** (27) — Dates as fractional years, the unit of the charts and of every month the pages print.
-  - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
+- **time.ts** (30) — Dates as fractional years, the unit of the charts and of every month the pages print.
+  - exports: yearOf, thisMonth, isoMonth, nearestMonth, monthLabel, MONTHS, monthName
   - → core/lang
-  - ← components/Charts/Charts, components/Charts/data, components/Charts/render, pages/home/blocks, pages/project/render
+  - ← components/Charts/Charts, components/Charts/data, components/Charts/render, core/structured-data, pages/home/blocks, pages/project/render
 - **translate.ts** (54) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
   - exports: lookup, scoped, domainName, clientStrings, translateTree
   - → i18n/en, i18n/fr, core/lang, core/text
@@ -183,10 +183,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (272) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (273) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (272) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (273) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
@@ -293,7 +293,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: boot.test.ts, glide.test.ts, video.dom.test.ts, video.test.ts
 
 ## vite-plugins
-- **pages.ts** (261) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
+- **pages.ts** (266) — Vite plugin sitePages: renders every page in PAGES once per language at build time, and writes sitemap.xml.
   - exports: PageSpec, PAGES, NOT_FOUND, outputFile, renderPage, sitemap, sitePages
   - → data/projects, core/site, core/text, core/structured-data, core/translate, core/lang, pages/content/render, pages/project/render
 - **shared-head.ts** (90) — Vite plugin sharedHead: the tags every page needs in <head> (favicon, theme and language script).
