@@ -66,18 +66,111 @@ export function changeText(
 }
 
 /**
- * The month labels a phone keeps (CSS hides the others there): about three, never closer than a third of the range,
- * and a January (it names its year) wins over the first label when the two are close.
+ * A month label under the plot. One at the very start reads from there and one at the very end reads up to half a
+ * character before it (Charts.ts moves it), so neither runs past the card or into the values on the right.
  */
-function narrowTicks(axis: Tick[], t0: number, now: number): Set<Tick> {
-    const gap = (now - t0) / 3.2;
-    const kept: Tick[] = [];
-    for (const tk of axis) {
+interface AxisLabel {
+    tk: Tick;
+    x: number;
+    text: string;
+    edge: 'first' | 'last' | '';
+}
+
+/**
+ * How tall a month label is drawn, in chart units, on the narrowest screen of each layout that scales it up
+ * (Charts.css, src/ui/svg-scale.ts): a phone at 320 px (the narrowest WCAG asks to reflow to) shows the plot about
+ * 226 px wide and a tablet at 601 px about 506 px, so their 11 px labels are 53 and 24 units tall. A character of
+ * Plex Mono is 0.6 of that. Measured in e2e/home-charts.spec.ts.
+ */
+const PHONE_EM = 53;
+const TABLET_EM = 24;
+
+/**
+ * On a tablet the checkpoint names are drawn 11 px tall too (TABLET_EM units), twice what their rows are laid out for,
+ * and a character of Schibsted Grotesk is at most 0.55 of that ("Bac + bootcamp C" is the widest); a school year's
+ * name is 10 px, a Plex Mono character with its letter spacing 0.64 of that. Measured in e2e/home-charts.spec.ts.
+ */
+const TABLET_MARK_CHAR = 0.55 * TABLET_EM;
+const TABLET_PHASE_CHAR = 0.64 * TABLET_EM * (10 / 11);
+
+/** How far a label reaches left and right of its x, for labels `em` units tall. */
+function reach(lb: AxisLabel, em: number): [number, number] {
+    const w = lb.text.length * 0.6 * em;
+    if (lb.edge === 'first') return [0, w];
+    if (lb.edge === 'last') return [w + em / 2, -em / 2];
+    return [w / 2, w / 2];
+}
+
+/**
+ * The month labels a smaller screen keeps (CSS hides the others there): about `parts` of them, never closer than that
+ * share of the range nor than a character apart, none reaching into the values on the right, and a January (it names
+ * its year) wins over the first label when the two are close.
+ */
+function fewerTicks(labels: AxisLabel[], t0: number, now: number, em: number, parts: number): Set<AxisLabel> {
+    const gap = (now - t0) / parts;
+    const kept: AxisLabel[] = [];
+    for (const lb of labels) {
+        const [left, right] = reach(lb, em);
+        if (lb.x + right > PATH.W - PATH.R) continue;
         const last = kept[kept.length - 1];
-        if (!last || tk.t - last.t >= gap - 1e-9) kept.push(tk);
-        else if (tk.month === 0 && last.month !== 0 && kept.length === 1) kept[0] = tk;
+        if (!last || (lb.tk.t - last.tk.t >= gap - 1e-9 && lb.x - left - (last.x + reach(last, em)[1]) >= 0.6 * em))
+            kept.push(lb);
+        else if (lb.tk.month === 0 && last.tk.month !== 0 && kept.length === 1) kept[0] = lb;
     }
     return new Set(kept);
+}
+
+/** Where a checkpoint's name goes: its row (-1 when none has room) and how it reads ('' centred on its dot). */
+interface Placed {
+    row: number;
+    anchor: '' | 'start' | 'end';
+}
+
+/**
+ * The first row with room for a name `w` wide at `mx` (`ends`: where each row's last name ends, `gap` added). A name
+ * at the very start or end of a range reads from that edge, so it stays inside the picture.
+ */
+function place(ends: number[], mx: number, w: number, gap: number): Placed {
+    const anchor = mx - w / 2 < 0 ? 'start' : mx + w / 2 > PATH.W ? 'end' : '';
+    const left = anchor === 'start' ? mx : anchor === 'end' ? mx - w : mx - w / 2;
+    const row = ends.findIndex((end) => left > end);
+    if (row >= 0) ends[row] = left + w + gap;
+    return { row, anchor };
+}
+
+/** A name laid out on a tablet: its row, its extent and its dot's x (its rule runs from the name down to the dot). */
+interface Taken {
+    row: number;
+    left: number;
+    right: number;
+    mx: number;
+}
+
+/**
+ * A tablet's own layout of a name `w` wide at `mx`, the names already `taken` kept `gap` away: centred on its dot,
+ * else reading from it to the right, then to the left, in the first of three rows where it touches no other name.
+ * A place where no other checkpoint's rule runs through it (nor its own rule through a name below) comes first; wider
+ * screens do not look for one. -1: no room, the checkpoint keeps its dot.
+ */
+function placeApart(taken: Taken[], mx: number, w: number, gap: number): Placed {
+    for (const rules of [true, false])
+        for (const anchor of ['', 'start', 'end'] as const) {
+            const left = anchor === 'start' ? mx : anchor === 'end' ? mx - w : mx - w / 2,
+                right = left + w;
+            if (left < 0 || right > PATH.W) continue;
+            const clear = (r: number) =>
+                taken.every(
+                    (o) =>
+                        (o.row !== r || right + gap <= o.left || o.right + gap <= left) &&
+                        (!rules || o.row >= r || o.mx < left - gap / 2 || o.mx > right + gap / 2) &&
+                        (!rules || o.row <= r || mx < o.left - gap / 2 || mx > o.right + gap / 2)
+                );
+            const row = [0, 1, 2].find(clear);
+            if (row === undefined) continue;
+            taken.push({ row, left, right, mx });
+            return { row, anchor };
+        }
+    return { row: -1, anchor: '' };
 }
 
 /** The plot itself, for a range starting at t0. */
@@ -90,60 +183,120 @@ export function pathSvg(lang: Lang, points: Point[], t0: number, now: number): s
     const samples = pathSamples(points, t0, now, domain);
     const line = samples.map(([px, py], i) => `${i ? 'L' : 'M'}${f1(px)} ${f1(py)}`).join('');
     const ticks = yTicks(domain.lo, domain.hi);
-    const axis = timeTicks(t0, now);
-    const narrow = narrowTicks(axis, t0, now);
-    // The band of life along the bottom: before Epitech, then each school year (a label only where it fits)
-    const phases = phasesIn(t0, now)
-        .map((ph, i) => {
-            const x0 = x(ph.from),
-                x1 = x(ph.to),
-                mid = (x0 + x1) / 2,
-                room = x1 - x0;
-            const long = phaseLabel(lang, ph.year, ph.start),
-                short = phaseLabel(lang, ph.year, ph.start, true);
-            const text =
-                room > long.length * 7.5
-                    ? `<text class="phase-label" x="${f1(mid)}" y="${H - B - 6}">${long}</text>`
-                    : room > short.length * 7.5
-                      ? `<text class="phase-label" x="${f1(mid)}" y="${H - B - 6}">${short}</text>`
-                      : '';
-            return `<g class="phase${i % 2 ? ' odd' : ''}"><rect x="${f1(x0)}" y="${H - B - 18}" width="${f1(room)}" height="18" />${text}</g>`;
-        })
-        .join('');
-    // Checkpoint labels take the first free row; when none is free the checkpoint keeps a dot and a tooltip
-    const rowsEnd = [-Infinity, -Infinity, -Infinity];
+    const axisLabel = (tk: Tick, text: string): AxisLabel => {
+        const at = x(tk.t);
+        return { tk, x: at, text, edge: at < L + 40 ? 'first' : at > W - R - 40 ? 'last' : '' };
+    };
+    const ticksOn = timeTicks(t0, now);
+    const axis = ticksOn.map((tk, i) =>
+        axisLabel(tk, `${MONTHS[lang][tk.month]}${tk.month === 0 || i === 0 ? ` ${tk.year}` : ''}`)
+    );
+    // On a range longer than about a year a phone names the years only, short enough for its width: the one the range
+    // starts in, then each January (Charts.css shows .phone there only)
+    const byYear =
+        now - t0 > 13 / 12
+            ? [
+                  { t: t0, month: Math.round(t0 * 12) % 12, year: Math.floor(t0 + 1e-9) },
+                  ...ticksOn.filter((tk) => tk.month === 0 && tk.t > t0 + 1e-6)
+              ].map((tk) => axisLabel(tk, String(tk.year)))
+            : [];
+    const phone = byYear.length ? new Set<AxisLabel>() : fewerTicks(axis, t0, now, PHONE_EM, 3.2),
+        tablet = fewerTicks(axis, t0, now, TABLET_EM, 6.4),
+        years = fewerTicks(byYear, t0, now, PHONE_EM, Infinity); // only their width keeps them apart
+    // The band of life along the bottom: before Epitech, then each school year (a name only where it fits: a tablet
+    // draws it bigger, so it may keep the short one there, or none; Charts.css shows .tablet and hides .wider there)
+    const phases = phasesIn(t0, now).map((ph, i) => {
+        const x0 = x(ph.from),
+            x1 = x(ph.to),
+            room = x1 - x0,
+            odd = i % 2 ? ' odd' : '';
+        const long = phaseLabel(lang, ph.year, ph.start),
+            short = phaseLabel(lang, ph.year, ph.start, true);
+        const fitting = (perChar: number) =>
+            room > long.length * perChar ? long : room > short.length * perChar ? short : '';
+        const name = fitting(7.5),
+            onTablet = fitting(TABLET_PHASE_CHAR);
+        const mid = f1((x0 + x1) / 2);
+        // The same name for every screen, or one for wider screens and one for a tablet
+        const named = (
+            name === onTablet
+                ? [[name, '']]
+                : [
+                      [name, ' wider'],
+                      [onTablet, ' tablet']
+                  ]
+        ).filter((n): n is [string, string] => !!n[0]);
+        return {
+            band: `<g class="phase${odd}"><rect x="${f1(x0)}" y="${H - B - 18}" width="${f1(room)}" height="18" /></g>`,
+            // Where the curve stops across the band: the name's width in its own font size (0.64em a character with
+            // the letter spacing) and half a character on each side, centred by Charts.css
+            gap: named
+                .map(
+                    ([s, tier]) =>
+                        `<rect class="phase-gap${tier}" x="${mid}" y="${H - B - 18}" width="${(s.length * 0.64 + 0.64).toFixed(2)}em" height="18" fill="black" />`
+                )
+                .join(''),
+            label: named
+                .map(([s, tier]) => `<text class="phase-label${odd}${tier}" x="${mid}" y="${H - B - 6}">${s}</text>`)
+                .join('')
+        };
+    });
+    // Checkpoint labels take the first free row; when none is free the checkpoint keeps a dot and a tooltip. A tablet
+    // draws them twice the size these rows are laid out for, so it lays them out again, rows further apart (Charts.css
+    // shows .tablet and hides .wider there); a name with no room there either keeps only its dot on a tablet
+    const rowsEnd = [-Infinity, -Infinity, -Infinity],
+        tabletTaken: Taken[] = [];
     const marks = CHECKPOINTS.filter((c) => yearOf(c.date) >= t0 - 1e-9 && yearOf(c.date) <= now)
         .map((c) => {
             const label = c.label[lang],
                 mx = x(yearOf(c.date)),
-                my = y(valueAt(points, yearOf(c.date))),
-                half = label.length * 3.3 + 8;
-            // A checkpoint at the very start or end of a range keeps its name inside the picture
-            const anchor = mx - half < 0 ? 'start' : mx + half > W ? 'end' : '';
-            const left = anchor === 'start' ? mx : anchor === 'end' ? mx - 2 * half : mx - half;
-            const row = rowsEnd.findIndex((end) => left > end);
-            if (row < 0)
+                my = y(valueAt(points, yearOf(c.date)));
+            const wide = place(rowsEnd, mx, label.length * 6.6 + 16, 0);
+            if (wide.row < 0)
                 return `<g class="mark" data-cp="${c.id}"><circle class="mark-hit" cx="${f1(mx)}" cy="${f1(my)}" r="16" /><circle class="mark-dot" cx="${f1(mx)}" cy="${f1(my)}" r="3.5"><title>${label}</title></circle></g>`;
-            rowsEnd[row] = left + 2 * half;
-            return `<g class="mark" data-cp="${c.id}"><line x1="${f1(mx)}" x2="${f1(mx)}" y1="${18 + row * 22}" y2="${f1(my)}" /><text class="${anchor}" x="${f1(mx)}" y="${12 + row * 22}">${label}</text><circle class="mark-hit" cx="${f1(mx)}" cy="${f1(my)}" r="16" /><circle class="mark-dot" cx="${f1(mx)}" cy="${f1(my)}" r="3.5" /></g>`;
+            const big = placeApart(tabletTaken, mx, label.length * TABLET_MARK_CHAR, TABLET_EM / 2);
+            // The rule from the name down to the dot, and the name: rows 22 units apart, 30 on a tablet
+            const named = ({ row, anchor }: Placed, step: number, tier: string) =>
+                `<line${tier ? ` class="${tier}"` : ''} x1="${f1(mx)}" x2="${f1(mx)}" y1="${18 + row * step}" y2="${f1(my)}" /><text class="${[anchor, tier].filter(Boolean).join(' ')}" x="${f1(mx)}" y="${12 + row * step}">${label}</text>`;
+            const names =
+                wide.row === 0 && big.row === 0 && wide.anchor === big.anchor
+                    ? named(wide, 22, '') // the same place on every screen
+                    : named(wide, 22, 'wider') + (big.row < 0 ? '' : named(big, 30, 'tablet'));
+            return `<g class="mark" data-cp="${c.id}">${names}<circle class="mark-hit" cx="${f1(mx)}" cy="${f1(my)}" r="16" /><circle class="mark-dot" cx="${f1(mx)}" cy="${f1(my)}" r="3.5" /></g>`;
         })
         .join('');
     return `<svg class="path-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(lang, 'path.aria', { n: total })}">
-<defs><linearGradient id="path-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="stop-top" /><stop offset="1" class="stop-bottom" /></linearGradient></defs>
-<g class="grid">${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" /><text${ticks.length > 3 && i % 2 ? ' class="value-minor"' : ''} x="${W - R + 10}" y="${f1(y(v) + 4)}">${v}</text>`).join('')}${axis.map((tk, i) => `<text class="tick${narrow.has(tk) ? '' : ' wide'}${x(tk.t) < L + 40 ? ' first' : ''}" x="${f1(x(tk.t))}" y="${H - 8}">${MONTHS[lang][tk.month]}${tk.month === 0 || i === 0 ? ` ${tk.year}` : ''}</text>`).join('')}</g>
+<defs><linearGradient id="path-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="stop-top" /><stop offset="1" class="stop-bottom" /></linearGradient><mask id="path-gaps"><rect width="${W}" height="${H}" fill="white" />${phases.map((ph) => ph.gap).join('')}</mask></defs>
+<g class="grid">${ticks.map((v, i) => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" /><text${ticks.length > 3 && i % 2 ? ' class="value-minor"' : ''} x="${W - R + 10}" y="${f1(y(v) + 4)}">${v}</text>`).join('')}</g>
 <path class="area" d="${line}L${f1(x(now))} ${H - B}L${f1(x(t0))} ${H - B}Z" />
-<g class="phases">${phases}</g>
-<path class="line" pathLength="1" d="${line}" />
+<g class="phases">${phases.map((ph) => ph.band).join('')}</g>
+<path class="line" pathLength="1" d="${line}" mask="url(#path-gaps)" />
 <circle class="now" cx="${f1(x(now))}" cy="${f1(y(total))}" r="4.5" />
 <g class="cross" visibility="hidden"><line class="cross-x" y1="${T - 10}" y2="${H - B}" /><circle class="cross-dot" r="4.5" /></g>
 <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" />
-<g class="marks">${marks}</g></svg>`;
+<g class="marks">${marks}</g>
+<g class="labels">${phases.map((ph) => ph.label).join('')}${axis.map((lb) => `<text class="tick${phone.has(lb) ? '' : ' wide'}${tablet.has(lb) ? '' : ' wider'}${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}">${lb.text}</text>`).join('')}${[...years].map((lb) => `<text class="tick phone${lb.edge ? ` ${lb.edge}` : ''}" x="${f1(lb.x)}" y="${H - 8}">${lb.text}</text>`).join('')}</g></svg>`;
 }
 
 /** What a step is, in words: a checkpoint's name, "<project> started", or nothing (the start and end points). */
 function whatOf(lang: Lang, p: Point): string {
     if (p.m?.checkpoint) return p.m.checkpoint.label[lang];
     return p.m?.project ? t(lang, 'path.shipped', { p: p.m.project.title }) : '';
+}
+
+/**
+ * The values the tooltip shows, as a table for screen readers: every step's month, count and name, oldest first.
+ * Hidden by a wrapper: a table is never narrower than its content, so on itself .sr-only would widen a phone's page.
+ */
+function pathTable(lang: Lang, points: Point[]): string {
+    const head = (['month', 'skills', 'step'] as const)
+        .map((k) => `<th scope="col">${t(lang, `path.table.${k}`)}</th>`)
+        .join('');
+    const rows = points
+        .filter((p) => p.m) // the start and end points name no step
+        .map((p) => `<tr><th scope="row">${monthName(p.t, lang)}</th><td>${p.v}</td><td>${whatOf(lang, p)}</td></tr>`)
+        .join('');
+    return `<div class="sr-only"><table><caption>${t(lang, 'path.table.caption')}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /**
@@ -181,10 +334,10 @@ export function pathChart(lang: Lang, projects: ProjectEntry[], now: number): st
   <div class="path-ticker">
     <div><p class="path-symbol">${t(lang, 'path.symbol')}</p>
       <p class="path-total"><span class="count" data-to="${total}">${total}</span><span class="path-delta${change.up ? '' : ' flat'}" aria-live="polite">${change.text}<span class="sr-only"> ${change.over}</span></span></p></div>
-    <div class="segmented path-range" role="group" aria-label="${t(lang, 'path.range')}">${RANGES.map((r) => `<button type="button" data-range="${r.id}"${r === first ? ' aria-pressed="true"' : ''}>${t(lang, `path.ranges.${r.id}`)}</button>`).join('')}</div>
+    <div class="segmented path-range" role="group" aria-label="${t(lang, 'path.range')}">${RANGES.map((r) => `<button type="button" data-range="${r.id}" aria-pressed="${r === first}">${t(lang, `path.ranges.${r.id}`)}<span class="sr-only"> (${t(lang, `path.rangeNames.${r.id}`)})</span></button>`).join('')}</div>
   </div>
   <div class="path-plot">${pathSvg(lang, points, points[0].t, now)}<div class="path-tip" aria-hidden="true" hidden></div></div>
-  ${later}<script type="application/json" class="path-data">${json}</script>
+  ${pathTable(lang, points)}${later}<script type="application/json" class="path-data">${json}</script>
 </div>`;
 }
 
