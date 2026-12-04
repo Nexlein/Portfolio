@@ -137,11 +137,6 @@
     display: none;
 }
 
-/* Phones and no map: the query buttons have nothing to light up */
-.work:not([data-wide]) .desk-only {
-    display: none;
-}
-
 .list-more {
     display: flex;
     justify-content: center;
@@ -382,6 +377,41 @@
 
     .exp-nav {
         inset: auto 16px 14px auto;
+    }
+
+    /* No map: the domain chips filter the list. Too many for one row on a phone, they wrap: each one a pill of its own,
+       with the segmented control's type and pressed look, rather than one track grown into a box */
+    .work-tools .query {
+        gap: 8px;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .work-tools .query button {
+        border: 1px solid var(--hair);
+        background: var(--raised);
+    }
+
+    .work-tools .query button[aria-pressed='true'] {
+        border-color: var(--muted);
+        background: var(--surface);
+    }
+}
+
+/* Touch, no map: every chip is a 44px target of its own, so wrapped rows never share one. A square over the pill
+   takes the taps its rounded ends would miss */
+@media (width <= 900px) and (pointer: coarse) {
+    .work-tools .query button {
+        position: relative;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .work-tools .query button::after {
+        content: '';
+        position: absolute;
+        inset: -1px; /* from inside the 1px border: the chip's whole box */
     }
 }
 

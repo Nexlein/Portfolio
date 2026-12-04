@@ -71,7 +71,7 @@
                     </p>
                     <p class="features-label mono" data-i18n="home.featured.label"></p>
                     <div class="features" data-render="featured"></div>
-                    <div class="work-tools desk-only">
+                    <div class="work-tools" hidden>
                         <span class="sr-only" id="ask-label" data-i18n="home.work.ask"></span>
                         <div
                             class="segmented query"
@@ -79,7 +79,7 @@
                             aria-labelledby="ask-label"
                             data-render="domain-query"
                         ></div>
-                        <span class="sr-only" id="view-label" data-i18n="home.work.viewLabel"></span>
+                        <span id="view-label" data-i18n="home.work.viewLabel" hidden></span>
                         <div class="segmented work-view" role="group" aria-labelledby="view-label" hidden>
                             <button type="button" data-view="map" data-i18n="home.work.viewMap"></button>
                             <button type="button" data-view="list" data-i18n="home.work.viewList"></button>

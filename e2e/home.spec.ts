@@ -19,6 +19,7 @@ test.describe('without JavaScript', () => {
         await expect(page.locator('#contact .copy-email')).toHaveCount(1);
         await expect(page.locator('#method .method-item')).toHaveCount(METHOD_ITEMS);
         await expect(page.locator('.hero-copy')).toHaveCSS('opacity', '1'); // reveals never hide content without JS
+        await expect(page.locator('.work-tools')).toBeHidden(); // domain chips that could not filter anything
     });
 });
 
