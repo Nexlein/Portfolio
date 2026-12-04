@@ -431,15 +431,25 @@ test.describe('project map', () => {
                 return [...document.querySelectorAll<HTMLElement>('.nm-card')].flatMap((card) => {
                     const r = card.getBoundingClientRect();
                     const at = (r.top + r.height / 2 - map.top) / map.height;
-                    return at > 0.35 && at < 0.65
-                        ? [{ id: card.dataset.id!, x: r.left + r.width / 2, y: r.top + r.height / 2 }]
-                        : [];
+                    return at > 0.35 && at < 0.65 ? [card.dataset.id!] : [];
                 });
             });
             expect(middle.length, `${width}x${height}`).toBeGreaterThan(0);
-            for (const { id, x, y } of middle) {
+            for (const id of middle) {
                 await page.mouse.move(2, 2);
                 await expect(page.locator('.nm-card.open')).toHaveCount(0);
+                // The card closed last folds back over its neighbours for a moment, and the cards drift: aim at this
+                // card's centre once nothing else covers it there
+                const target = page.locator(`.nm-card[data-id="${id}"]`);
+                const spot = () =>
+                    target.evaluate((el) => {
+                        const r = el.getBoundingClientRect();
+                        const x = r.left + r.width / 2,
+                            y = r.top + r.height / 2;
+                        return document.elementFromPoint(x, y)?.closest('.nm-card') === el ? { x, y } : null;
+                    });
+                await expect.poll(spot, `${id} uncovered`).not.toBeNull();
+                const { x, y } = (await spot())!;
                 // Every time the card opens, counted frame by frame (the sizing pass that measures it is not one)
                 await page.evaluate((cardId) => {
                     const card = document.querySelector<HTMLElement>(`.nm-card[data-id="${cardId}"]`)!;
@@ -454,11 +464,12 @@ test.describe('project map', () => {
                     };
                     watch();
                 }, id);
-                await page.mouse.move(x, y, { steps: 3 });
+                // One jump: steps in between can cross another card, which opens over this one when a step is slow
+                await page.mouse.move(x, y);
                 await page.waitForTimeout(1000); // opening (120 ms) and unfolding (340 ms), then the rest of a loop
                 const opens = await page.evaluate(() => (window as unknown as { opens: number }).opens);
                 expect(opens, `${id} at ${width}x${height}`).toBe(1);
-                await expect(page.locator(`.nm-card[data-id="${id}"]`)).toHaveClass(/\bopen\b/);
+                await expect(target).toHaveClass(/\bopen\b/);
             }
         }
     });
