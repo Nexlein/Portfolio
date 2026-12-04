@@ -93,13 +93,13 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: neural.test.ts, stage.dom.test.ts, value-iteration.test.ts
 
 ## src/components/Nav
-- **Nav.css** (333) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
+- **Nav.css** (526) — Thin frosted bar: name on the left, sections, language, theme, pause and CV on the right.
   - ← 404.html, cv.html, index.html, legal.html, project.html
-- **Nav.ts** (211) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the theme menu, the pause butto...
+- **Nav.ts** (260) — Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the section menu of narrow scre...
   - exports: initNav, placeHash
   - → ui/motion, components/Nav/themes
   - ← pages/cv/cv, pages/home/home, pages/legal/legal, pages/notfound/notfound, pages/project/project
-- **render.ts** (43) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
+- **render.ts** (47) — Top navigation, rendered at build time in every language (data-render="nav"), so links, the language switch, the theme menu and the pause...
   - exports: renderNav
   - → core/translate, components/Nav/themes
   - ← pages/content/render
@@ -183,10 +183,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (276) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (277) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (281) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (282) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
@@ -258,7 +258,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: render.test.ts
 
 ## src/styles
-- **base.css** (469) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
+- **base.css** (447) — Reset, type scale and the few shared building blocks of the redesign (buttons, links, sections, reveals).
   - → styles/tokens.css
   - ← 404.html, cv.html, index.html, legal.html, project.html
 - **tokens.css** (101) — Design tokens.

@@ -24,12 +24,16 @@ export function renderNav(lang: Lang, path: string): string {
             `<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-theme-id="${id}"><span class="swatch" data-theme="${id}" aria-hidden="true"></span>${lookup(lang, `site.themes.${id}`)}</button>`
     ).join('');
 
+    // The section links sit in the bar on wide screens; at 768px and below a button folds them into a menu (Nav.css)
     return `<a class="skip" href="#main">${t('skip')}</a>
 <header class="nav" id="nav">
   <a class="nav-name" href="${onHome ? '#top' : home}">Nielsen<span class="nav-last"> COMBE--BRACCIALE</span></a>
   <nav aria-label="${t('label')}">
     <span class="nav-pill" aria-hidden="true"></span>
-    ${SECTIONS.map((id) => `<a class="nav-link" href="${anchor(id)}" data-section="${id}">${t(id)}</a>`).join('')}
+    <button type="button" class="nav-menu-btn press" aria-expanded="false" aria-controls="nav-sections" aria-label="${t('sections')}"><span class="nav-menu-icon" aria-hidden="true"></span></button>
+    <div class="nav-sections" id="nav-sections">
+      ${SECTIONS.map((id) => `<a class="nav-link" href="${anchor(id)}" data-section="${id}">${t(id)}</a>`).join('')}
+    </div>
     <span class="nav-lang" role="group" aria-label="${t('language')}">${languages}</span>
     <div class="nav-themes">
       <button type="button" class="nav-theme-btn press" id="nav-theme-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${t('theme')}"><span class="swatch" aria-hidden="true"></span></button>

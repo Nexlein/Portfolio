@@ -19,13 +19,14 @@ const store = (key: string, value: string) => {
 
 /**
  * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the
- * theme menu, the pause button, and the language switch: it remembers a language picked by hand (that turns off
- * the first-visit redirect) and opens the other language where the visitor is.
+ * section menu of narrow screens, the theme menu, the pause button, and the language switch: it remembers a language
+ * picked by hand (that turns off the first-visit redirect) and opens the other language where the visitor is.
  */
 export function initNav(): void {
     const nav = document.querySelector<HTMLElement>('#nav nav');
     if (!nav) return;
     initPill(nav);
+    initSections(nav);
     initThemes(nav);
     initPause(nav);
     initProgress();
@@ -51,6 +52,54 @@ export function placeHash(doc: Document = document): string {
     });
     if (!here) return doc.location.hash;
     return here === sections[0] ? '' : `#${here.id}`;
+}
+
+/**
+ * At 768px and below the section links fold into a drop-down under a button (Nav.css): a disclosure, so the links stay
+ * links and Tab walks them. Escape or a press outside closes it and gives the focus back to the button; following a
+ * link closes it too. Wider screens never show the button, and without JavaScript the links stay in the bar.
+ */
+function initSections(nav: HTMLElement): void {
+    const button = nav.querySelector<HTMLButtonElement>('.nav-menu-btn');
+    const panel = nav.querySelector<HTMLElement>('.nav-sections');
+    if (!button || !panel) return;
+    const inside = (node: EventTarget | null) =>
+        node instanceof Node && (button.contains(node) || panel.contains(node));
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+        button.setAttribute('aria-expanded', String(open));
+        panel.classList.toggle('open', open);
+    };
+
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    panel.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a')) setOpen(false); // the glide (or the next page) takes it from here
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !isOpen()) return;
+        setOpen(false);
+        button.focus();
+    });
+    // A press outside closes the menu. If the focus was in it and the press put it nowhere (on text, say), it goes
+    // back to the button rather than to the top of the page; a press on a link or a button keeps its own focus
+    let refocus = false;
+    document.addEventListener('pointerdown', (e) => {
+        refocus = false;
+        if (!isOpen() || inside(e.target)) return;
+        refocus = inside(document.activeElement);
+        setOpen(false);
+    });
+    document.addEventListener('click', () => {
+        if (refocus && (!document.activeElement || document.activeElement === document.body)) button.focus();
+        refocus = false;
+    });
+    // Tab past the last link, or Shift+Tab before the button: the menu has nothing left to offer
+    nav.addEventListener('focusout', (e) => {
+        if (isOpen() && e.relatedTarget && !inside(e.relatedTarget)) setOpen(false);
+    });
+    // Widened past 768px, the links are back in the bar: nothing stays open behind a hidden button
+    matchMedia('(width > 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+    window.addEventListener('pageshow', (e) => e.persisted && setOpen(false));
 }
 
 /**

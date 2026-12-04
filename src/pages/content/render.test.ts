@@ -99,6 +99,15 @@ describe('content blocks', () => {
                 expect(item.getAttribute('tabindex')).toBe('-1');
         });
 
+        it('renders the section menu as a disclosure of the section links', () => {
+            const nav = render('nav', lang);
+            const button = nav.querySelector('.nav-menu-btn')!;
+            expect(button.getAttribute('aria-expanded')).toBe('false');
+            expect(button.getAttribute('aria-label')).toBe(lookup(lang, 'site.nav.sections'));
+            const panel = nav.querySelector(`#${button.getAttribute('aria-controls')}`)!;
+            expect([...panel.querySelectorAll('a')].map((a) => a.dataset.section)).toEqual(['work', 'path', 'contact']);
+        });
+
         it('prints the QR code to the home page in the CV language', () => {
             const img = render('cv-qr', lang).querySelector('img')!;
             expect(img.getAttribute('src')).toBe(QR_CODE[lang]);

@@ -14,6 +14,10 @@ async function switchTo(page: Page, lang: string): Promise<void> {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
+/** The section menu of narrow screens: its button, and the links it folds. */
+const menuButton = (page: Page) => page.locator('.nav-menu-btn');
+const sectionLinks = (page: Page) => page.locator('#nav-sections .nav-link');
+
 test.describe('theme', () => {
     test('the menu switches theme and remembers it', async ({ page }) => {
         await page.goto('/');
@@ -263,6 +267,120 @@ test.describe('language switch keeps the place', () => {
         await page.evaluate(() => scrollTo(0, 0));
         await switchTo(page, 'en');
         await expect(page).toHaveURL(/\/$/); // the hero is the top of the page: no #hash
+    });
+});
+
+test.describe('section menu, at 768px and below', () => {
+    test.use({ viewport: { width: 375, height: 700 } });
+
+    test('a button opens the section links; Escape closes them and returns to it', async ({ page }) => {
+        await page.goto('/');
+        await expect(menuButton(page)).toBeVisible();
+        await expect(menuButton(page)).toHaveAccessibleName(en.site.nav.sections);
+        await expect(menuButton(page)).toHaveAttribute('aria-controls', 'nav-sections');
+        await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+        await expect(sectionLinks(page).first()).toBeHidden();
+        await menuButton(page).click();
+        await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+        await expect(sectionLinks(page)).toHaveText([en.site.nav.work, en.site.nav.path, en.site.nav.contact]);
+        for (const link of await sectionLinks(page).all()) await expect(link).toBeInViewport();
+        await page.keyboard.press('Tab');
+        await expect(sectionLinks(page).first()).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+        await expect(menuButton(page)).toBeFocused();
+        await expect(sectionLinks(page).first()).toBeHidden();
+    });
+
+    test('a press outside closes it and gives the focus back to the button', async ({ page }) => {
+        await page.goto('/');
+        await menuButton(page).focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        await expect(sectionLinks(page).first()).toBeFocused();
+        const lede = (await page.locator('.hero .lede').boundingBox())!;
+        await page.mouse.click(lede.x + 4, lede.y + 4); // text: nothing there takes the focus
+        await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+        await expect(menuButton(page)).toBeFocused();
+    });
+
+    test('following a link closes it, even in the sticky bar far down the page', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('/');
+        await page.evaluate(() => scrollTo(0, 2000));
+        await menuButton(page).click();
+        await expect(sectionLinks(page).nth(2)).toBeInViewport();
+        await sectionLinks(page).nth(2).click();
+        await expect(page).toHaveURL(/#contact$/);
+        await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+        await expect(sectionLinks(page).nth(2)).toBeHidden();
+        await expect(page.locator('#contact')).toBeInViewport();
+    });
+
+    test('from 769px the links are back in the bar and the button is gone', async ({ page }) => {
+        await page.setViewportSize({ width: 769, height: 700 });
+        await page.goto('/fr/'); // the longer French names fit too
+        await expect(menuButton(page)).toBeHidden();
+        for (const link of await sectionLinks(page).all()) await expect(link).toBeVisible();
+        await page.setViewportSize({ width: 768, height: 700 });
+        await expect(menuButton(page)).toBeVisible();
+        await expect(sectionLinks(page).first()).toBeHidden();
+    });
+
+    test.describe('without JavaScript', () => {
+        test.use({ javaScriptEnabled: false });
+
+        test('the links stay in the bar and the button that needs a script is gone', async ({ page }) => {
+            await page.goto('/');
+            await expect(menuButton(page)).toBeHidden();
+            for (const link of await sectionLinks(page).all()) await expect(link).toBeAttached();
+            await expect(sectionLinks(page).first()).toBeVisible();
+            await expect(sectionLinks(page).first()).toBeInViewport();
+        });
+    });
+});
+
+test.describe('touch targets at 375px', () => {
+    test.use({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true });
+    // This block sets its own screen: the phone project would run the desktop one's test again
+    test.beforeEach(() => test.skip(test.info().project.name === 'mobile', 'same run as desktop'));
+
+    test('every control of the bar has a 44px target that meets its neighbours without covering them', async ({
+        page
+    }) => {
+        for (const path of ['/', '/fr/cv.html']) {
+            await page.goto(path);
+            await page.evaluate(() => document.fonts.ready);
+            const targets = await page
+                .locator('.nav-name, .nav-menu-btn, .nav-lang a, .nav-theme-btn, .nav-pause, .nav-cv')
+                .evaluateAll((els) =>
+                    els.map((el) => {
+                        // The target is the ::after, placed against the control's padding box
+                        const box = el.getBoundingClientRect();
+                        const own = getComputedStyle(el);
+                        const hit = getComputedStyle(el, '::after');
+                        const left = box.left + parseFloat(own.borderLeftWidth) + parseFloat(hit.left);
+                        return {
+                            name: el.className || el.textContent,
+                            left,
+                            right: left + parseFloat(hit.width),
+                            width: parseFloat(hit.width),
+                            height: parseFloat(hit.height)
+                        };
+                    })
+                );
+            expect(targets).toHaveLength(7);
+            for (const t of targets) {
+                expect(t.width, `${path} ${t.name}`).toBeGreaterThanOrEqual(44);
+                expect(t.height, `${path} ${t.name}`).toBeGreaterThanOrEqual(44);
+                expect(t.left, `${path} ${t.name}`).toBeGreaterThanOrEqual(0);
+                expect(t.right, `${path} ${t.name}`).toBeLessThanOrEqual(375);
+            }
+            for (let i = 1; i < targets.length; i++)
+                expect(targets[i]!.left, `${path} ${targets[i]!.name}`).toBeGreaterThanOrEqual(
+                    targets[i - 1]!.right - 0.5
+                );
+        }
     });
 });
 

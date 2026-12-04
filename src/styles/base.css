@@ -311,40 +311,18 @@ button {
     }
 }
 
-/* Touch: small links and chips get a hit area of 44px without changing how they look */
+/* Touch: small links get a hit area of 44px without changing how they look (the nav's and the footer's: their own
+   CSS). Links that can end at the screen's edge (the contact row at 320px) grow upwards and downwards only: a hit area
+   sticking out sideways makes the page scroll sideways */
 @media (pointer: coarse) {
-    .nav-lang a {
-        --hit: -9px -4px;
-    }
-
-    /* The 30px round pause button: 44px all round */
-    .nav-pause {
-        --hit: -7px;
-    }
-
-    /* Links that can end at the screen's edge (the contact row at 320px) grow upwards and downwards only: a hit area
-       sticking out sideways makes the page scroll sideways */
-    .link {
-        --hit: -12px 0;
-    }
-
-    .nav-name,
-    .nav-link,
-    .nav-lang a,
-    .nav-pause,
     .link {
         position: relative;
     }
 
-    /* The footer's links have their own 44px target, on every screen (Footer.css) */
-    .nav-name::after,
-    .nav-link::after,
-    .nav-lang a::after,
-    .nav-pause::after,
     .link::after {
         content: '';
         position: absolute;
-        inset: var(--hit, -12px -8px);
+        inset: -12px 0;
     }
 }
 
