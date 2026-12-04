@@ -26,6 +26,7 @@
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
+    transition: color 160ms ease;
 }
 
 .nav nav {
@@ -78,6 +79,9 @@
     padding: 4px 10px;
     border-radius: 999px;
     color: var(--muted);
+    transition:
+        color 160ms ease,
+        background-color 160ms ease;
 }
 
 /* What is selected wears a ring that stands out 3:1 from the bar and the fill (WCAG 1.4.11): a raised fill alone is
@@ -95,7 +99,9 @@
     background: var(--ink);
     color: var(--bg);
     font-weight: 500;
-    transition: transform 160ms var(--ease-out);
+    transition:
+        transform 160ms var(--ease-out),
+        opacity 160ms ease;
 }
 
 /* Theme menu */
@@ -120,7 +126,9 @@ html:not(.js) .nav-themes {
     border-radius: 50%;
     background: transparent;
     cursor: pointer;
-    transition: transform 160ms var(--ease-out);
+    transition:
+        transform 160ms var(--ease-out),
+        background-color 160ms ease;
 }
 
 .swatch {
@@ -221,17 +229,28 @@ html:not(.js) .nav-pause {
     }
 }
 
+/* Hover, with a mouse: text steps up to ink (the name, already ink, steps back), pills and round buttons take the
+   raised fill the section links' sliding pill has, the CV fades a little like every filled button */
 @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover {
+    .nav-link:hover,
+    .nav-lang a:hover,
+    .nav-pause:hover {
         color: var(--ink);
     }
 
+    .nav-name:hover {
+        color: var(--muted);
+    }
+
+    .nav-lang a:not([aria-current]):hover,
+    .nav-theme-btn:hover,
+    .nav-pause:hover,
     .nav-theme-menu button:hover {
         background: var(--raised);
     }
 
-    .nav-pause:hover {
-        color: var(--ink);
+    .nav-cv:hover {
+        opacity: 0.88;
     }
 }
 
