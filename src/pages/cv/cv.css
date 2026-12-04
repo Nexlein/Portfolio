@@ -318,6 +318,19 @@
     }
 }
 
+/* Touch: "Print" is 33px wide; its hit area reaches 44px into the room around it (24px to the PDF button) */
+@media (pointer: coarse) {
+    .cv-actions button.link {
+        position: relative;
+    }
+
+    .cv-actions button.link::after {
+        content: '';
+        position: absolute;
+        inset: -12px -6px;
+    }
+}
+
 @media print {
     @page {
         size: a4;

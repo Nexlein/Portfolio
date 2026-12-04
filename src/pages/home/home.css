@@ -539,3 +539,39 @@
         gap: 28px;
     }
 }
+
+/* Touch: the story's arrows, "Show more" and the contact links get a 44px hit area without changing how they look.
+   The arrows stand 12px apart, so their areas meet without overlapping */
+@media (pointer: coarse) {
+    .exp-nav {
+        gap: 12px;
+    }
+
+    .exp-nav button,
+    .more-btn,
+    .talk .link {
+        position: relative;
+    }
+
+    .exp-nav button::after,
+    .more-btn::after,
+    .talk .link::after {
+        content: '';
+        position: absolute;
+        inset: var(--hit);
+    }
+
+    /* Measured from inside their 1px border: 32px round arrows, a 41px tall button */
+    .exp-nav button {
+        --hit: -7px;
+    }
+
+    .more-btn {
+        --hit: -2.5px 0;
+    }
+
+    /* "CV ›" is 30px wide: its area grows sideways too, now that the page's gutter keeps it off the screen's edge */
+    .talk .link {
+        --hit: -12px -8px;
+    }
+}

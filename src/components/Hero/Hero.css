@@ -241,10 +241,20 @@
     }
 }
 
+/* Touch: each dot and the pause is a 44px square, side by side, so no target reaches into the next. The scroll cue
+   (tablets) grows its hit area instead: it stands alone */
 @media (pointer: coarse) {
     .hero-dot,
     .hero-pause {
-        padding: 18px 12px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .scroll-cue::after {
+        content: '';
+        position: absolute;
+        inset: -9px -11px;
     }
 }
 
