@@ -59,7 +59,7 @@ Redirects (`vercel.json`):
 ## Languages
 
 - The URL decides the language: English at the root, French under `/fr/`.
-- The EN/FR toggle opens the same page in the other language and stores the choice.
+- The EN/FR toggle opens the same page in the other language, at the same place, and stores the choice. The place is the section across the middle of the screen, else the address's `#hash` (`placeHash` in `src/components/Nav/Nav.ts`); both languages share their ids.
 - Each language gets its own `<html lang>`, title, description, Open Graph tags, canonical URL and `hreflang` alternates.
 
 The head script (`HEAD_SCRIPT` in `vite-plugins/shared-head.ts`) runs before first paint:

@@ -1,8 +1,18 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { fill } from '../src/core/lang';
 import { THEME_COLORS } from '../src/components/Nav/themes';
 import { en } from '../src/i18n/en';
 import { fr } from '../src/i18n/fr';
+
+/**
+ * Press the language switch where it is, as a visitor would. Playwright's click scrolls the target into view first,
+ * and for a link in the sticky bar under scroll-padding-top that moves the page up (to another section).
+ */
+async function switchTo(page: Page, lang: string): Promise<void> {
+    const box = (await page.locator(`.nav-lang a[data-lang="${lang}"]`).boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
 
 test.describe('theme', () => {
     test('the menu switches theme and remembers it', async ({ page }) => {
@@ -195,6 +205,35 @@ test.describe('nav', () => {
         await expect(page.locator('.footer a[href="/fr/legal.html"]')).toHaveAttribute('aria-current', 'page');
         await page.goto('/');
         await expect(page.locator('[aria-current="page"]')).toHaveCount(0);
+    });
+});
+
+test.describe('language switch keeps the place', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // links jump: the section is in view at once
+    });
+
+    test("carries the address's #section to the other language", async ({ page }) => {
+        await page.goto('/#path');
+        await switchTo(page, 'fr');
+        await expect(page).toHaveURL(/\/fr\/#path$/);
+        await expect(page.locator('#path')).toBeInViewport();
+    });
+
+    test('carries the section in view, even with no #hash, or one the visitor has scrolled away from', async ({
+        page
+    }) => {
+        await page.goto('/#work');
+        // Contact's top a third of the way down: the section crosses the middle of the screen
+        await page.evaluate(() =>
+            scrollBy(0, document.getElementById('contact')!.getBoundingClientRect().top - innerHeight / 3)
+        );
+        await switchTo(page, 'fr');
+        await expect(page).toHaveURL(/\/fr\/#contact$/);
+        await page.evaluate(() => scrollTo(0, 0));
+        await switchTo(page, 'en');
+        await expect(page).toHaveURL(/\/$/); // the hero is the top of the page: no #hash
     });
 });
 

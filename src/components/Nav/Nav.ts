@@ -18,8 +18,9 @@ const store = (key: string, value: string) => {
 };
 
 /**
- * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view,
- * the theme menu, the pause button, and remembering a language picked by hand (it turns off the first-visit redirect).
+ * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the
+ * theme menu, the pause button, and the language switch: it remembers a language picked by hand (that turns off
+ * the first-visit redirect) and opens the other language where the visitor is.
  */
 export function initNav(): void {
     const nav = document.querySelector<HTMLElement>('#nav nav');
@@ -29,8 +30,27 @@ export function initNav(): void {
     initPause(nav);
     initProgress();
     nav.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
-        a.addEventListener('click', () => store('lang', a.dataset.lang!))
+        a.addEventListener('click', () => {
+            store('lang', a.dataset.lang!);
+            a.hash = placeHash();
+        })
     );
+}
+
+/**
+ * Where the visitor is, as a #hash the same page in another language understands (both share their ids): the section
+ * across the middle of the screen, else the address's own #target. The first section (the hero) is the top of the
+ * page and needs none.
+ */
+export function placeHash(doc: Document = document): string {
+    const middle = innerHeight / 2;
+    const sections = [...doc.querySelectorAll<HTMLElement>('main section[id]')];
+    const here = sections.find((s) => {
+        const { top, bottom } = s.getBoundingClientRect();
+        return top <= middle && bottom > middle;
+    });
+    if (!here) return doc.location.hash;
+    return here === sections[0] ? '' : `#${here.id}`;
 }
 
 /**
