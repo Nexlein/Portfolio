@@ -454,7 +454,8 @@ test.describe('project map', () => {
                     };
                     watch();
                 }, id);
-                await page.mouse.move(x, y, { steps: 3 });
+                // One jump: steps in between can cross another card, which opens over this one when a step is slow
+                await page.mouse.move(x, y);
                 await page.waitForTimeout(1000); // opening (120 ms) and unfolding (340 ms), then the rest of a loop
                 const opens = await page.evaluate(() => (window as unknown as { opens: number }).opens);
                 expect(opens, `${id} at ${width}x${height}`).toBe(1);
