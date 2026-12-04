@@ -111,7 +111,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (726) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (736) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
@@ -146,18 +146,18 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **site.ts** (14) — Facts about the site and its owner, shared by the build (SEO, sitemap, structured data) and tests.
   - exports: SITE, OWNER
   - ← scripts/brand-images, components/Footer/render, core/structured-data, pages/cv/blocks, pages/home/blocks, pages/legal/blocks, vite-plugins/pages
-- **structured-data.ts** (107) — schema.org JSON-LD for search engines (rendered into each page at build time).
+- **structured-data.ts** (105) — schema.org JSON-LD for search engines (rendered into each page at build time).
   - exports: SKILL_ENTITIES, profilePage, cvPerson, projectSource, projectBreadcrumbs
-  - → data/profile, data/projects, core/site, core/time, core/translate
+  - → data/profile, data/projects, core/site, core/translate
   - ← vite-plugins/pages
 - **text.ts** (62) — A text without its HTML tags.
   - exports: stripTags, firstSentence, clampWords, typeset, typesetTree, f1, jsonBlock, attr
   - → core/lang
   - ← components/Charts/Charts, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/render, core/translate, pages/home/blocks, pages/project/render, vite-plugins/pages
-- **time.ts** (30) — Dates as fractional years, the unit of the charts and of every month the pages print.
-  - exports: yearOf, thisMonth, isoMonth, nearestMonth, monthLabel, MONTHS, monthName
+- **time.ts** (27) — Dates as fractional years, the unit of the charts and of every month the pages print.
+  - exports: yearOf, thisMonth, nearestMonth, monthLabel, MONTHS, monthName
   - → core/lang
-  - ← components/Charts/Charts, components/Charts/data, components/Charts/render, core/structured-data, pages/home/blocks, pages/project/render
+  - ← components/Charts/Charts, components/Charts/data, components/Charts/render, pages/home/blocks, pages/project/render
 - **translate.ts** (54) — Translation helpers for the build (vite-plugins/pages.ts, which pre-renders every page in every language) and for tests.
   - exports: lookup, scoped, domainName, clientStrings, translateTree
   - → i18n/en, i18n/fr, core/lang, core/text
