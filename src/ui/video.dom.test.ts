@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pauseMotion } from './motion';
 import { playVideosWhenVisible } from './video';
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
@@ -30,7 +31,10 @@ function renderVideos(count: number): HTMLVideoElement[] {
 const renderVideo = () => renderVideos(1)[0]!;
 
 function mockReducedMotion(reduce: boolean) {
-    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: reduce } as MediaQueryList);
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+        matches: reduce,
+        addEventListener() {}
+    } as unknown as MediaQueryList);
 }
 
 describe('playVideosWhenVisible', () => {
@@ -40,6 +44,7 @@ describe('playVideosWhenVisible', () => {
     });
 
     afterEach(() => {
+        pauseMotion(false);
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
         observed.length = 0;
@@ -81,6 +86,19 @@ describe('playVideosWhenVisible', () => {
         callback([{ target: a, isIntersecting: true }]);
         expect(a.play).not.toHaveBeenCalled();
         expect(a.pause).toHaveBeenCalledOnce();
+    });
+
+    it('stops the videos on screen while animations are paused, and plays them again once the pause is lifted', () => {
+        const a = renderVideo();
+        playVideosWhenVisible(document.body);
+        callback([{ target: a, isIntersecting: true }]);
+        expect(a.play).toHaveBeenCalledOnce();
+        pauseMotion(true);
+        expect(a.pause).toHaveBeenCalledOnce();
+        callback([{ target: a, isIntersecting: true }]); // back on screen during the pause: it stays stopped
+        expect(a.play).toHaveBeenCalledOnce();
+        pauseMotion(false);
+        expect(a.play).toHaveBeenCalledTimes(2);
     });
 
     it('leaves a video the visitor paused alone when it comes back on screen', () => {
