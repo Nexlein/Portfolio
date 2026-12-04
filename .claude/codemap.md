@@ -18,7 +18,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## e2e
 - **fixtures.ts** (34) — `page` that fails the test on any console error, uncaught exception or CSP violation, so every scenario also checks that nothing broke si...
   - exports: VideoOptions, test
-- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, phone.spec.ts, project.spec.ts
+- tests: home-charts.spec.ts, home-hero.spec.ts, home-map.spec.ts, home-nav.spec.ts, home.spec.ts, legal.spec.ts, not-found.spec.ts, pages.spec.ts, pause.spec.ts, phone.spec.ts, project.spec.ts, visual.spec.ts
 
 ## scripts
 - **brand-images.ts** (100) — Social preview of the home page, one per language (public/og-image.png and og-image-fr.png, 1200x630, what LinkedIn and X expect) and the...
@@ -28,6 +28,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - **format.ts** (29) — Prettier on every tracked file, untracked ones left alone.
 - **media.ts** (52) — Everything generated from a project's media, each step needing the one before: a poster per video, card-sized copies of a still that is a...
   - → data/projects, ui/video
+- **visual.ts** (47) — Visual tests (e2e/visual.spec.ts) in Playwright's official Docker image, the one made for the installed @playwright/test: the same browse...
 
 ## src/components/Charts
 - **Charts.css** (949) — Path chart and the numbers deck.
@@ -58,9 +59,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← pages/content/render
 
 ## src/components/Hero
-- **Hero.css** (379) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
+- **Hero.css** (387) — Hero: full-height first screen, the simulation canvas behind the intro and its switch.
   - ← index.html
-- **Hero.ts** (145) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
+- **Hero.ts** (147) — Hero: a live simulation behind the words (a random one per visit, a dot per simulation to switch), a pause button for everything that mov...
   - exports: initHero
   - → core/i18n, ui/motion, components/Hero/sims/index
   - ← pages/home/home
@@ -111,7 +112,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 ## src/components/NeuralMap
 - **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (742) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (750) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
