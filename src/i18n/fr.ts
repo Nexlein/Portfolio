@@ -277,7 +277,7 @@ export const fr = {
         asciarium: {
             title: 'Asciarium',
             intro: 'Asciarium ({site}) est un aquarium partagé : chacun peut y ajouter un poisson en ASCII. Pour cela, le site traite :',
-            fish: "votre poisson : son nom, ses formes, ses couleurs, son numéro et sa date de création. Il est public et conservé jusqu'à sa suppression ;",
+            fish: "votre poisson : son nom, ses formes, ses couleurs, son numéro et sa date de création. Il est public et conservé jusqu'à sa suppression ; ensuite, seuls son numéro et son identifiant restent, pour que ce numéro ne soit jamais redonné et que le site puisse dire à votre navigateur que son poisson n'existe plus ;",
             cookie: "un cookie « __Host-fish », qui contient l'identifiant signé de votre poisson pour que le site le reconnaisse à votre retour. Il dure 400 jours, renouvelés à chaque visite. Il ne sert qu'à cela, il est donc exempté de consentement ;",
             network:
                 "une empreinte de votre réseau : un calcul à sens unique sur votre adresse IP, avec une clé secrète qui change chaque jour. Elle sert à freiner les abus (robots, signalements en masse) et disparaît au bout de 24 heures au plus. Asciarium n'enregistre jamais l'adresse IP elle-même ;",
@@ -290,7 +290,7 @@ export const fr = {
             processors:
                 'Sous-traitants : Vercel Inc. (hébergement, États-Unis, Data Privacy Framework) ; Upstash, Inc. (base de données, hébergée à Francfort, clauses contractuelles types et Data Privacy Framework).',
             retention:
-                "Durées : le poisson jusqu'à sa suppression, le cookie 400 jours, l'empreinte et les signalements 24 heures au plus. Vercel garde ses journaux de requêtes, qui contiennent l'adresse IP, selon sa propre politique.",
+                "Durées : le poisson jusqu'à sa suppression, puis son numéro et son identifiant tant que l'aquarium existe ; le cookie 400 jours ; l'empreinte et les signalements 24 heures au plus. Vercel garde ses journaux de requêtes, qui contiennent l'adresse IP, selon sa propre politique.",
             rights: "Pour faire retirer un poisson, le vôtre ou un autre : le bouton Signaler sur le poisson, ou un e-mail à l'adresse ci-dessus avec son numéro. Vos droits d'accès, de rectification, d'effacement et d'opposition s'exercent à la même adresse. Vous pouvez aussi saisir la CNIL ({cnil})."
         },
         content: {
