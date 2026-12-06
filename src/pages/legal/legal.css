@@ -4,8 +4,10 @@
     padding-top: clamp(40px, 8vh, 80px);
 }
 
+/* A link to a section (legal.html#asciarium) lands with room above its heading, not flush under the nav */
 .legal section {
     margin-top: 44px;
+    scroll-margin-top: 24px;
 }
 
 .legal h2 {

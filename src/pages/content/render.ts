@@ -47,7 +47,9 @@ export const BLOCKS: Record<string, Block> = {
     // Legal notice and privacy (src/pages/legal/blocks.ts)
     'legal-publisher': legal.publisher,
     'legal-hosting': legal.hosting,
-    'legal-rights': legal.rights
+    'legal-rights': legal.rights,
+    'legal-asciarium': legal.asciarium,
+    'legal-asciarium-rights': legal.asciariumRights
 };
 
 /** Append every [data-render] block of the page, in `lang`. Unknown blocks are an error, not a silent gap. */
