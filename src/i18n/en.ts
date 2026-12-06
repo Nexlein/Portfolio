@@ -267,7 +267,27 @@ export const en = {
         },
         data: {
             title: 'Other data',
-            text: 'The site has no form and collects nothing else. Your choices (theme, language, the animation pause, the map or list view, and your objection to the audience measurement) stay in your browser and are sent nowhere.'
+            text: 'nexlein.dev has no form and collects nothing else. Your choices (theme, language, the animation pause, the map or list view, and your objection to the audience measurement) stay in your browser and are sent nowhere.'
+        },
+        asciarium: {
+            title: 'Asciarium',
+            intro: 'Asciarium ({site}) is a shared aquarium where anyone can add an ASCII fish. To do this, the site handles:',
+            fish: 'your fish: its name, shapes, colours, number and creation date. It is public and kept until it is removed;',
+            cookie: "a '__Host-fish' cookie holding your fish's signed identifier, so the site knows it when you come back. It lasts 400 days, renewed on each visit. It does nothing else, so it needs no consent;",
+            network:
+                'a fingerprint of your network: a one-way calculation on your IP address, with a secret key that changes every day. It holds back abuse (bots, mass reports) and is gone within 24 hours. Asciarium never stores the IP address itself;',
+            reports:
+                "your reports: the reported fish, your fish's identifier and your network fingerprint, deleted after 24 hours.",
+            browser: 'Theme, language and pause stay in your browser.',
+            controller: 'Controller: Nielsen COMBE--BRACCIALE (contact above).',
+            purpose:
+                'Purpose: showing your fish, finding it again when you return, and protecting the aquarium from abuse.',
+            basis: 'Legal basis: the service you ask for when you make a fish (GDPR, Article 6(1)(b)); legitimate interest for the network fingerprint (Article 6(1)(f)).',
+            processors:
+                'Processors: Vercel Inc. (hosting, United States, Data Privacy Framework); Upstash, Inc. (database, hosted in Frankfurt, standard contractual clauses and Data Privacy Framework).',
+            retention:
+                'Retention: the fish until it is removed, the cookie 400 days, the fingerprint and reports 24 hours at most. Vercel keeps its request logs, which hold the IP address, under its own policy.',
+            rights: "To have a fish removed, yours or anyone's: the Report button on the fish, or an e-mail to the address above with its number. You can exercise your rights of access, rectification, erasure and objection at the same address. You may also complain to the CNIL ({cnil})."
         },
         content: {
             title: 'Content',

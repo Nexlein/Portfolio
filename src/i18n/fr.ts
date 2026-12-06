@@ -272,7 +272,26 @@ export const fr = {
         },
         data: {
             title: 'Autres données',
-            text: "Le site n'a pas de formulaire et ne collecte rien d'autre. Vos choix (thème, langue, pause des animations, vue en carte ou en liste, et votre opposition à la mesure d'audience) restent dans votre navigateur et ne sont envoyés nulle part."
+            text: "Le site nexlein.dev n'a pas de formulaire et ne collecte rien d'autre. Vos choix (thème, langue, pause des animations, vue en carte ou en liste, et votre opposition à la mesure d'audience) restent dans votre navigateur et ne sont envoyés nulle part."
+        },
+        asciarium: {
+            title: 'Asciarium',
+            intro: 'Asciarium ({site}) est un aquarium partagé : chacun peut y ajouter un poisson en ASCII. Pour cela, le site traite :',
+            fish: "votre poisson : son nom, ses formes, ses couleurs, son numéro et sa date de création. Il est public et conservé jusqu'à sa suppression ;",
+            cookie: "un cookie « __Host-fish », qui contient l'identifiant signé de votre poisson pour que le site le reconnaisse à votre retour. Il dure 400 jours, renouvelés à chaque visite. Il ne sert qu'à cela, il est donc exempté de consentement ;",
+            network:
+                "une empreinte de votre réseau : un calcul à sens unique sur votre adresse IP, avec une clé secrète qui change chaque jour. Elle sert à freiner les abus (robots, signalements en masse) et disparaît au bout de 24 heures au plus. Asciarium n'enregistre jamais l'adresse IP elle-même ;",
+            reports:
+                "vos signalements : le poisson signalé, l'identifiant de votre poisson et l'empreinte de votre réseau, effacés au bout de 24 heures.",
+            browser: 'Le thème, la langue et la pause restent dans votre navigateur.',
+            controller: 'Responsable du traitement : Nielsen COMBE--BRACCIALE (contact ci-dessus).',
+            purpose: "But : afficher votre poisson, le retrouver à votre retour et protéger l'aquarium des abus.",
+            basis: "Base légale : le service que vous demandez en créant un poisson (RGPD, article 6.1.b) ; l'intérêt légitime pour l'empreinte de réseau (article 6.1.f).",
+            processors:
+                'Sous-traitants : Vercel Inc. (hébergement, États-Unis, Data Privacy Framework) ; Upstash, Inc. (base de données, hébergée à Francfort, clauses contractuelles types et Data Privacy Framework).',
+            retention:
+                "Durées : le poisson jusqu'à sa suppression, le cookie 400 jours, l'empreinte et les signalements 24 heures au plus. Vercel garde ses journaux de requêtes, qui contiennent l'adresse IP, selon sa propre politique.",
+            rights: "Pour faire retirer un poisson, le vôtre ou un autre : le bouton Signaler sur le poisson, ou un e-mail à l'adresse ci-dessus avec son numéro. Vos droits d'accès, de rectification, d'effacement et d'opposition s'exercent à la même adresse. Vous pouvez aussi saisir la CNIL ({cnil})."
         },
         content: {
             title: 'Contenus',

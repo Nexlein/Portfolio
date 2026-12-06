@@ -16,4 +16,18 @@ export const publisher = (lang: Lang) =>
 export const hosting = (lang: Lang) =>
     t(lang, 'hosting.text', { contact: link('https://vercel.com/contact', 'vercel.com/contact') });
 
-export const rights = (lang: Lang) => t(lang, 'audience.rights', { cnil: link('https://www.cnil.fr/', 'cnil.fr') });
+/** Asciarium's home page in each language: its French pages live under /fr/, like this site's. */
+const ASCIARIUM: Record<Lang, string> = {
+    en: 'https://asciarium.nexlein.dev/',
+    fr: 'https://asciarium.nexlein.dev/fr/'
+};
+
+/** A paragraph that ends on the regulator a visitor may complain to. */
+const withCnil = (key: string) => (lang: Lang) => t(lang, key, { cnil: link('https://www.cnil.fr/', 'cnil.fr') });
+
+export const rights = withCnil('audience.rights');
+
+export const asciarium = (lang: Lang) =>
+    t(lang, 'asciarium.intro', { site: link(ASCIARIUM[lang], 'asciarium.nexlein.dev') });
+
+export const asciariumRights = withCnil('asciarium.rights');

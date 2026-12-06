@@ -64,9 +64,10 @@ Its page, map node, list entry, counts, sitemap entry and JSON-LD follow. Then `
 
 ### Legal notice and privacy
 
-The owner approved the text of `/legal.html` word for word: change it only with his sign-off, in both languages. Its structure (headings, list, the measurement switch) is in `legal.html`; the email comes from `OWNER`.
+The owner approved the text of `/legal.html` word for word: change it only with his sign-off, in both languages. Its structure (headings, lists, the measurement switch) is in `legal.html`; the email comes from `OWNER`.
 
 - A change of host, or of what the analytics record or where, makes it wrong: update the hosting address, the measurement paragraph and its list (processor, Data Privacy Framework, retention) in the same change.
+- The Asciarium section (`#asciarium`) describes what [Asciarium](https://github.com/Nexlein/Asciarium) stores: a change there to its data, cookie, retention or processors updates both of the section's lists, with the owner's sign-off.
 - What it relies on: [LCEN art. 1-1](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614), [CNIL on audience measurement](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience) and [its cookie FAQ](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/FAQ) (objection under legitimate interest), [GDPR art. 13](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3#Article13), Vercel's [terms](https://vercel.com/legal/terms), [analytics privacy](https://vercel.com/docs/analytics/privacy-policy) and [DPF certification](https://vercel.com/kb/guide/is-vercel-certified-under-dpf).
 
 ### Add a job or a milestone
