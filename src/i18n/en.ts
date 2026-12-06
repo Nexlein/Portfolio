@@ -272,7 +272,7 @@ export const en = {
         asciarium: {
             title: 'Asciarium',
             intro: 'Asciarium ({site}) is a shared aquarium where anyone can add an ASCII fish. To do this, the site handles:',
-            fish: 'your fish: its name, shapes, colours, number and creation date. It is public and kept until it is removed;',
+            fish: 'your fish: its name, shapes, colours, number and creation date. It is public and kept until it is removed; after that, only its number and identifier remain, so the number is never given again and the site can tell your browser its fish is gone;',
             cookie: "a '__Host-fish' cookie holding your fish's signed identifier, so the site knows it when you come back. It lasts 400 days, renewed on each visit. It does nothing else, so it needs no consent;",
             network:
                 'a fingerprint of your network: a one-way calculation on your IP address, with a secret key that changes every day. It holds back abuse (bots, mass reports) and is gone within 24 hours. Asciarium never stores the IP address itself;',
@@ -286,7 +286,7 @@ export const en = {
             processors:
                 'Processors: Vercel Inc. (hosting, United States, Data Privacy Framework); Upstash, Inc. (database, hosted in Frankfurt, standard contractual clauses and Data Privacy Framework).',
             retention:
-                'Retention: the fish until it is removed, the cookie 400 days, the fingerprint and reports 24 hours at most. Vercel keeps its request logs, which hold the IP address, under its own policy.',
+                'Retention: the fish until it is removed, then its number and identifier for as long as the aquarium runs; the cookie 400 days; the fingerprint and reports 24 hours at most. Vercel keeps its request logs, which hold the IP address, under its own policy.',
             rights: "To have a fish removed, yours or anyone's: the Report button on the fish, or an e-mail to the address above with its number. You can exercise your rights of access, rectification, erasure and objection at the same address. You may also complain to the CNIL ({cnil})."
         },
         content: {
