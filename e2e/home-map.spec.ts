@@ -519,6 +519,7 @@ test.describe('project map', () => {
     });
 
     test('a card unfolding upward still covers the whole closed card', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // each card opens at once, with no unfolding to wait for
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
         await mapDrawn(page);
