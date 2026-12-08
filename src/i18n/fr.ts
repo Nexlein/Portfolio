@@ -277,21 +277,22 @@ export const fr = {
         asciarium: {
             title: 'Asciarium',
             intro: 'Asciarium ({site}) est un aquarium partagé : chacun peut y ajouter un poisson en ASCII. Pour cela, le site traite :',
-            fish: "votre poisson : son nom, ses formes, ses couleurs, son numéro et sa date de création. Il est public et conservé jusqu'à sa suppression ; ensuite, seuls son numéro et son identifiant restent, pour que ce numéro ne soit jamais redonné et que le site puisse dire à votre navigateur que son poisson n'existe plus ;",
-            cookie: "un cookie « __Host-fish », qui contient l'identifiant signé de votre poisson pour que le site le reconnaisse à votre retour. Il dure 400 jours, renouvelés à chaque visite. Il ne sert qu'à cela, il est donc exempté de consentement ;",
+            fish: "votre poisson : son nom, ses formes, ses couleurs, son numéro et sa date de création. Il est public et conservé jusqu'à sa suppression ; trois signalements venus de trois réseaux en 24 heures le masquent jusqu'à la décision du responsable. Après sa suppression, seuls son numéro et son identifiant restent, pour que ce numéro ne soit jamais redonné et que le site puisse dire à votre navigateur que son poisson n'existe plus ;",
+            cookie: "un cookie « __Host-fish », posé quand vous créez un poisson, qui contient son identifiant signé. Il permet au site de reconnaître votre poisson à votre retour, de refuser un second poisson et d'accepter vos signalements. Il dure 400 jours, renouvelés à chaque visite tant que votre poisson existe. Il ne sert qu'à votre poisson, il est donc exempté de consentement ;",
             network:
-                "une empreinte de votre réseau : un calcul à sens unique sur votre adresse IP, avec une clé secrète qui change chaque jour. Elle sert à freiner les abus (robots, signalements en masse) et disparaît au bout de 24 heures au plus. Asciarium n'enregistre jamais l'adresse IP elle-même ;",
+                "deux empreintes de votre réseau, à chaque visite : un calcul à sens unique sur votre adresse IP et sur sa plage (IPv4 /24, IPv6 /48), avec une clé secrète et la date du jour, si bien qu'elles changent chaque jour. Elles servent à freiner les abus (robots, signalements en masse) et disparaissent au bout de 24 heures au plus. Asciarium n'enregistre jamais l'adresse IP elle-même ;",
             reports:
-                "vos signalements : le poisson signalé, l'identifiant de votre poisson et l'empreinte de votre réseau, effacés au bout de 24 heures.",
-            browser: 'Le thème, la langue et la pause restent dans votre navigateur.',
+                "vos signalements : le poisson signalé, l'identifiant de votre poisson et l'empreinte de la plage de votre réseau, effacés au bout de 24 heures.",
+            browser:
+                "Le thème, la langue et la pause, si vous les choisissez, restent dans votre navigateur et ne sont envoyés nulle part. Asciarium n'a pas de mesure d'audience et ne charge rien depuis d'autres sites.",
             controller: 'Responsable du traitement : Nielsen COMBE--BRACCIALE (contact ci-dessus).',
             purpose: "But : afficher votre poisson, le retrouver à votre retour et protéger l'aquarium des abus.",
-            basis: "Base légale : le service que vous demandez en créant un poisson (RGPD, article 6.1.b) ; l'intérêt légitime pour l'empreinte de réseau (article 6.1.f).",
+            basis: "Base légale : l'intérêt légitime (RGPD, article 6.1.f), pour afficher le poisson que vous avez choisi d'ajouter et protéger l'aquarium des abus.",
             processors:
-                'Sous-traitants : Vercel Inc. (hébergement, États-Unis, Data Privacy Framework) ; Upstash, Inc. (base de données, hébergée à Francfort, clauses contractuelles types et Data Privacy Framework).',
+                'Sous-traitants : Vercel Inc. (hébergement ; les fonctions du site tournent à Francfort, ses pages sont servies par le réseau mondial de Vercel ; États-Unis, Data Privacy Framework) ; Upstash, Inc. (base de données, hébergée à Francfort, clauses contractuelles types et Data Privacy Framework).',
             retention:
-                "Durées : le poisson jusqu'à sa suppression, puis son numéro et son identifiant tant que l'aquarium existe ; le cookie 400 jours ; l'empreinte et les signalements 24 heures au plus. Vercel garde ses journaux de requêtes, qui contiennent l'adresse IP, selon sa propre politique.",
-            rights: "Pour faire retirer un poisson, le vôtre ou un autre : le bouton Signaler sur le poisson, ou un e-mail à l'adresse ci-dessus avec son numéro. Vos droits d'accès, de rectification, d'effacement et d'opposition s'exercent à la même adresse. Vous pouvez aussi saisir la CNIL ({cnil})."
+                "Durées : le poisson jusqu'à sa suppression, puis son numéro et son identifiant tant que l'aquarium existe ; le cookie 400 jours ; les empreintes et les signalements 24 heures au plus. Le responsable garde une sauvegarde des poissons (jamais des empreintes ni des signalements) sur son ordinateur ; chaque nouvelle sauvegarde remplace la précédente. Vercel garde ses journaux de requêtes, qui contiennent l'adresse IP et le navigateur utilisé, selon sa propre politique.",
+            rights: "Pour faire retirer un poisson, le vôtre ou un autre : un e-mail à l'adresse ci-dessus avec son numéro. Une fois que votre poisson nage depuis un jour, vous pouvez aussi signaler un poisson depuis la liste des poissons. Vos droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition s'exercent à la même adresse. Vous pouvez aussi saisir la CNIL ({cnil})."
         },
         content: {
             title: 'Contenus',
