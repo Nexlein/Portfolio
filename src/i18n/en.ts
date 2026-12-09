@@ -272,12 +272,12 @@ export const en = {
         asciarium: {
             title: 'Asciarium',
             intro: 'Asciarium ({site}) is a shared aquarium where anyone can add an ASCII fish. To do this, the site handles:',
-            fish: 'your fish: its name, shapes, colours, size, number and creation date. It is public and kept until it is removed; reports from three networks within 24 hours hide it until the controller decides, five fish a day at most. After removal, only its number and identifier remain, so the number is never given again and the site can tell your browser its fish is gone;',
+            fish: 'your fish: its name, shapes, colours, size, number and creation date. It is public and kept until it is removed; reports from three networks within 24 hours hide it until the controller decides (five fish a day at most are hidden this way). After removal, only its number and identifier remain, so the number is never given again and the site can tell your browser its fish is gone;',
             cookie: "a '__Host-fish' cookie, set when you make a fish, holding its signed identifier. The site uses it to recognise your fish when you come back, to refuse a second fish and to accept your reports. It lasts 400 days, renewed on each visit, even after your fish is removed. It serves only your fish, so it needs no consent;",
             network:
-                "two fingerprints of your network, on each visit: a one-way calculation on your IP address and on its range (IPv4 /24, IPv6 /48), with a secret key and the day's date, so they change every day. They hold back abuse (bots, mass reports). The database deletes them within 24 hours; a server that counted your visits forgets them at its first request of the next day (UTC), or when it shuts down. Asciarium never stores the IP address itself;",
+                "two one-way codes of your network, computed on each visit from your IP address (IPv6: its /64) and from its range (IPv4 /24, IPv6 /48) with a secret key and the day's date, so they change every day. They hold back abuse (bots, mass reports). The database deletes them within 24 hours; a server that counted your visits forgets them at its first request of the next day (UTC), or when it shuts down. Asciarium never stores the IP address itself;",
             reports:
-                "your reports: the reported fish, your fish's identifier and the fingerprint of your network's range, deleted after 24 hours.",
+                "your reports: the reported fish, your fish's identifier, the code of your network's range and the time, deleted after 24 hours.",
             browser:
                 'Theme, language and pause, if you choose them, stay in your browser and are sent nowhere. Asciarium has no audience measurement and loads nothing from other sites.',
             controller: 'Controller: Nielsen COMBE--BRACCIALE (contact above).',
@@ -287,8 +287,8 @@ export const en = {
             processors:
                 "Processors: Vercel Inc. (hosting; the site's functions run in Frankfurt, its pages are served from Vercel's worldwide network; United States, Data Privacy Framework); Upstash, Inc. (database, hosted in Frankfurt, standard contractual clauses and Data Privacy Framework).",
             retention:
-                "Retention: the fish until it is removed, then its number and identifier for as long as the aquarium runs; the cookie 400 days; reports 24 hours at most; the fingerprints 24 hours at most in the database, and in a server's memory until its first request of the next day or its shutdown. The controller keeps one backup of the fish (never fingerprints or reports) on a personal computer; each new backup replaces the last. Vercel keeps its request logs, which hold the IP address and the browser used, under its own policy.",
-            rights: "To have a fish removed, yours or anyone's: an e-mail to the address above with its number. You can also report a fish from the list of fish; your reports count once your own fish is a day old. You can exercise your rights of access, rectification, erasure, restriction, portability and objection at the same address. You may also complain to the CNIL ({cnil})."
+                "Retention: the fish until it is removed, then its number and identifier for as long as the aquarium runs; the cookie 400 days; reports 24 hours at most; the codes 24 hours at most in the database, and in a server's memory until its first request of the next day or its shutdown. The controller keeps one backup of the fish (never codes or reports) on a personal computer; each new backup replaces the last. Vercel keeps its request logs, which hold the IP address and the browser used, under its own policy.",
+            rights: "To have a fish removed, yours or anyone's: an email to the address above with its number. You can also report a fish from the list of fish; your reports count once your own fish is a day old. You can exercise your rights of access, rectification, erasure, restriction and objection at the same address. You may also complain to the CNIL ({cnil})."
         },
         content: {
             title: 'Content',
