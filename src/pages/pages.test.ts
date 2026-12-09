@@ -291,15 +291,21 @@ describe('the CV page', () => {
 describe('the legal page', () => {
     const page = PAGES.find((p) => p.path === '/legal.html')!;
 
-    it.each(LANGS)('in %s, names its publisher and links his email, host and regulator', (lang) => {
+    it.each(LANGS)('in %s, names its publisher and links his email, host, regulator and Asciarium', (lang) => {
         const doc = render(page, lang);
         expect(doc.querySelector('h1')!.textContent).toBe(lookup(lang, 'legal.title'));
-        expect(doc.querySelectorAll('#main h2')).toHaveLength(5);
-        expect(doc.querySelectorAll('#main li')).toHaveLength(5);
+        expect(doc.querySelectorAll('#main h2')).toHaveLength(6);
+        expect(doc.querySelectorAll('#main li')).toHaveLength(14);
+        expect(doc.querySelectorAll('#asciarium li')).toHaveLength(9);
         const links = [...doc.querySelectorAll('#main p a')].map((a) => [a.getAttribute('href'), a.textContent]);
         expect(links).toEqual([
             [`mailto:${OWNER.email}`, OWNER.email],
             ['https://vercel.com/contact', 'vercel.com/contact'],
+            ['https://www.cnil.fr/', 'cnil.fr'],
+            [
+                lang === 'fr' ? 'https://asciarium.nexlein.dev/fr/' : 'https://asciarium.nexlein.dev/',
+                'asciarium.nexlein.dev'
+            ],
             ['https://www.cnil.fr/', 'cnil.fr']
         ]);
     });

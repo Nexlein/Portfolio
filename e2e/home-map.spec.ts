@@ -382,6 +382,17 @@ test.describe('project map', () => {
         await expect(page).toHaveURL((url) => url.href.endsWith(href!));
     });
 
+    test('the page stays where it is when the pointer reaches a card', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        const before = await page.evaluate(() => scrollY);
+        const box = (await page.locator('.nm-card').first().boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(page.locator('.nm-card.open')).toHaveCount(1); // unfolded: the hover has laid the map out again
+        expect(await page.evaluate(() => scrollY)).toBe(before);
+    });
+
     test('an open card always fits inside the map', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' }); // a card opens at once, with no unfolding to wait for
         for (const [width, height] of [
@@ -508,6 +519,7 @@ test.describe('project map', () => {
     });
 
     test('a card unfolding upward still covers the whole closed card', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' }); // each card opens at once, with no unfolding to wait for
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
         await mapDrawn(page);

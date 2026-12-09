@@ -10,7 +10,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/cv/cv.css, pages/cv/cv
 - **index.html** (131) — Template for / and /fr/: the home page.
   - → styles/base.css, components/Nav/Nav.css, components/Hero/Hero.css, components/NeuralMap/NeuralMap.css, components/Charts/Charts.css, components/Footer/Footer.css, pages/home/home.css, pages/home/home
-- **legal.html** (69) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
+- **legal.html** (89) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/legal/legal.css, pages/legal/legal
 - **project.html** (56) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/project/project.css, pages/project/project
@@ -110,7 +110,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: Nav.dom.test.ts, bar.test.ts, themes.test.ts
 
 ## src/components/NeuralMap
-- **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
+- **NeuralMap.css** (505) — The project map (see NeuralMap.ts).
   - ← index.html
 - **NeuralMap.ts** (792) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
@@ -184,16 +184,16 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (277) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (298) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (282) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (302) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
 
 ## src/pages/content
-- **render.ts** (61) — Render the site's data into the pages at build time (home, CV, legal page, nav and footer everywhere).
+- **render.ts** (63) — Render the site's data into the pages at build time (home, CV, legal page, nav and footer everywhere).
   - exports: BLOCKS, renderContent
   - → core/translate, components/Nav/render, components/Footer/render, pages/home/blocks, pages/cv/blocks, pages/legal/blocks
   - ← vite-plugins/pages
@@ -225,11 +225,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← index.html
 
 ## src/pages/legal
-- **blocks.ts** (19) — Legal page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names): ...
-  - exports: publisher, hosting, rights
+- **blocks.ts** (33) — Legal page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names): ...
+  - exports: publisher, hosting, rights, asciarium, asciariumRights
   - → core/site, core/translate
   - ← pages/content/render
-- **legal.css** (51) — Legal page: one column of text at a reading width, and the measurement's switch under the paragraph that offers it.
+- **legal.css** (53) — Legal page: one column of text at a reading width, and the measurement's switch under the paragraph that offers it.
   - ← legal.html
 - **legal.ts** (35) — Legal page: the text is rendered at build time (legal.html, src/pages/legal/blocks.ts); this adds the nav and the switch that stops the a...
   - → core/analytics, components/Nav/Nav, ui/boot
