@@ -79,7 +79,7 @@ for (const [path, words] of [
                         (s) => s.title
                     )
                 );
-                await expect(page.locator('main li')).toHaveCount(14);
+                await expect(page.locator('main li')).toHaveCount(15);
                 await expect(page.locator('#opt-out')).toBeHidden();
             });
         });
