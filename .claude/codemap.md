@@ -10,7 +10,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/cv/cv.css, pages/cv/cv
 - **index.html** (131) — Template for / and /fr/: the home page.
   - → styles/base.css, components/Nav/Nav.css, components/Hero/Hero.css, components/NeuralMap/NeuralMap.css, components/Charts/Charts.css, components/Footer/Footer.css, pages/home/home.css, pages/home/home
-- **legal.html** (89) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
+- **legal.html** (90) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/legal/legal.css, pages/legal/legal
 - **project.html** (56) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/project/project.css, pages/project/project
@@ -184,10 +184,10 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (298) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (299) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (302) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (304) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts

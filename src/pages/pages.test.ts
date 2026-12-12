@@ -295,8 +295,8 @@ describe('the legal page', () => {
         const doc = render(page, lang);
         expect(doc.querySelector('h1')!.textContent).toBe(lookup(lang, 'legal.title'));
         expect(doc.querySelectorAll('#main h2')).toHaveLength(6);
-        expect(doc.querySelectorAll('#main li')).toHaveLength(14);
-        expect(doc.querySelectorAll('#asciarium li')).toHaveLength(9);
+        expect(doc.querySelectorAll('#main li')).toHaveLength(15);
+        expect(doc.querySelectorAll('#asciarium li')).toHaveLength(10);
         const links = [...doc.querySelectorAll('#main p a')].map((a) => [a.getAttribute('href'), a.textContent]);
         expect(links).toEqual([
             [`mailto:${OWNER.email}`, OWNER.email],
