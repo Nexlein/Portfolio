@@ -49,7 +49,7 @@ for (const [path, words] of [
             expect(await page.evaluate((key) => localStorage.getItem(key), OPT_OUT_KEY)).toBeNull();
         });
 
-        test('lands on the Asciarium section below the nav, with its site and the CNIL linked', async ({ page }) => {
+        test("lands on the Asciarium section below the nav, with Asciarium's own page linked", async ({ page }) => {
             await page.goto(`${path}#asciarium`);
             const section = page.locator('#asciarium');
             const heading = section.getByRole('heading', { level: 2, name: words.asciarium.title });
@@ -57,15 +57,10 @@ for (const [path, words] of [
             const nav = (await page.locator('#nav').boundingBox())!; // the sticky bar
             expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(nav.y + nav.height);
 
-            const site = section.getByRole('link', { name: 'asciarium.nexlein.dev' });
-            const home = path.startsWith('/fr/')
-                ? 'https://asciarium.nexlein.dev/fr/'
-                : 'https://asciarium.nexlein.dev/';
-            await expect(site).toHaveAttribute('href', home);
-            await expect(section.getByRole('link', { name: 'cnil.fr' })).toHaveAttribute(
-                'href',
-                'https://www.cnil.fr/'
-            );
+            const legal = path.startsWith('/fr/')
+                ? 'https://asciarium.nexlein.dev/fr/legal.html'
+                : 'https://asciarium.nexlein.dev/legal.html';
+            await expect(section.getByRole('link', { name: words.asciarium.page })).toHaveAttribute('href', legal);
         });
 
         test.describe('without JavaScript', () => {
@@ -79,7 +74,7 @@ for (const [path, words] of [
                         (s) => s.title
                     )
                 );
-                await expect(page.locator('main li')).toHaveCount(15);
+                await expect(page.locator('main li')).toHaveCount(5);
                 await expect(page.locator('#opt-out')).toBeHidden();
             });
         });
