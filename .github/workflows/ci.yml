@@ -27,7 +27,7 @@ jobs:
             # actionlint, shellcheck and zizmor for npm run lint:tooling, at the versions in mise.toml
             - name: Check tools
               # The version calls fail the step if a tool is not on PATH (actionlint would skip shellcheck silently)
-              run: mise install actionlint shellcheck zizmor && actionlint --version && shellcheck --version && zizmor --version
+              run: mise install aqua:rhysd/actionlint shellcheck zizmor && actionlint --version && shellcheck --version && zizmor --version
               env:
                   GITHUB_TOKEN: ${{ github.token }} # mise resolves the tools on GitHub: avoids the anonymous rate limit
 
