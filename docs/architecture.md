@@ -67,14 +67,15 @@ The head script (`HEAD_SCRIPT` in `vite-plugins/shared-head.ts`) runs before fir
 
 ```mermaid
 flowchart TD
-    accTitle: Language redirect on first visit
-    accDescr: The head script sends a French browser from an English page to the French page, unless the page is French or static, the visitor chose a language, or came from this site.
+    accTitle: Language redirect
+    accDescr: The head script sends a visitor who chose French, or whose browser is French when they chose no language, from an English page to the French page, unless the page is static or they came from this site.
     open["Page opens"] --> en404{"English 404<br/>under /fr/?"}
     en404 -- yes --> fr404["Go to /fr/404.html"]
     en404 -- no --> skip{"French page,<br/>or a 404 (data-static)?"}
     skip -- yes --> stay["Stay"]
     skip -- no --> chosen{"Language chosen<br/>with the toggle?"}
-    chosen -- yes --> stay
+    chosen -- English --> stay
+    chosen -- French --> inside
     chosen -- no --> browser{"Browser language<br/>is French?"}
     browser -- no --> stay
     browser -- yes --> inside{"Came from<br/>this site?"}

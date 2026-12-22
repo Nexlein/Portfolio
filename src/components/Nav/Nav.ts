@@ -20,7 +20,7 @@ const store = (key: string, value: string) => {
 /**
  * Behaviour of the build-time nav: a pill that slides to the hovered link and rests on the section in view, the
  * section menu of narrow screens, the theme menu, the pause button, and the language switch: it remembers a language
- * picked by hand (that turns off the first-visit redirect) and opens the other language where the visitor is.
+ * picked by hand (the head script goes by it before the browser's) and opens the other language where the visitor is.
  */
 export function initNav(): void {
     const nav = document.querySelector<HTMLElement>('#nav nav');

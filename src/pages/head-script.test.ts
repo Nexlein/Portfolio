@@ -105,10 +105,17 @@ describe('the head script on every page', () => {
         expect(inject('', {}).find((tag) => tag.tag === 'script')?.children).toBe(HEAD_SCRIPT);
     });
 
-    it('leaves a French browser alone once a language was picked', () => {
+    it('leaves a French browser alone once English was picked', () => {
         vi.stubGlobal('navigator', { language: 'fr-FR' });
         visitor({ lang: 'en' });
         expect(run({ path: '/cv.html' }).replace).not.toHaveBeenCalled();
+    });
+
+    it('sends any browser to the French page once French was picked, and still lets it reach the English one', () => {
+        vi.stubGlobal('navigator', { language: 'en-US' });
+        visitor({ lang: 'fr' });
+        expect(run({ path: '/cv.html' }).replace).toHaveBeenCalledWith('/fr/cv.html');
+        expect(run({ path: '/', referrer: 'https://site.test/fr/' }).replace).not.toHaveBeenCalled();
     });
 });
 
