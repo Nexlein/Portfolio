@@ -19,11 +19,11 @@ flowchart LR
     main --> codeql["CodeQL"]
 ```
 
-| Branch                       | From  | Merges into         | Notes                                       |
-| ---------------------------- | ----- | ------------------- | ------------------------------------------- |
-| `feat/*`, `fix/*`, `chore/*` | `dev` | `dev` (PR)          | Vercel builds a preview for each PR         |
-| `dev`                        |       | `main` (release PR) | not protected; CI runs through its PRs only |
-| `main`                       |       |                     | protected, deploys production               |
+| Branch                       | From  | Merges into         | Notes                                           |
+| ---------------------------- | ----- | ------------------- | ----------------------------------------------- |
+| `feat/*`, `fix/*`, `chore/*` | `dev` | `dev` (PR)          | Vercel builds a preview for each PR             |
+| `dev`                        |       | `main` (release PR) | cannot be deleted; CI runs through its PRs only |
+| `main`                       |       |                     | protected, deploys production                   |
 
 Release:
 
@@ -51,6 +51,7 @@ Tags to keep (protected by a ruleset): `cv` (the CV release), `v1-classic` (the 
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | `main` branch protection            | required checks: Format, typecheck, test, build · Lighthouse · Browser tests · CV PDF · Renovate config · Vercel. Admins included. No force push, no deletion.                               | Branches           |
 | Merge button                        | merge commits only                                                                                                                                                                           | General            |
+| Branch ruleset "Keep dev"           | `dev`: no deletion, so a release does not take it away, though GitHub deletes merged branches                                                                                                | Rules → Rulesets   |
 | Tag ruleset "Release tags stay put" | the tags to keep ([list](#branches-and-release)): no deletion, no update                                                                                                                     | Rules → Rulesets   |
 | Actions                             | actions must be pinned to a full commit SHA (an unpinned `uses:` fails); default token read-only                                                                                             | Actions → General  |
 | Code security                       | CodeQL (advanced setup: `.github/workflows/codeql.yml`; the default setup must stay off), Dependabot security updates, secret scanning with push protection, private vulnerability reporting | Advanced Security  |
