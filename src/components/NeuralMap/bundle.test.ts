@@ -45,7 +45,7 @@ describe('the map code the browser downloads', async () => {
 
     it('carries no project or "Now" text: the page has it', () => {
         const texts = [
-            ...PROJECTS.flatMap((p) => [p.description.en, p.description.fr, p.github].filter(Boolean)),
+            ...PROJECTS.flatMap((p) => [p.description.en, p.description.fr, p.github, p.site ?? ''].filter(Boolean)),
             ...Object.values(NOW).flatMap((t) => [t.en, t.fr])
         ];
         expect(texts.filter((t) => code.includes(t.slice(0, 40)))).toEqual([]);

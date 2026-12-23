@@ -200,6 +200,7 @@ export const fr = {
     },
     projectPage: {
         back: 'Tous les projets',
+        site: 'Voir le site',
         code: 'Voir le code',
         started: 'Début',
         domain: 'Domaine',

@@ -35,12 +35,14 @@ export function breeze(x: number, y: number, s: number): Pt {
     };
 }
 
+/** The angles tried for a layer's label, close enough together to find a gap little wider than it. */
+export const ANGLES = Array.from({ length: 192 }, (_, k) => -Math.PI + (k / 192) * Math.PI * 2);
+
 /** The angle furthest from every `taken` one where `clear` holds; without any such angle, the furthest overall. */
 export function widestGap(taken: number[], clear: (angle: number) => boolean): number {
     let best = { gap: -1, mid: -Math.PI / 2 },
         fallback = best;
-    for (let k = 0; k < 48; k++) {
-        const a = -Math.PI + (k / 48) * Math.PI * 2;
+    for (const a of ANGLES) {
         const gap = Math.min(...taken.map((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))), Math.PI);
         if (gap > fallback.gap) fallback = { gap, mid: a };
         if (gap > best.gap && clear(a)) best = { gap, mid: a };

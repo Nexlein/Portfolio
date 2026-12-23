@@ -552,6 +552,57 @@ test.describe('project map', () => {
         expect(gaps.found).toEqual([]);
     });
 
+    for (const [width, height] of [
+        [1280, 800],
+        [1366, 768],
+        [1920, 1080]
+    ] as const)
+        test(`no card comes near a layer's label in a ${width}x${height} window`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' }); // the cards stay where the layout puts them
+            await page.setViewportSize({ width, height });
+            for (const path of ['/', '/fr/']) {
+                await page.goto(path);
+                await page.locator('#work').scrollIntoViewIfNeeded();
+                await mapDrawn(page);
+                const near = await page.locator('.nm-layer-label').evaluateAll((labels) => {
+                    const cards = [...document.querySelectorAll('.nm-card, .nm-now')].map((c) =>
+                        c.getBoundingClientRect()
+                    );
+                    return labels
+                        .filter((label) => {
+                            const l = label.getBoundingClientRect();
+                            // 4px clear beside, above or below: a drifting card moves by a few more
+                            return cards.some(
+                                (c) =>
+                                    Math.max(l.left - c.right, c.left - l.right, l.top - c.bottom, c.top - l.bottom) < 4
+                            );
+                        })
+                        .map((l) => l.textContent);
+                });
+                expect(near, path).toEqual([]);
+            }
+        });
+
+    test('a redraw while a card is open puts the labels where a first drawing does', async ({ page }) => {
+        const places = () =>
+            page
+                .locator('.nm-layer-label')
+                .evaluateAll((labels) => labels.map((l) => `${l.getAttribute('x')},${l.getAttribute('y')}`));
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/');
+        await page.locator('#work').scrollIntoViewIfNeeded();
+        await mapDrawn(page);
+        const first = await places();
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await expect.poll(places).not.toEqual(first);
+        const card = page.locator('.nm-card').first();
+        await card.focus();
+        await expect(card).toHaveClass(/open/);
+        await page.waitForTimeout(500); // unfolded: it takes 340ms
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect.poll(places).toEqual(first);
+    });
+
     test('draws every project and unfolds one on hover, with its similar projects', async ({ page }) => {
         await page.goto('/');
         await page.locator('#work').scrollIntoViewIfNeeded();
