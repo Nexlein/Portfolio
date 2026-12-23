@@ -4,6 +4,7 @@ import { PROJECTS } from '../src/data/projects';
 
 const video = PROJECTS.find((p) => p.media.type === 'video' && p.github)!;
 const gallery = PROJECTS.find((p) => p.media.type === 'gallery')!;
+const running = PROJECTS.find((p) => p.site && p.github)!;
 const pictures = gallery.media.type === 'gallery' ? gallery.media.images.length : 0;
 
 /** A computed style of an element or one of its pseudo-elements. */
@@ -172,6 +173,16 @@ test.describe('project page', () => {
             await target.scrollIntoViewIfNeeded();
             expect(await reaches(target, 21, sideways), await target.innerText()).toBe(true);
         }
+    });
+
+    test('a running site is the button, the code a link that takes a 44px touch', async ({ page, isMobile }) => {
+        await page.goto(`/projects/${running.id}.html`);
+        const [site, code] = [page.locator('#project-site'), page.locator('#project-github')];
+        await expect(site).toHaveAttribute('href', running.site!);
+        await expect(site).toHaveClass(/btn/);
+        await expect(code).toHaveAttribute('href', running.github);
+        await expect(code).toHaveClass('link');
+        for (const target of isMobile ? [site, code] : []) expect(await reaches(target, 21, true)).toBe(true);
     });
 
     test('the video shows a focus ring the frame does not clip', async ({ page }) => {

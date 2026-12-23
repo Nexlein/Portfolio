@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS, type ProjectEntry } from '@/data/projects';
-import { CARD, fitFor, layout, layoutSteps, mds, neighbours, NOW_BOX, pickShown, similarity, skillSet } from './graph';
+import {
+    CARD,
+    fitFor,
+    layout,
+    layoutSteps,
+    MAP_MAX,
+    mds,
+    neighbours,
+    NOW_BOX,
+    pickShown,
+    similarity,
+    skillSet
+} from './graph';
 
 /** The first real project. */
 const FIRST = PROJECTS[0]!;
+
+/** Today's projects as the map lays them out: their order changes the places. */
+const SHOWN = pickShown(PROJECTS, MAP_MAX);
 
 /** `n` projects made from the real ones (same skills, other ids), as when the portfolio grows. */
 function grown(n: number): ProjectEntry[] {
@@ -63,14 +78,14 @@ describe.each([
     const inside = (s: { x: number; y: number }) => Math.hypot((s.x - W / 2) / fit.rx, (s.y - H / 2) / fit.ry) <= 1.001;
 
     it("places today's projects without overlap, inside the ellipse", () => {
-        const stars = layout(W, H, fit, PROJECTS);
+        const stars = layout(W, H, fit, SHOWN);
         expect(overlaps(stars)).toBe(0);
         expect(onNow(W, H, stars)).toBe(0);
         expect(stars.every(inside)).toBe(true);
     });
 
-    it('still has room when the portfolio reaches 40 projects (24 shown)', () => {
-        const stars = layout(W, H, fit, pickShown(grown(40), 24));
+    it('still has room when the portfolio reaches 40 projects (MAP_MAX shown)', () => {
+        const stars = layout(W, H, fit, pickShown(grown(40), MAP_MAX));
         expect(overlaps(stars)).toBe(0);
         expect(stars.every(inside)).toBe(true);
     });
@@ -82,7 +97,7 @@ describe('layout at every window width the map is shown at (900px and up; the bo
         const bad: string[] = [];
         for (let W = 901; W <= 1700; W += 10)
             for (const H of [716, 748, 800, 900, 1000]) {
-                const stars = layout(W, H, fitFor(W, H), PROJECTS);
+                const stars = layout(W, H, fitFor(W, H), SHOWN);
                 if (overlaps(stars) || onNow(W, H, stars)) bad.push(`${W}x${H}`);
             }
         expect(bad).toEqual([]);
@@ -94,7 +109,7 @@ describe('layout at every window width the map is shown at (900px and up; the bo
             [1024, 716],
             [1303, 748]
         ] as const)
-            for (const s of layout(W, H, fitFor(W, H), PROJECTS)) {
+            for (const s of layout(W, H, fitFor(W, H), SHOWN)) {
                 expect(s.x - CARD.w / 2).toBeGreaterThanOrEqual(-1);
                 expect(s.x + CARD.w / 2).toBeLessThanOrEqual(W + 1);
                 expect(s.y - CARD.h / 2).toBeGreaterThanOrEqual(-1);
@@ -137,12 +152,12 @@ describe('small inputs', () => {
 
 describe('pickShown', () => {
     it('shows everything while it fits', () => {
-        expect(pickShown(PROJECTS, 24)).toHaveLength(PROJECTS.length);
+        expect(pickShown(PROJECTS, MAP_MAX)).toHaveLength(PROJECTS.length);
     });
 
     it('keeps featured projects, then the most recent, when it does not', () => {
-        const shown = pickShown(grown(40), 24);
-        expect(shown).toHaveLength(24);
+        const shown = pickShown(grown(40), MAP_MAX);
+        expect(shown).toHaveLength(MAP_MAX);
         expect(shown.slice(0, 3).every((p) => p.featured)).toBe(true);
         const order = ['Tek3', 'Personal', 'Tek2', 'Tek1'];
         const rest = shown.slice(3).map((p) => order.indexOf(p.year));

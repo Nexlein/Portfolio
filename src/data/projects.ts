@@ -55,6 +55,8 @@ export interface ProjectEntry {
     /** One concrete outcome the repository shows (tests, scores, features). Project page. */
     result?: Text;
     github: string; // full URL or '' to hide the link
+    /** The running site, full URL: the project page's first button. */
+    site?: string;
     media: ProjectMedia;
 }
 
@@ -130,6 +132,36 @@ export const PROJECTS: ProjectEntry[] = [
         }
     },
     {
+        id: 'asciarium',
+        title: 'Asciarium',
+        description: {
+            en: 'A shared ASCII aquarium: every visitor makes one fish, and everyone watches them swim together. Vanilla TypeScript, one Vercel function and Redis, with no account and no tracker.',
+            fr: 'Un aquarium ASCII partagé : chaque visiteur crée un poisson, et tout le monde les regarde nager ensemble. TypeScript sans framework, une fonction Vercel et Redis, sans compte ni traceur.'
+        },
+        tags: ['TypeScript', 'Vite', 'Vercel', 'Redis', 'Playwright', 'CI/CD'],
+        category: 'fullstack',
+        year: 'Personal',
+        date: '2026-12',
+        featured: true,
+        team: {
+            size: 1,
+            role: {
+                en: 'Everything: design, code, content, tests and CI.',
+                fr: 'Tout : le design, le code, les textes, les tests et la CI.'
+            }
+        },
+        result: {
+            en: "Live at asciarium.nexlein.dev, with more than 2,100 unit tests, and browser tests in Chromium, Firefox and Safari's engine on every change.",
+            fr: 'En ligne sur asciarium.nexlein.dev, avec plus de 2 100 tests unitaires et des tests dans Chromium, Firefox et le moteur de Safari à chaque changement.'
+        },
+        github: 'https://github.com/Nexlein/Asciarium',
+        site: 'https://asciarium.nexlein.dev/',
+        media: {
+            type: 'video',
+            src: '/projects/asciarium/asciarium.mp4'
+        }
+    },
+    {
         id: 'dashboard',
         title: 'Dashboard',
         description: {
@@ -140,7 +172,6 @@ export const PROJECTS: ProjectEntry[] = [
         category: 'fullstack',
         year: 'Tek3',
         date: '2026-09',
-        featured: true,
         team: {
             size: 2,
             role: {

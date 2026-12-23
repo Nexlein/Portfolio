@@ -198,9 +198,9 @@ describe('project pages', () => {
             expect(doc.querySelector('#nav')).not.toBeNull();
             expect(doc.querySelector('#project-media video, #project-media img')).not.toBeNull();
             expect(doc.getElementById('project-back')!.getAttribute('href')).toBe(`${localizedPath('/', lang)}#work`);
-            const github = doc.getElementById('project-github');
-            if (project.github) expect(github!.getAttribute('href')).toBe(project.github);
-            else expect(github).toBeNull();
+            // The running site first, when there is one; no link without an address
+            const links = [...doc.querySelectorAll('.project-links a')].map((a) => a.getAttribute('href'));
+            expect(links).toEqual([project.site, project.github].filter(Boolean));
             // Skill names stay English on a French page, like the tags: the skills shared with each neighbour
             const shared = neighbours(project, PROJECTS).map(({ q }) => sharedSkills(project, q).join(', '));
             const marked = [...doc.querySelectorAll('#project-related .related-why [lang="en"]')];

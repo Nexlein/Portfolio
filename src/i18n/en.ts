@@ -195,6 +195,7 @@ export const en = {
     },
     projectPage: {
         back: 'All projects',
+        site: 'Visit the site',
         code: 'View the code',
         started: 'Started',
         domain: 'Domain',

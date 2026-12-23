@@ -53,13 +53,14 @@ Facts live once, in `src/data/`, with English and French side by side (`{ en, fr
     | `team`        | `{ size, role }`, from the repository's history                                                                                                                                |
     | `result`      | one concrete outcome the repository shows                                                                                                                                      |
     | `github`      | full GitHub URL, or `''` to hide the link                                                                                                                                      |
+    | `site`        | the running site's full URL, if the project has one: the page's button, "View the code" then a plain link after it                                                             |
     | `media`       | `{ type: 'video', src }`, `{ type: 'image', src, alt }` or `{ type: 'gallery', images: [{ src, alt }] }`; `src` is a URL path (`/projects/<id>/<file>`), `alt` is `{ en, fr }` |
 
 3. `npm run media`: poster, card copies (small WebP copies of the still, see [Media](#media)) and the 1200×630 social image `og.jpg`.
 
 Its page, map node, list entry, counts, sitemap entry and JSON-LD follow. Then `npm test`:
 
-- `src/data/projects.test.ts` checks ids, exactly 3 `featured`, the school-year date, a real past month, media files and formats, description lengths, both languages, the GitHub link, and the domain's name and map button.
+- `src/data/projects.test.ts` checks ids, exactly 3 `featured`, the school-year date, a real past month, media files and formats, description lengths, both languages, the GitHub and site links, and the domain's name and map button.
 - `src/components/NeuralMap/graph.test.ts` fails if the map cannot place the new card without overlap. A valid project can trigger it, depending on its category and period. That is a layout limit: adjust `ORBIT` (rings per period), `CARD` (spacing) or `MAP_MAX` (cards shown) in `src/components/NeuralMap/graph.ts`, then rerun the test.
 
 ### Legal notice and privacy
