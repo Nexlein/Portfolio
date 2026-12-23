@@ -13,6 +13,7 @@
     position: relative;
     height: var(--map-h);
     overflow: hidden;
+    overflow-anchor: none; /* WebKit anchors scrolling to the moving cards: a hover moved the page under the cursor */
 }
 
 .nm > svg {

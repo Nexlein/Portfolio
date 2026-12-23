@@ -195,6 +195,7 @@ export const en = {
     },
     projectPage: {
         back: 'All projects',
+        site: 'Visit the site',
         code: 'View the code',
         started: 'Started',
         domain: 'Domain',
@@ -237,7 +238,8 @@ export const en = {
             certs: 'Certifications'
         }
     },
-    // The owner's approved text: change it with him, in both languages (docs/content.md)
+    // The owner's approved text: change it with him, in both languages (docs/content.md). The Asciarium section changed
+    // on 2026-12-14, signed off: a link to Asciarium's own page
     legal: {
         title: 'Legal notice and privacy',
         publisher: {
@@ -267,7 +269,12 @@ export const en = {
         },
         data: {
             title: 'Other data',
-            text: 'The site has no form and collects nothing else. Your choices (theme, language, the animation pause, the map or list view, and your objection to the audience measurement) stay in your browser and are sent nowhere.'
+            text: 'nexlein.dev has no form and collects nothing else. Your choices (theme, language, the animation pause, the map or list view, and your objection to the audience measurement) stay in your browser and are sent nowhere.'
+        },
+        asciarium: {
+            title: 'Asciarium',
+            text: "Asciarium (asciarium.nexlein.dev), one of this site's projects, has its own {page}.",
+            page: 'legal notice and privacy page'
         },
         content: {
             title: 'Content',

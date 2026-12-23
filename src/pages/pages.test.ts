@@ -198,9 +198,9 @@ describe('project pages', () => {
             expect(doc.querySelector('#nav')).not.toBeNull();
             expect(doc.querySelector('#project-media video, #project-media img')).not.toBeNull();
             expect(doc.getElementById('project-back')!.getAttribute('href')).toBe(`${localizedPath('/', lang)}#work`);
-            const github = doc.getElementById('project-github');
-            if (project.github) expect(github!.getAttribute('href')).toBe(project.github);
-            else expect(github).toBeNull();
+            // The running site first, when there is one; no link without an address
+            const links = [...doc.querySelectorAll('.project-links a')].map((a) => a.getAttribute('href'));
+            expect(links).toEqual([project.site, project.github].filter(Boolean));
             // Skill names stay English on a French page, like the tags: the skills shared with each neighbour
             const shared = neighbours(project, PROJECTS).map(({ q }) => sharedSkills(project, q).join(', '));
             const marked = [...doc.querySelectorAll('#project-related .related-why [lang="en"]')];
@@ -291,16 +291,22 @@ describe('the CV page', () => {
 describe('the legal page', () => {
     const page = PAGES.find((p) => p.path === '/legal.html')!;
 
-    it.each(LANGS)('in %s, names its publisher and links his email, host and regulator', (lang) => {
+    it.each(LANGS)("in %s, names its publisher and links his email, host, regulator and Asciarium's page", (lang) => {
         const doc = render(page, lang);
         expect(doc.querySelector('h1')!.textContent).toBe(lookup(lang, 'legal.title'));
-        expect(doc.querySelectorAll('#main h2')).toHaveLength(5);
+        expect(doc.querySelectorAll('#main h2')).toHaveLength(6);
         expect(doc.querySelectorAll('#main li')).toHaveLength(5);
         const links = [...doc.querySelectorAll('#main p a')].map((a) => [a.getAttribute('href'), a.textContent]);
         expect(links).toEqual([
             [`mailto:${OWNER.email}`, OWNER.email],
             ['https://vercel.com/contact', 'vercel.com/contact'],
-            ['https://www.cnil.fr/', 'cnil.fr']
+            ['https://www.cnil.fr/', 'cnil.fr'],
+            [
+                lang === 'fr'
+                    ? 'https://asciarium.nexlein.dev/fr/legal.html'
+                    : 'https://asciarium.nexlein.dev/legal.html',
+                lookup(lang, 'legal.asciarium.page')
+            ]
         ]);
     });
 

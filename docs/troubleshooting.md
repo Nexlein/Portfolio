@@ -49,7 +49,7 @@ One heading per symptom: cause, then fix.
 ### A Firefox or WebKit failure you cannot reproduce
 
 - Cause: those engines run in CI only ([ADR 0010](adr/0010-test-policy.md)).
-- Fix: read the trace in the `playwright-report` artifact of the failed run.
+- Fix: read the trace in the `playwright-report` artifact of the failed run. A rare failure often shows under load: repeat the test locally with `CI=1 npx playwright test e2e/<spec> --project webkit --repeat-each 40 --workers 8`.
 
 ### Browser tests cancelled with "The operation was canceled"
 

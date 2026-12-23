@@ -17,6 +17,7 @@ import { PERIODS } from '@/data/projects';
 import { holdStill, onStillChange, prefersReducedMotion as reduced, reflow } from '@/ui/motion';
 import { CARD, finish, fitFor, layoutSteps, neighbours, NOW_BOX, ORBIT, type MapNode, type Star } from './graph';
 import {
+    ANGLES,
     breeze,
     port,
     quad,
@@ -32,6 +33,16 @@ import {
 const SVG = 'http://www.w3.org/2000/svg';
 const OPEN_W = 330;
 const ATTN_REACH = 340;
+/** The places tried for a layer's label, in order: how far off its line it sits, and the room it keeps from the cards
+ * in all, both sides together (px). Room for their drift first, then hardly any, where the board is crowded. */
+const LABEL_PLACES = [
+    { off: 0, w: 24, h: 14 },
+    { off: -10, w: 24, h: 14 },
+    { off: 10, w: 24, h: 14 },
+    { off: 0, w: 8, h: 0 },
+    { off: -10, w: 8, h: 0 },
+    { off: 10, w: 8, h: 0 }
+];
 /** Room an open card keeps from the top and bottom of the map (px): its focus ring stays inside too. */
 const EDGE = 8;
 
@@ -54,6 +65,14 @@ function unfoldedHeights(el: HTMLElement): Record<Dir | 'closed', number> {
     reflow(el); // closed again now: the unfolding that follows starts from here
     el.classList.remove('nm-sizing');
     return { closed, down, up };
+}
+
+/** A card's height closed (px), even one closed a moment ago that is still folding. */
+function closedHeight(el: HTMLElement): number {
+    el.classList.add('nm-sizing');
+    const height = el.offsetHeight;
+    el.classList.remove('nm-sizing');
+    return height;
 }
 
 /** The drifting map redraws about 30 times a second: every redraw restyles dozens of cards and hundreds of lines. */
@@ -261,8 +280,9 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
         }));
 
         yield;
-        // Period layers: a dotted ellipse each, labelled in its widest gap that no card (of any layer) covers. The
-        // labels are measured together, in one layout: a label's box then moves with it
+        // Period layers: a dotted ellipse each, labelled in its widest gap that no card (of any layer) covers, a little
+        // off its line where the line has none. The labels are measured together, in one layout: a label's box then
+        // moves with it
         const periods = PERIODS.toReversed();
         const texts = periods.map((period) => {
             const text = svg('text', 'nm-layer-label', labelsG);
@@ -270,6 +290,8 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             return text;
         });
         const boxes = texts.map((text) => text.getBBox());
+        // A card is drawn taller than the layout's CARD.h, downwards: its top edge stays where the layout puts it
+        const drawn = cards[0] ? closedHeight(cards[0].el) : CARD.h;
         periods.forEach((period, ring) => {
             const r = ORBIT[period];
             const own = cards.filter((c) => c.star.p.year === period);
@@ -277,12 +299,22 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             // texts and boxes have one entry per period
             const text = texts[ring]!,
                 at = boxes[ring]!;
-            const tw = at.width + 16,
-                th = 20;
-            const clear = (x: number, y: number) =>
-                cards.every((c) => Math.abs(c.x - x) >= (CARD.w + tw) / 2 || Math.abs(c.y - y) >= (CARD.h + th) / 2) &&
-                (Math.abs(x - cx) >= (NOW_BOX.w + tw) / 2 || Math.abs(y - cy) >= (NOW_BOX.h + th) / 2);
-            const mid = widestGap(ang, (a) => clear(cx + Math.cos(a) * fit.rx * r, cy + Math.sin(a) * fit.ry * r));
+            const clear = (a: number, { off, w, h }: (typeof LABEL_PLACES)[number]) => {
+                const tw = at.width + w,
+                    th = at.height + h,
+                    x = cx + Math.cos(a) * fit.rx * r,
+                    y = cy + Math.sin(a) * fit.ry * r + off;
+                return (
+                    cards.every(
+                        (c) =>
+                            Math.abs(c.x - x) >= (CARD.w + tw) / 2 ||
+                            Math.abs(c.y + (drawn - CARD.h) / 2 - y) >= (drawn + th) / 2
+                    ) &&
+                    (Math.abs(x - cx) >= (NOW_BOX.w + tw) / 2 || Math.abs(y - cy) >= (NOW_BOX.h + th) / 2)
+                );
+            };
+            const place = LABEL_PLACES.find((p) => ANGLES.some((a) => clear(a, p))) ?? LABEL_PLACES[0]!;
+            const mid = widestGap(ang, (a) => clear(a, place));
             const e = svg('ellipse', 'nm-layer', layersG);
             e.setAttribute('cx', f1(cx));
             e.setAttribute('cy', f1(cy));
@@ -290,7 +322,7 @@ export function mountNeuralMap(host: HTMLElement): NeuralMap {
             e.setAttribute('ry', f1(fit.ry * r));
             e.style.setProperty('--d', `${100 + ring * 300}ms`);
             const x = f1(cx + Math.cos(mid) * fit.rx * r),
-                y = f1(cy + Math.sin(mid) * fit.ry * r + 3.5);
+                y = f1(cy + Math.sin(mid) * fit.ry * r + place.off + 3.5);
             text.setAttribute('x', x);
             text.setAttribute('y', y);
             const box = { x: at.x + Number(x), y: at.y + Number(y), width: at.width, height: at.height },

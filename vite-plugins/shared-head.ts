@@ -8,10 +8,10 @@ import { THEME_COLORS } from '../src/components/Nav/themes.ts';
  *    else Daylight for a light system preference, else Midnight. CSS keys every theme on html[data-theme].
  *    Also marks html.js, so content waiting for a scroll reveal stays visible without JavaScript, and html.still
  *    when the visitor paused animations (key 'motion-paused', src/ui/motion.ts), so CSS loops never start.
- * 2. Language: first visit from a French browser to an English page redirects to the French page. It never runs
- *    on French pages (a shared /fr/ link stays French), on data-static pages (the 404: /fr/<bad path> would be a
- *    404 again), once the visitor picked a language with the toggle (stored in localStorage), or when they come from
- *    this site (storage can be blocked, and the toggle must still reach the English page).
+ * 2. Language: an English page opened by a visitor who reads French redirects to the French page: French as they
+ *    picked it with the toggle (stored in localStorage), else as their browser has it. It never runs on French pages
+ *    (a shared /fr/ link stays French), on data-static pages (the 404: /fr/<bad path> would be a 404 again), or when
+ *    they come from this site (storage can be blocked, and the toggle must still reach the English page).
  * 3. The 404: Vercel serves the one English /404.html for every unknown URL, so under /fr/ it moves on to the
  *    French 404 page (/fr/404.html), which is not itself under /fr/<bad path>.
  *
@@ -34,7 +34,7 @@ export const HEAD_SCRIPT = `(function () {
         return;
     }
     if (root.lang !== 'en' || root.hasAttribute('data-static')) return;
-    if (chosen || navigator.language.slice(0, 2) !== 'fr' || document.referrer.indexOf(location.origin + '/') === 0) return;
+    if ((chosen || navigator.language.slice(0, 2)) !== 'fr' || document.referrer.indexOf(location.origin + '/') === 0) return;
     root.style.visibility = 'hidden';
     location.replace('/fr' + location.pathname + location.search + location.hash);
 })();`;

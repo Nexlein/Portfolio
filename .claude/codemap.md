@@ -10,9 +10,9 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/cv/cv.css, pages/cv/cv
 - **index.html** (131) — Template for / and /fr/: the home page.
   - → styles/base.css, components/Nav/Nav.css, components/Hero/Hero.css, components/NeuralMap/NeuralMap.css, components/Charts/Charts.css, components/Footer/Footer.css, pages/home/home.css, pages/home/home
-- **legal.html** (69) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
+- **legal.html** (74) — Template for /legal.html and /fr/legal.html: legal notice and privacy, and the switch for the audience measurement.
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/legal/legal.css, pages/legal/legal
-- **project.html** (56) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
+- **project.html** (61) — Template for /projects/<id>.html (and /fr/projects/<id>.html).
   - → styles/base.css, components/Nav/Nav.css, components/Footer/Footer.css, pages/project/project.css, pages/project/project
 
 ## e2e
@@ -110,13 +110,13 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: Nav.dom.test.ts, bar.test.ts, themes.test.ts
 
 ## src/components/NeuralMap
-- **NeuralMap.css** (504) — The project map (see NeuralMap.ts).
+- **NeuralMap.css** (505) — The project map (see NeuralMap.ts).
   - ← index.html
-- **NeuralMap.ts** (792) — The project map: projects as a small neural network.
+- **NeuralMap.ts** (824) — The project map: projects as a small neural network.
   - exports: NeuralMap, mountNeuralMap
   - → core/i18n, core/text, data/projects, ui/motion, components/NeuralMap/graph, components/NeuralMap/scene
   - ← pages/home/home
-- **graph.ts** (237) — The maths behind the project map, without any DOM: which projects are similar, where each one sits, and which ones are shown when there a...
+- **graph.ts** (238) — The maths behind the project map, without any DOM: which projects are similar, where each one sits, and which ones are shown when there a...
   - exports: ORBIT, MAP_MAX, CARD, NOW_BOX, MapNode, skillSet, similarity, neighbours, mds, Star, layout, finish, fitFor, pickShown
   - → data/projects, data/skills
   - ← components/NeuralMap/NeuralMap, components/NeuralMap/render, components/NeuralMap/scene, pages/home/blocks, pages/project/render
@@ -124,8 +124,8 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: mapBoard
   - → data/profile, data/projects, core/translate, core/text, ui/icons, ui/video, components/NeuralMap/graph
   - ← pages/home/blocks
-- **scene.ts** (162) — What moves and where it goes on the project map, without any DOM: the map's card ports, its breeze, its hidden neurons, where a layer's l...
-  - exports: Pt, port, quad, breeze, widestGap, NeuronSpot, scatterNeurons, wireNeurons, SPRING, Body, stepBodies
+- **scene.ts** (164) — What moves and where it goes on the project map, without any DOM: the map's card ports, its breeze, its hidden neurons, where a layer's l...
+  - exports: Pt, port, quad, breeze, ANGLES, widestGap, NeuronSpot, scatterNeurons, wireNeurons, SPRING, Body, stepBodies
   - → core/seeded, components/NeuralMap/graph
   - ← components/NeuralMap/NeuralMap
 - tests: bundle.test.ts, graph.test.ts, render.test.ts, scene.test.ts
@@ -170,7 +170,7 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: Experience, Education, SkillGroup, CvProjectGroup, EXPERIENCES, EDUCATION, Checkpoint, CHECKPOINTS, NOW, LOCATION, SKILLS, CV_PROJECTS
   - → core/translate
   - ← scripts/brand-images, components/Charts/data, components/Charts/render, components/NeuralMap/render, core/structured-data, pages/cv/blocks, pages/home/blocks
-- **projects.ts** (680) — Single source of truth for all portfolio projects.
+- **projects.ts** (711) — Single source of truth for all portfolio projects.
   - exports: DOMAINS, PERIODS, Period, ProjectMedia, ProjectEntry, projectImage, projectPath, PROJECTS
   - → core/translate
   - ← scripts/media, components/Charts/data, components/Charts/render, components/NeuralMap/NeuralMap, components/NeuralMap/graph, components/NeuralMap/render, core/structured-data, pages/cv/blocks, pages/home/blocks, pages/project/render, ui/icons, ui/video, vite-plugins/pages
@@ -184,16 +184,16 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
 - tests: docs.test.ts, tooling.test.ts
 
 ## src/i18n
-- **en.ts** (277) — Interface text in English (keys mirror fr.ts).
+- **en.ts** (284) — Interface text in English (keys mirror fr.ts).
   - exports: en
   - ← core/translate
-- **fr.ts** (282) — Interface text in French (keys mirror en.ts).
+- **fr.ts** (289) — Interface text in French (keys mirror en.ts).
   - exports: fr
   - ← core/translate
 - tests: dictionaries.test.ts
 
 ## src/pages/content
-- **render.ts** (61) — Render the site's data into the pages at build time (home, CV, legal page, nav and footer everywhere).
+- **render.ts** (62) — Render the site's data into the pages at build time (home, CV, legal page, nav and footer everywhere).
   - exports: BLOCKS, renderContent
   - → core/translate, components/Nav/render, components/Footer/render, pages/home/blocks, pages/cv/blocks, pages/legal/blocks
   - ← vite-plugins/pages
@@ -225,11 +225,11 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - ← index.html
 
 ## src/pages/legal
-- **blocks.ts** (19) — Legal page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names): ...
-  - exports: publisher, hosting, rights
+- **blocks.ts** (28) — Legal page blocks, rendered at build time in every language (src/pages/content/render.ts calls them for the matching data-render names): ...
+  - exports: publisher, hosting, rights, asciarium
   - → core/site, core/translate
   - ← pages/content/render
-- **legal.css** (51) — Legal page: one column of text at a reading width, and the measurement's switch under the paragraph that offers it.
+- **legal.css** (53) — Legal page: one column of text at a reading width, and the measurement's switch under the paragraph that offers it.
   - ← legal.html
 - **legal.ts** (35) — Legal page: the text is rendered at build time (legal.html, src/pages/legal/blocks.ts); this adds the nav and the switch that stops the a...
   - → core/analytics, components/Nav/Nav, ui/boot
@@ -247,12 +247,12 @@ Per file: lines, purpose, exports, → local imports, ← used by. Paths drop `s
   - exports: initGallery
   - → ui/motion
   - ← pages/project/project
-- **project.css** (493) — Project page: a header, the media, a spec strip, then the projects the map links it to.
+- **project.css** (497) — Project page: a header, the media, a spec strip, then the projects the map links it to.
   - ← project.html
 - **project.ts** (26) — Project page entry point.
   - → core/analytics, components/Nav/Nav, ui/boot, ui/reveal, ui/video, pages/project/gallery
   - ← project.html
-- **render.ts** (120) — Fill the project page template (project.html) for one project, at build time.
+- **render.ts** (124) — Fill the project page template (project.html) for one project, at build time.
   - exports: projectDescription, sharedSkills, fillProjectPage
   - → data/projects, data/skills, core/text, core/translate, ui/icons, ui/video, core/time, components/NeuralMap/graph
   - ← vite-plugins/pages

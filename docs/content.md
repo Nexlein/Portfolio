@@ -53,20 +53,22 @@ Facts live once, in `src/data/`, with English and French side by side (`{ en, fr
     | `team`        | `{ size, role }`, from the repository's history                                                                                                                                |
     | `result`      | one concrete outcome the repository shows                                                                                                                                      |
     | `github`      | full GitHub URL, or `''` to hide the link                                                                                                                                      |
+    | `site`        | the running site's full URL, if the project has one: the page's button, "View the code" then a plain link after it                                                             |
     | `media`       | `{ type: 'video', src }`, `{ type: 'image', src, alt }` or `{ type: 'gallery', images: [{ src, alt }] }`; `src` is a URL path (`/projects/<id>/<file>`), `alt` is `{ en, fr }` |
 
 3. `npm run media`: poster, card copies (small WebP copies of the still, see [Media](#media)) and the 1200×630 social image `og.jpg`.
 
 Its page, map node, list entry, counts, sitemap entry and JSON-LD follow. Then `npm test`:
 
-- `src/data/projects.test.ts` checks ids, exactly 3 `featured`, the school-year date, a real past month, media files and formats, description lengths, both languages, the GitHub link, and the domain's name and map button.
+- `src/data/projects.test.ts` checks ids, exactly 3 `featured`, the school-year date, a real past month, media files and formats, description lengths, both languages, the GitHub and site links, and the domain's name and map button.
 - `src/components/NeuralMap/graph.test.ts` fails if the map cannot place the new card without overlap. A valid project can trigger it, depending on its category and period. That is a layout limit: adjust `ORBIT` (rings per period), `CARD` (spacing) or `MAP_MAX` (cards shown) in `src/components/NeuralMap/graph.ts`, then rerun the test.
 
 ### Legal notice and privacy
 
-The owner approved the text of `/legal.html` word for word: change it only with his sign-off, in both languages. Its structure (headings, list, the measurement switch) is in `legal.html`; the email comes from `OWNER`.
+The owner approved the text of `/legal.html` word for word: change it only with his sign-off, in both languages. Its structure (headings, lists, the measurement switch) is in `legal.html`; the email comes from `OWNER`.
 
 - A change of host, or of what the analytics record or where, makes it wrong: update the hosting address, the measurement paragraph and its list (processor, Data Privacy Framework, retention) in the same change.
+- The Asciarium section (`#asciarium`) only links to [Asciarium](https://github.com/Nexlein/Asciarium)'s own legal page, in the same language (`src/pages/legal/blocks.ts`): what Asciarium stores is written there, not here. Keep the anchor: old links point to it.
 - What it relies on: [LCEN art. 1-1](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614), [CNIL on audience measurement](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience) and [its cookie FAQ](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/FAQ) (objection under legitimate interest), [GDPR art. 13](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3#Article13), Vercel's [terms](https://vercel.com/legal/terms), [analytics privacy](https://vercel.com/docs/analytics/privacy-policy) and [DPF certification](https://vercel.com/kb/guide/is-vercel-certified-under-dpf).
 
 ### Add a job or a milestone

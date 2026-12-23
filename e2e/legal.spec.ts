@@ -49,6 +49,20 @@ for (const [path, words] of [
             expect(await page.evaluate((key) => localStorage.getItem(key), OPT_OUT_KEY)).toBeNull();
         });
 
+        test("lands on the Asciarium section below the nav, with Asciarium's own page linked", async ({ page }) => {
+            await page.goto(`${path}#asciarium`);
+            const section = page.locator('#asciarium');
+            const heading = section.getByRole('heading', { level: 2, name: words.asciarium.title });
+            await expect(heading).toBeInViewport();
+            const nav = (await page.locator('#nav').boundingBox())!; // the sticky bar
+            expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+
+            const legal = path.startsWith('/fr/')
+                ? 'https://asciarium.nexlein.dev/fr/legal.html'
+                : 'https://asciarium.nexlein.dev/legal.html';
+            await expect(section.getByRole('link', { name: words.asciarium.page })).toHaveAttribute('href', legal);
+        });
+
         test.describe('without JavaScript', () => {
             test.use({ javaScriptEnabled: false });
 
@@ -56,7 +70,9 @@ for (const [path, words] of [
                 await page.goto(path);
                 await expect(page.locator('h1')).toHaveText(words.title);
                 await expect(page.locator('main h2')).toHaveText(
-                    [words.publisher, words.hosting, words.audience, words.data, words.content].map((s) => s.title)
+                    [words.publisher, words.hosting, words.audience, words.data, words.asciarium, words.content].map(
+                        (s) => s.title
+                    )
                 );
                 await expect(page.locator('main li')).toHaveCount(5);
                 await expect(page.locator('#opt-out')).toBeHidden();

@@ -88,6 +88,10 @@ describe('PROJECTS data', () => {
             if (project.github) expect(project.github).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/);
         });
 
+        it('links to its running site, if any, by its full address', () => {
+            if (project.site) expect(project.site).toMatch(/^https:\/\/[\w.-]+\/\S*$/);
+        });
+
         it('has a domain name in every language and a button to light it up on the map', () => {
             for (const lang of LANGS) expect(lookup(lang, `home.domains.${project.category}`)).not.toMatch(/^home\./);
             expect(domainQuery('en')).toContain(`data-domain="${project.category}"`);

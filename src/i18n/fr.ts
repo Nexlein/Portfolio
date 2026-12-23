@@ -200,6 +200,7 @@ export const fr = {
     },
     projectPage: {
         back: 'Tous les projets',
+        site: 'Voir le site',
         code: 'Voir le code',
         started: 'Début',
         domain: 'Domaine',
@@ -242,7 +243,8 @@ export const fr = {
             certs: 'Certifications'
         }
     },
-    // The owner's approved text: change it with him, in both languages (docs/content.md)
+    // The owner's approved text: change it with him, in both languages (docs/content.md). The Asciarium section changed
+    // on 2026-12-14, signed off: a link to Asciarium's own page
     legal: {
         title: 'Mentions légales et confidentialité',
         publisher: {
@@ -272,7 +274,12 @@ export const fr = {
         },
         data: {
             title: 'Autres données',
-            text: "Le site n'a pas de formulaire et ne collecte rien d'autre. Vos choix (thème, langue, pause des animations, vue en carte ou en liste, et votre opposition à la mesure d'audience) restent dans votre navigateur et ne sont envoyés nulle part."
+            text: "Le site nexlein.dev n'a pas de formulaire et ne collecte rien d'autre. Vos choix (thème, langue, pause des animations, vue en carte ou en liste, et votre opposition à la mesure d'audience) restent dans votre navigateur et ne sont envoyés nulle part."
+        },
+        asciarium: {
+            title: 'Asciarium',
+            text: "Asciarium (asciarium.nexlein.dev), l'un des projets de ce site, a sa propre {page}.",
+            page: 'page de mentions légales et de confidentialité'
         },
         content: {
             title: 'Contenus',

@@ -114,7 +114,11 @@ export function fillProjectPage(document: Document, project: ProjectEntry, lang:
     $('project-related').innerHTML = related(project, lang);
     $('project-back').setAttribute('href', `${localizedPath('/', lang)}#work`);
 
-    const github = $('project-github');
-    if (project.github) github.setAttribute('href', project.github);
-    else github.remove();
+    // One button: the running site when there is one, the code then a plain link after it
+    if (project.site) {
+        $('project-site').setAttribute('href', project.site);
+        $('project-github').className = 'link';
+    } else $('project-site').remove();
+    if (project.github) $('project-github').setAttribute('href', project.github);
+    else $('project-github').remove();
 }

@@ -122,6 +122,22 @@ test.describe('language', () => {
         await context.close();
     });
 
+    test('French picked with the switch is kept: the English address opens in French the next time', async ({
+        page
+    }) => {
+        await page.goto('/');
+        await page.locator('.nav-lang a[data-lang="fr"]').click();
+        await expect(page).toHaveURL(/\/fr\/$/);
+        await page.goto('/');
+        await expect(page).toHaveURL(/\/fr\/$/);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+        // And English again, once picked
+        await page.locator('.nav-lang a[data-lang="en"]').click();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        await page.goto('/');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    });
+
     test('a shared French link stays French for English browsers', async ({ page }) => {
         await page.goto('/fr/cv.html');
         await expect(page).toHaveURL(/\/fr\/cv\.html$/);

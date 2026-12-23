@@ -10,8 +10,9 @@ import { skillsOf } from '../../data/skills.ts';
 /** Orbit per period, as a fraction of the usable ellipse: recent work closest to the centre. */
 export const ORBIT: Record<Period, number> = { Tek3: 0.4, Personal: 0.58, Tek2: 0.76, Tek1: 0.94 };
 
-/** Most projects the map shows at once: the list has the others. */
-export const MAP_MAX = 24;
+/** Most projects the map shows at once: the list has the others. As many as the board of a 1366x768 window
+ * places inside the ellipse (graph.test.ts); a narrower board overflows it. */
+export const MAP_MAX = 23;
 
 /** Card size the layout keeps apart (px). */
 export const CARD = { w: 190, h: 52, gap: 22 };

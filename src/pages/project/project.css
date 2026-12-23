@@ -50,9 +50,13 @@
     line-height: 1.5;
 }
 
-.project-head .btn {
-    gap: 6px;
+.project-links {
+    justify-content: flex-start;
     margin-top: 32px;
+}
+
+.project-links .btn {
+    gap: 6px;
 }
 
 /* ── Media ── */
