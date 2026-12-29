@@ -155,15 +155,17 @@ test.describe('on a 375px touch screen', () => {
         });
 });
 
-// The scroll cue shows on tall screens wider than a phone: a tablet held upright
+// A tablet held upright: the scroll cue only shows on tall screens wider than a phone, and the availability pill stands
+// at another height there, where rounding does not hide a missing pixel
 test.describe('on a tablet', () => {
     test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true });
     test.beforeEach(() => test.skip(test.info().project.name === 'mobile', 'same run as desktop'));
 
-    test('the scroll cue is a 44px touch target', async ({ page }) => {
-        await page.goto('/');
-        await expect(page.locator('.scroll-cue')).toBeInViewport();
-        const [cue] = await targetsOf(page, '.scroll-cue');
-        expect(cue!.missed).toEqual([]);
-    });
+    for (const selector of ['.scroll-cue', '.avail'])
+        test(`44px touch target: ${selector}`, async ({ page }) => {
+            await page.goto('/');
+            await expect(page.locator(selector)).toBeInViewport();
+            const [target] = await targetsOf(page, selector);
+            expect(target!.missed).toEqual([]);
+        });
 });

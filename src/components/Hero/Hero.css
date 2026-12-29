@@ -242,7 +242,8 @@
 }
 
 /* Touch: each dot and the pause is a 44px square, side by side, so no target reaches into the next. The scroll cue
-   (tablets) grows its hit area instead: it stands alone */
+   (tablets) grows its hit area instead: it stands alone. A 44px square on its middle, however wide the system's font
+   draws the chevron, which the site's own font lacks */
 @media (pointer: coarse) {
     .hero-dot,
     .hero-pause {
@@ -254,10 +255,10 @@
     .scroll-cue::after {
         content: '';
         position: absolute;
-        inset: -9px -11px;
+        inset: calc(50% - 22px);
     }
 
-    /* The availability pill is 36px tall: its hit area reaches 44px into the room around it */
+    /* The availability pill is 36px tall: its hit area takes 44px, into the room around it */
     .avail {
         position: relative;
     }
@@ -265,7 +266,7 @@
     .avail::after {
         content: '';
         position: absolute;
-        inset: -4.5px 0;
+        inset: calc(50% - 22px) 0;
     }
 }
 
