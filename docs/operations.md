@@ -99,10 +99,10 @@ A visitor who objects to the measurement (the button on the legal page, `legal.h
 
 ## Dependency updates
 
-| Source                      | Opens                                                                                                                                                                                                                                                                                                          | Into                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Renovate (`renovate.json`)  | weekly: npm minor and patch (one PR), GitHub Actions (one PR), mise tools (one PR, 3 days after a release), lockfile refresh (one PR); npm majors one PR each, Actions majors one grouped PR ([`separateMajorMinor`](https://docs.renovatebot.com/configuration-options/#separatemajorminor) wins over groups) | `dev`                                             |
-| Dependabot security updates | a PR per advisory Renovate cannot fix (transitive)                                                                                                                                                                                                                                                             | `main`: retarget with `gh pr edit <n> --base dev` |
+| Source                      | Opens                                                                                                                                                                                                                                                                                                                                  | Into                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Renovate (`renovate.json`)  | weekly: npm minor and patch (one PR), GitHub Actions (one PR, 7 days after a release), mise tools (one PR, 3 days after a release), lockfile refresh (one PR); npm majors one PR each, Actions majors one grouped PR ([`separateMajorMinor`](https://docs.renovatebot.com/configuration-options/#separatemajorminor) wins over groups) | `dev`                                             |
+| Dependabot security updates | a PR per advisory Renovate cannot fix (transitive)                                                                                                                                                                                                                                                                                     | `main`: retarget with `gh pr edit <n> --base dev` |
 
 Renovate ([ADR 0013](adr/0013-renovate-instead-of-dependabot.md)):
 
@@ -111,7 +111,7 @@ Renovate ([ADR 0013](adr/0013-renovate-instead-of-dependabot.md)):
 - Opens PRs on Mondays, all day (Europe/Paris), when it runs. Mend runs a repo about once a day while its status is "onboarded" (no Renovate PR merged yet), every 4 hours once "activated" ([Mend docs](https://docs.renovatebot.com/mend-hosted/job-scheduling/)). A 0-4 h window (`schedule:weekly`) was missed on 2026-11-30. Status: Mend's page for the repo, or its org page.
 - To get a pending update now: tick its box in the Dependency Dashboard.
 - Minor and patch PRs merge themselves into `dev` once every check is green; majors and the lockfile refresh wait for a review ([ADR 0016](adr/0016-renovate-automerge-into-dev.md)).
-- npm releases wait 3 days before a PR (`security:minimumReleaseAgeNpm`).
+- npm releases wait 3 days before a PR (`security:minimumReleaseAgeNpm`), GitHub Actions 7: a hijacked tag is usually caught by then.
 - A Node major moves `mise.toml`, `engines` and `@types/node` in one PR, once the release line is LTS.
 - Status and pending updates: the Dependency Dashboard issue ([#137](https://github.com/Nexlein/Portfolio/issues/137)).
 
